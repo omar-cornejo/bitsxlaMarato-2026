@@ -1,0 +1,176 @@
+# =====================================================================
+#  MuscleDecode — .gitignore
+#  Reto: datos de pacientes (RM muscular pediátrica). Según los requisitos
+#  de seguridad, NO pueden salir del entorno aprobado: imágenes, máscaras,
+#  thumbnails, informes individuales, logs, cachés ni pesos entrenados
+#  con datos de casos. Solo se conserva código y métricas agregadas.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Secretos y configuración local
+# ---------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+
+# ---------------------------------------------------------------------
+# Herramientas de IA / editores
+# ---------------------------------------------------------------------
+.claude/
+CLAUDE.local.md
+.cursor/
+.aider*
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---------------------------------------------------------------------
+# Sistema operativo
+# ---------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------
+# DATOS DE PACIENTES — imágenes médicas (nunca al repo)
+# ---------------------------------------------------------------------
+data/
+datasets/
+cases/
+raw/
+private/
+*.dcm
+*.DCM
+*.dicom
+*.ima
+*.IMA
+DICOMDIR
+*.nii
+*.nii.gz
+*.nrrd
+*.nhdr
+*.mha
+*.mhd
+*.raw
+*.img
+*.hdr
+*.mgz
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.zarr/
+
+# ---------------------------------------------------------------------
+# Salidas por paciente: máscaras, segmentaciones, thumbnails, informes
+# ---------------------------------------------------------------------
+outputs/
+output/
+results/
+predictions/
+masks/
+segmentations/
+thumbnails/
+reports/
+*.seg.nrrd
+*_mask.*
+*_seg.*
+
+# ---------------------------------------------------------------------
+# Modelos y pesos (no exportables si se entrenan con casos)
+# ---------------------------------------------------------------------
+models/
+weights/
+checkpoints/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.pb
+*.tflite
+*.keras
+*.joblib
+*.pkl
+*.pickle
+*.gguf
+*.bin
+
+# Tracking de experimentos (pueden guardar imágenes/predicciones)
+mlruns/
+wandb/
+lightning_logs/
+tb_logs/
+tensorboard/
+.neptune/
+
+# nnU-Net / MONAI / TotalSegmentator
+nnUNet_raw/
+nnUNet_preprocessed/
+nnUNet_results/
+.totalsegmentator/
+
+# ---------------------------------------------------------------------
+# Logs, cachés y temporales
+# ---------------------------------------------------------------------
+logs/
+*.log
+tmp/
+temp/
+.cache/
+cache/
+*.bak
+*.tmp
+
+# ---------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+env/
+.python-version
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter (los outputs guardados pueden contener imágenes de pacientes)
+.ipynb_checkpoints/
+# Recomendado: limpiar outputs antes de commitear (nbstripout)
+
+# Gradio / Streamlit
+.gradio/
+.streamlit/secrets.toml
+flagged/
+
+# ---------------------------------------------------------------------
+# Node / frontend
+# ---------------------------------------------------------------------
+node_modules/
+.next/
+.nuxt/
+.vite/
+coverage/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------
+# Imágenes sintéticas: permitidas explícitamente para demo/slides
+# ---------------------------------------------------------------------
+!synthetic/
+!synthetic/**
