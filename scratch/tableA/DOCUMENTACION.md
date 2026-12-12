@@ -15,6 +15,8 @@
   - Matching por contrastes, distribución, volumen y gradiente.
   - Reporta top-3, coverage, checks y falso 1.º.
 - **Controles locales**: `Normal 5y` y `1 y definitive` (19 meses).
+- **Revisión de literatura**: 10 enfermedades contrastadas con los PDFs de
+  `Información/`; propuestas de cambio en `docs/TABLE_B_REVIEW.md`.
 
 ## Resultado actual
 
@@ -37,7 +39,9 @@ En `docs/` (ignorada por git):
 - `REPRODUCIR.md`
 - `BACKLOG.md`
 - `DECISIONES.md`
-- análisis pendientes: SMA, LMNA, FF vs grados, cobertura, revisión experta.
+- análisis: SMA, LMNA, normales, FF vs grados, cobertura;
+- evidencia: `TABLE_B_EVIDENCE.md`, `PAPERS_EVIDENCE.csv`;
+- revisión: `TABLE_B_REVIEW.md`, `REVISION_EXPERTA.md`.
 
 ## Cómo ejecutar
 
@@ -73,9 +77,9 @@ Python (table pretrained)
 
 ## Próximos pasos
 
-1. Corregir conteo de normales.
-2. Analizar SMA.
-3. Analizar LMNA.
-4. Comparar FF vs grados.
-5. Mejorar cobertura.
-6. Revisión experta de Table B.
+1. ~~Corregir conteo de normales~~ (hecho, 7 tests).
+2. ~~Analizar SMA~~ (hecho).
+3. ~~Analizar LMNA~~ (hecho).
+4. ~~Comparar FF vs grados~~ (hecho).
+5. ~~Analizar cobertura~~ (hecho; pipeline sin cambios).
+6. Revisión experta de Table B (material preparado; pendiente de mentor).

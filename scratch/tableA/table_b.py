@@ -25,6 +25,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from muscledecode import labels as L
 from muscledecode.knowledge.classifier import rank
+from muscledecode.knowledge.patterns import load_patterns
 from muscledecode.qc.rules import QCResult
 
 from normality import evaluate_case_normality
@@ -120,6 +121,7 @@ def table_a_to_measures(result, min_confidence=0.35, use_ff=False):
 
 
 def _candidate_to_dict(c):
+    profile = load_patterns().get(c.disease, {})
     return {
         "disease": c.disease,
         "name": c.name,
@@ -136,6 +138,10 @@ def _candidate_to_dict(c):
         ],
         "refs": list(c.refs[:4]),
         "caveats": list(c.caveats[:4]),
+        "involved": list(profile.get("involved", [])),
+        "spared": list(profile.get("spared", [])),
+        "early": list(profile.get("early", [])),
+        "key_contrasts": list(profile.get("key_contrasts", [])),
     }
 
 
@@ -186,7 +192,7 @@ def match_case(result, normal_ranges=None, use_ff=False):
     out["note"] = note
 
     if note:
-        if "No muscle clearly affected" in note:
+        if "No muscle clearly affected" in note and out.get("group") == "normal":
             out["match_status"] = "normal_or_early"
         else:
             out["match_status"] = "not_matchable"
@@ -218,20 +224,64 @@ def match_case(result, normal_ranges=None, use_ff=False):
     return out
 
 
+NORMAL_GATE_PHRASES = (
+    "fewer than 2 muscles beyond the healthy range",
+    "no muscle clearly affected",
+)
+
+
+def validation_label(match):
+    """Etiqueta humana de validación, separada de match_status.
+
+    - normal + gate normal -> normal_ok
+    - normal + top1 enfermedad -> normal_false_positive
+    - enfermedad no evaluable / low_coverage -> insufficient
+    - enfermedad top1/top3 -> correct / partial_top3 / wrong
+    """
+    group = match.get("group")
+    status = match.get("match_status")
+    note = (match.get("note") or "").lower()
+    top1 = match.get("top1")
+    top3 = [x.get("disease") for x in match.get("top3", [])]
+    known = match.get("known")
+    gate_normal = any(p in note for p in NORMAL_GATE_PHRASES)
+
+    if group == "normal":
+        if status in ("normal", "normal_or_early"):
+            return "normal_ok"
+        if status == "not_matchable" and gate_normal:
+            return "normal_ok"
+        if top1:
+            return "normal_false_positive"
+        return "normal_insufficient"
+
+    if status in ("unable_tirm", "unable_to_assess", "not_matchable", "normal_or_early"):
+        return "insufficient"
+    if status == "low_coverage":
+        return "insufficient"
+    if not known:
+        return "unscored"
+    if top1 == known:
+        return "correct"
+    if known in top3:
+        return "partial_top3"
+    return "wrong"
+
+
 def evaluate_matches(matches):
     """DataFrame resumen + métricas top-1/top-3."""
     if not matches:
         cols = [
             "case_id", "group", "known", "normal_status", "match_status",
             "top1", "top1_score", "top1_coverage", "top1_false_first",
-            "top2", "top3", "top1_correct", "top3_correct",
+            "note", "top2", "top3", "top1_correct", "top3_correct", "validation",
         ]
         return pd.DataFrame(columns=cols), {
             "n_cases": 0, "n_disease": 0, "n_disease_eval": 0, "n_normal": 0,
             "top1": None, "top3": None, "n_top1": 0, "n_top3": 0,
             "n_coverage_ge50": 0, "top1_coverage_ge50": None,
             "top3_coverage_ge50": None, "n_low_coverage": 0,
-            "n_unable": 0, "normal_ok": 0, "normal_n": 0, "interpretable_n": 0,
+            "n_unable": 0, "normal_ok": 0, "normal_false_positive": 0, "normal_insufficient": 0, "normal_n": 0, "interpretable_n": 0,
         }
 
     rows = []
@@ -248,10 +298,12 @@ def evaluate_matches(matches):
             "top1_score": m.get("top1_score"),
             "top1_coverage": m.get("top1_coverage"),
             "top1_false_first": m.get("top1_false_first"),
+            "note": m.get("note"),
             "top2": top3[1] if len(top3) > 1 else None,
             "top3": ", ".join(top3),
             "top1_correct": int(bool(known and m.get("top1") == known)),
             "top3_correct": int(bool(known and known in top3)),
+            "validation": validation_label(m),
         })
 
     df = pd.DataFrame(rows)
@@ -283,7 +335,9 @@ def evaluate_matches(matches):
         "top3_coverage_ge50": float(coverage_ok["top3_correct"].mean()) if len(coverage_ok) else None,
         "n_low_coverage": int((df["match_status"] == "low_coverage").sum()),
         "n_unable": int(df["match_status"].isin(not_assessable).sum()),
-        "normal_ok": int(normal["match_status"].isin(["normal", "normal_or_early"]).sum()) if len(normal) else 0,
+        "normal_ok": int((normal["validation"] == "normal_ok").sum()) if len(normal) else 0,
+        "normal_false_positive": int((normal["validation"] == "normal_false_positive").sum()) if len(normal) else 0,
+        "normal_insufficient": int((normal["validation"] == "normal_insufficient").sum()) if len(normal) else 0,
         "normal_n": len(normal),
         "interpretable_n": len(interpretable),
     }

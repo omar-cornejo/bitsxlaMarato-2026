@@ -92,6 +92,7 @@ def pretrained_result_for_case(case_key, segmenter):
         "source": "pretrained",
         "n_assessed": n_ok,
         "regions": info,
+        "warnings": list(getattr(res, "warnings", []) or []),
         "scale": getattr(res, "scale", 1.0),
     }
     return result
