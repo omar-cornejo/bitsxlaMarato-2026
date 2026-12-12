@@ -1,0 +1,11 @@
+# Instalar torch/torchvision aparte con CUDA:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+numpy>=1.26
+pandas>=2.2
+nibabel>=5.2
+pydicom>=3.0
+pylibjpeg>=2.0
+pylibjpeg-libjpeg>=2.0
+scipy>=1.13
+scikit-learn>=1.4
+matplotlib>=3.8
