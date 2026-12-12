@@ -561,6 +561,19 @@ function renderPca(cs) {
 
 // ---------------------------------------------------------------- folder picker
 var P = { mode: "dicom", path: "", slots: { nifti: null, dseg: null }, active: "dseg", data: null };
+var EXT = { kind: "dicom", mode: "single" };
+
+function setExtKind(kind) {
+  EXT.kind = kind;
+  Array.prototype.forEach.call($("extKind").children, function (b) { b.classList.toggle("on", b.getAttribute("data-kind") === kind); });
+  $("extDicom").hidden = kind !== "dicom";
+  $("extMn").hidden = kind !== "marenostrum";
+  $("extError").textContent = "";
+}
+function setExtMode(mode) {
+  EXT.mode = mode;
+  Array.prototype.forEach.call($("extMode").children, function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === mode); });
+}
 
 function openPicker(mode) {
   P.mode = mode; P.slots = { nifti: null, dseg: null }; P.active = "dseg";
@@ -647,6 +660,25 @@ function init() {
   });
   $("addDicom").onclick = function () { openPicker("dicom"); };
   $("addMn").onclick = function () { openPicker("mn"); };
+  $("addExternal").onclick = function () { $("extError").textContent = ""; setExtKind("dicom"); setExtMode("single"); $("externalDialog").showModal(); };
+  Array.prototype.forEach.call($("extKind").children, function (b) { b.onclick = function () { setExtKind(b.getAttribute("data-kind")); }; });
+  Array.prototype.forEach.call($("extMode").children, function (b) { b.onclick = function () { setExtMode(b.getAttribute("data-mode")); }; });
+  $("extGo").onclick = function () {
+    var spec;
+    if (EXT.kind === "dicom") {
+      var p = $("extPath").value.trim();
+      if (!p) { $("extError").textContent = "Paste a folder path."; return; }
+      spec = { kind: "dicom", path: p, mode: EXT.mode };
+    } else {
+      var n = $("extNifti").value.trim(), d = $("extDseg").value.trim();
+      if (!n || !d) { $("extError").textContent = "Paste both NIfTI and DSEG folders."; return; }
+      spec = { kind: "marenostrum", nifti: n, dseg: d };
+    }
+    api("/api/jobs", spec).then(function (r) {
+      if (r && r.error) { $("extError").textContent = r.error; return; }
+      $("externalDialog").close(); S.statusSig = "";
+    }).catch(function (e) { $("extError").textContent = String(e); });
+  };
   Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) {
     b.onclick = function () { openPicker(b.getAttribute("data-open")); };
   });

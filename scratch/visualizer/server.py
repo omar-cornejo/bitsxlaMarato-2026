@@ -42,8 +42,9 @@ REGION_CODES = {
 
 
 class State:
-    def __init__(self, data_root: Path, worker_args: list[str], blind: bool = True):
+    def __init__(self, data_root: Path, worker_args: list[str], blind: bool = True, allow_roots=None):
         self.data_root = data_root.resolve()
+        self.allow_roots = [self.data_root] + [Path(x).expanduser().resolve() for x in (allow_roots or [])]
         self.worker_args = worker_args
         self.blind = blind
         self.lock = threading.RLock()
@@ -153,16 +154,24 @@ class State:
 
     # ---- folders (names only)
     def inside(self, rel: str) -> Path:
-        p = (self.data_root / unquote(rel or "")).resolve()
-        if p != self.data_root and self.data_root not in p.parents:
-            raise PermissionError("outside the data folder")
+        raw = Path(unquote(str(rel or ""))).expanduser()
+        p = raw.resolve() if raw.is_absolute() else (self.data_root / raw).resolve()
+        if not any(p == root or root in p.parents for root in self.allow_roots):
+            raise PermissionError("outside the allowed roots")
         return p
 
     def rel(self, p: Path) -> str:
-        return str(p.relative_to(self.data_root)) if p != self.data_root else ""
+        try:
+            return str(p.relative_to(self.data_root)) if p != self.data_root else ""
+        except ValueError:
+            return str(p)
 
     def display_rel(self, p: Path) -> str:
         """Human path; in blind mode each segment is replaced by case_NNN."""
+        try:
+            p.relative_to(self.data_root)
+        except ValueError:
+            return "external" if self.blind else str(p)
         if not self.blind:
             return self.rel(p)
         cur, names = self.data_root, []
@@ -178,6 +187,10 @@ class State:
 
     def crumbs(self, p: Path) -> list[dict]:
         out = [{"name": "input" if self.blind else self.data_root.name, "path": ""}]
+        try:
+            p.relative_to(self.data_root)
+        except ValueError:
+            return out + [{"name": self.display_rel(p), "path": str(p)}]
         acc = []
         for part in p.relative_to(self.data_root).parts:
             acc.append(part)
@@ -316,6 +329,13 @@ def make_handler(state: State):
                                            "jobs": [{k: j[k] for k in ("id", "title", "state", "step", "finished",
                                                                         "current", "errors")} | {"log": j["log"][-8:]}
                                                     for j in state.jobs.values()]})
+                if parts == ["api", "open"]:
+                    p = state.inside(q.get("path", ""))
+                    if not p.is_dir():
+                        return self._json({"error": "not a folder"}, HTTPStatus.BAD_REQUEST)
+                    return self._json({"path": str(p), "name": p.name,
+                                       "display": state.display_rel(p),
+                                       "hint": folder_hint(p)})
                 if parts == ["api", "browse"]:
                     p = state.inside(q.get("path", ""))
                     dirs = []
@@ -423,29 +443,31 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--data", default=str(DOCS), help="folder the interface can browse (default docs/)")
+    ap.add_argument("--allow-root", action="append", default=[], metavar="FOLDER",
+                    help="extra folder allowed for external DICOM/NIfTI jobs (repeatable)")
     ap.add_argument("--device", default="cpu", help="cpu or cuda")
     ap.add_argument("--stride", type=int, default=1, help="UNet v1: every n-th thigh slice (2-4 = faster)")
     ap.add_argument("--no-tta", action="store_true", help="UNet v1 without test-time augmentation (faster)")
     ap.add_argument("--show-labels", action="store_true", help="show folder names and diagnosis (local demo)")
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--add-dicom", action="append", default=[], metavar="FOLDER",
-                    help="load at start: each subfolder of FOLDER (inside --data) is a case")
+                    help="load at start: each subfolder of FOLDER (inside --data or --allow-root) is a case")
     ap.add_argument("--add-marenostrum", nargs=2, action="append", default=[], metavar=("NIFTI", "DSEG"),
-                    help="load at start: images given to mm_segment and its results (inside --data)")
+                    help="load at start: images given to mm_segment and its results (inside --data or --allow-root)")
     args = ap.parse_args(argv)
 
     wargs = ["--device", args.device, "--stride", str(args.stride)] + (["--no-tta"] if args.no_tta else [])
     if args.show_labels:
         wargs.append("--show-labels")
-    state = State(Path(args.data), wargs, blind=not args.show_labels)
+    state = State(Path(args.data), wargs, blind=not args.show_labels, allow_roots=args.allow_root)
     state.start_worker()
     for f in args.add_dicom:
-        p = state.inside(os.path.relpath(Path(f).resolve(), state.data_root))
+        p = state.inside(f)
         state.submit({"kind": "dicom", "path": str(p), "mode": "each"},
                      "DICOM · " + ("input" if state.blind else p.name) + " (each subfolder)")
     for n, d in args.add_marenostrum:
-        pn = state.inside(os.path.relpath(Path(n).resolve(), state.data_root))
-        pd = state.inside(os.path.relpath(Path(d).resolve(), state.data_root))
+        pn = state.inside(n)
+        pd = state.inside(d)
         state.submit({"kind": "marenostrum", "nifti": str(pn), "dseg": str(pd)},
                      "MareNostrum · " + ("input" if state.blind else pd.name))
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(state))

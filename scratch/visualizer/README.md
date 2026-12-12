@@ -13,14 +13,24 @@ entrena nada.
 
 # demo local con nombres y diagnósticos
 .venv/bin/python scratch/visualizer/server.py --data ~/Escritorio/bits-2026/casos --device cuda --show-labels
+
+# permitir una carpeta externa (fuera de --data)
+.venv/bin/python scratch/visualizer/server.py \
+  --data ~/Escritorio/bits-2026/casos \
+  --allow-root ~/Escritorio/bits-2026 \
+  --device cuda --show-labels
 ```
+
+En la interfaz, **+ External** permite pegar una ruta absoluta dentro de un
+`--allow-root` y analizarla como un caso único o como un root con subcarpetas.
+También acepta un par NIfTI + DSEG externo.
 
 ## Qué se puede hacer
 
 | Botón | Qué hace |
 |---|---|
-| **+ DICOM** | Elegir una carpeta dentro de `docs/`: *Analyse as one case* (la carpeta es un caso) o *Each subfolder is a case* (p. ej. `casos/`, una subcarpeta por enfermedad). Ejecuta UNet v1 y MuscleMap. |
-| **+ MareNostrum** | Cargar resultados ya generados por `mm_segment`: (1) la carpeta con los `*_dseg.nii.gz` y (2) la de las imágenes NIfTI. Al elegir una, la otra se sugiere sola. No lanza nada en MareNostrum. |
+| **+ DICOM** | Elegir una carpeta dentro de `docs/` o de un `--allow-root`: *Analyse as one case* (la carpeta es un caso) o *Each subfolder is a case*. Ejecuta UNet v1 y MuscleMap. |
+| **+ External** | Pegar una ruta absoluta permitida por `--allow-root` y analizarla como DICOM o como par NIfTI + DSEG. No copia nada. |
 | **Hybrid / UNet v1 / MuscleMap** | Qué tabla se muestra. *Hybrid* = UNet v1 donde da un valor, MuscleMap donde no (y para AL/AB, pelvis, pierna); cada fila dice de qué modelo viene (U / M). |
 | **Case** | Mesa de luz: esquema de músculos (R/L, color = grado), RM con la segmentación (deslizador de cortes, ← →), hipótesis de la Tabla B con signos a favor (✓) y en contra (✗), Tabla A abajo. Pasar el ratón por un músculo o un signo lo resalta en todas partes. |
 | **Reveal diagnosis** | El análisis es ciego: el diagnóstico (sugerido por el nombre de la carpeta) se destapa al final y se puede corregir. |

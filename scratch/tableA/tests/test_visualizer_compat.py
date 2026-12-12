@@ -60,6 +60,16 @@ class VisualizerCompatTests(unittest.TestCase):
         self.assertIn("no un diagnòstic", html)
         self.assertNotIn("CASE_", html)
 
+    def test_external_allowed_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            data = base / "data"; data.mkdir()
+            ext = base / "external" / "case"; ext.mkdir(parents=True)
+            state = server.State(data, [], blind=True, allow_roots=[base / "external"])
+            self.assertEqual(state.inside(str(ext)), ext.resolve())
+            with self.assertRaises(PermissionError):
+                state.inside(str(base / "not_allowed"))
+
     def test_blind_display_does_not_show_folder_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

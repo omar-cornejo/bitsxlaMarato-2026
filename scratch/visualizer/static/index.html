@@ -24,6 +24,7 @@
   <div class="actions">
     <button class="btn" id="addDicom">+ DICOM</button>
     <button class="btn" id="addMn">+ MareNostrum</button>
+    <button class="btn" id="addExternal" title="Analyse a folder outside the browsing root">+ External</button>
     <span class="engine" id="engine" title=""><i></i><span>starting…</span></span>
   </div>
 </header>
@@ -95,6 +96,30 @@
     </div>
   </section>
 </main>
+
+<dialog id="externalDialog">
+  <form method="dialog" class="external-dialog">
+    <header><h3>External folder</h3><button class="x" value="cancel" aria-label="Close">×</button></header>
+    <p class="muted">The folder must be inside a root passed with <code>--allow-root</code>. Read-only; nothing is copied.</p>
+    <nav class="seg small" id="extKind" aria-label="External input type">
+      <button type="button" data-kind="dicom" class="on">DICOM</button>
+      <button type="button" data-kind="marenostrum">MareNostrum</button>
+    </nav>
+    <div id="extDicom">
+      <label class="field"><span>Folder path</span><input id="extPath" type="text" placeholder="/home/omar/.../paciente_001" autocomplete="off"></label>
+      <nav class="seg small" id="extMode" aria-label="DICOM mode">
+        <button type="button" data-mode="single" class="on">One case</button>
+        <button type="button" data-mode="each">Each subfolder</button>
+      </nav>
+    </div>
+    <div id="extMn" hidden>
+      <label class="field"><span>NIfTI images folder</span><input id="extNifti" type="text" placeholder="/ruta/imagenes" autocomplete="off"></label>
+      <label class="field"><span>DSEG folder</span><input id="extDseg" type="text" placeholder="/ruta/segmentaciones" autocomplete="off"></label>
+    </div>
+    <p class="err" id="extError"></p>
+    <footer><button type="button" class="btn primary" id="extGo">Analyze</button></footer>
+  </form>
+</dialog>
 
 <dialog id="reportDialog">
   <form method="dialog" class="report-dialog">
