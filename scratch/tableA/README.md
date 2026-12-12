@@ -345,3 +345,11 @@ Esto es información útil: el sistema sabe cuándo no es fiable.
 | `table_b_pretrained.ipynb` | Matching con Table A pretrained y cobertura |
 | `convert_musclemap_hf.py` | Convierte safetensors HF a .pth |
 | `run_tableA.py` | CLI principal |
+
+---
+
+## Documentación detallada
+
+Ver [`DOCUMENTACION.md`](DOCUMENTACION.md) para el resumen público y `docs/` para la documentación interna.
+
+> `docs/` está en `.gitignore` por seguridad: son documentos internos con IDs pseudonimizados y resultados caso a caso. No se publican ni se commitean sin revisión.
