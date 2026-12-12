@@ -71,3 +71,24 @@ def test_cli_diagnose_dseg_blind(tmp_path):
     headers = [ln for ln in out.split("KEY")[0].splitlines() if ln.startswith("[")]
     assert headers and not any(d in h for h in headers for d in ("TTN", "DMD"))  # diagnosis only in the key
     assert sorted(p for p in tmp_path.rglob("*")) == before  # nothing written
+
+
+def test_cli_out_only_inside_docs(tmp_path):
+    import uuid
+    from pathlib import Path
+
+    from muscledecode.cli import DOCS_DIR
+
+    _write_case(tmp_path / "nii", tmp_path / "out", "ttn/case_a", seed=1)
+    base = ["diagnose-dseg", "--nifti", str(tmp_path / "nii"), "--dseg", str(tmp_path / "out")]
+    cmd = [sys.executable, "-m", "muscledecode.cli"]
+    r = subprocess.run(cmd + base + ["--out", str(tmp_path / "tabla.txt")], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 2 and not (tmp_path / "tabla.txt").exists()  # outside docs/: refused
+    target = DOCS_DIR / f"pytest_tabla_a_{uuid.uuid4().hex}.txt"
+    try:
+        r = subprocess.run(cmd + base + ["--out", str(target)], capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stderr
+        saved = Path(target).read_text()
+        assert "C001 | AL | R" in saved and saved == r.stdout  # file = what is printed
+    finally:
+        target.unlink(missing_ok=True)

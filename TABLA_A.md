@@ -73,7 +73,7 @@ Una fila por **caso × músculo × lado**. Se genera **sin conocer el diagnósti
 
 ## Cómo generarla
 
-Son datos por paciente: **solo por pantalla, nunca a disco ni a git**.
+Son datos por paciente: **nunca a git**. Por defecto solo salen por pantalla; con `--out` se guardan también en un archivo, y solo se permite dentro de `docs/` (no va a git).
 
 ```bash
 .venv/bin/python -m muscledecode.cli diagnose --dir docs/casos --blind --table   # texto
@@ -88,7 +88,7 @@ y sus resultados `<nombre>_dseg.nii.gz`, en dos carpetas con la misma estructura
 Copiarlas dentro de `docs/` (no va a git).
 
 ```bash
-.venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind          # tabla
+.venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --out docs/tabla_a.txt   # tabla, también guardada en docs/
 .venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --json   # + JSON
 ```
 

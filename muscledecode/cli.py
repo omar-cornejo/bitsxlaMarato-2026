@@ -6,6 +6,7 @@
     python -m muscledecode.cli evaluate --dir CASES_ROOT [--summary-only]
     python -m muscledecode.cli diagnose --dir CASES_ROOT [--show]
     python -m muscledecode.cli diagnose-dseg --nifti NIFTI_DIR --dseg DSEG_DIR [--blind] [--json]
+        (diagnose and diagnose-dseg: --out docs/tabla_a.txt also saves what is printed; only inside docs/)
     python -m muscledecode.cli view --dir FOLDER     (windows only, nothing saved)
     python -m muscledecode.cli run --dicom SLICE.dcm --synthetic-seed 3
 
@@ -21,6 +22,9 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
+
+DOCS_DIR = Path(__file__).resolve().parents[1] / "docs"  # ignored by git: the only place case results may be saved
 
 
 def main(argv=None) -> int:
@@ -61,12 +65,14 @@ def main(argv=None) -> int:
     dg.add_argument("--tta", action="store_true", help="test-time augmentation: stability of each feature (3x slower)")
     dg.add_argument("--pca", action="store_true", help="position of each case in the public PCA pattern space")
     dg.add_argument("--blind", action="store_true", help="hide the diagnosis: anonymous ids, random order, key at the end")
+    dg.add_argument("--out", help="also save what is printed to this file; only inside docs/ (not in git)")
     dd = sub.add_parser("diagnose-dseg", help="Table A from mm_segment results (*_dseg.nii.gz), screen only")
     dd.add_argument("--nifti", required=True, help="the NIfTI images given to mm_segment")
     dd.add_argument("--dseg", required=True, help="mm_segment output folder (same layout as --nifti)")
     dd.add_argument("--json", action="store_true", help="also print each case's features as JSON (team schema)")
     dd.add_argument("--no-table", action="store_true", help="do not print Table A")
     dd.add_argument("--blind", action="store_true", help="hide the diagnosis: anonymous ids, random order, key at the end")
+    dd.add_argument("--out", help="also save what is printed to this file; only inside docs/ (not in git)")
     vw = sub.add_parser("view", help="look at each series (coronal reconstruction + axial slices), nothing saved")
     vw.add_argument("--dir", required=True)
     args = ap.parse_args(argv)
@@ -95,6 +101,24 @@ def main(argv=None) -> int:
         import nibabel  # noqa: F401  (import before sealing)
         import nibabel.processing  # noqa: F401
 
+    out_file = None
+    if getattr(args, "out", None):
+        # Table A is patient data: saved only under docs/ (ignored by git). The file is opened
+        # here, before sealing; after guard.install() no other file can be opened for writing.
+        out = Path(args.out).resolve()
+        if DOCS_DIR not in out.parents:
+            sys.stderr.write(f"--out must be inside {DOCS_DIR} (not uploaded to git)\n")
+            return 2
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out_file = open(out, "w", encoding="utf-8")
+
+    def log(t: str) -> None:
+        sys.stdout.write(t + "\n")
+        sys.stdout.flush()
+        if out_file:
+            out_file.write(t + "\n")
+            out_file.flush()
+
     from muscledecode.security import guard
 
     guard.install()
@@ -103,7 +127,9 @@ def main(argv=None) -> int:
         from muscledecode.dseg import diagnose_dseg
 
         n = diagnose_dseg(args.nifti, args.dseg, table=not args.no_table, as_json=args.json, blind=args.blind,
-                          log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
+                          log=log)
+        if out_file:
+            sys.stderr.write(f"saved to {args.out}\n")
         return 0 if n else 1
     if args.cmd == "view":
         from muscledecode.app.viewer import show
@@ -154,7 +180,9 @@ def main(argv=None) -> int:
         sys.stdout.write(f"segmentation model: {seg.name} on {args.device} ({torch.get_num_threads()} CPU threads)\n")
         if args.cmd == "diagnose":
             diagnose_folder(args.dir, seg, show=args.show, only=args.only, table=args.table, as_json=args.json, tta=args.tta, pca=args.pca, blind=args.blind,
-                            log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
+                            log=log)
+            if out_file:
+                sys.stderr.write(f"saved to {args.out}\n")
             return 0
         evaluate_folder(args.dir, seg, show_cases=not args.summary_only, explain=getattr(args, "explain", None), only=args.only,
                         log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
