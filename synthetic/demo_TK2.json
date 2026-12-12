@@ -11,13 +11,15 @@
    "evidence": {
     "label": 1,
     "slice": 0,
-    "n_pixels": 1404,
-    "area_mm2": 505.4,
-    "mean_intensity": 459.7,
-    "fat_fraction": 0.028,
-    "fat_fraction_rim": 0.031,
-    "fat_fraction_core": 0.023,
-    "distribution": "diffuse"
+    "n_pixels": 1155,
+    "area_mm2": 415.8,
+    "mean_intensity": 445.6,
+    "fat_fraction": 0.03,
+    "fat_fraction_rim": 0.044,
+    "fat_fraction_core": 0.013,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -31,13 +33,15 @@
    "evidence": {
     "label": 2,
     "slice": 0,
-    "n_pixels": 3765,
-    "area_mm2": 1355.4,
-    "mean_intensity": 453.1,
+    "n_pixels": 2971,
+    "area_mm2": 1069.6,
+    "mean_intensity": 431.2,
     "fat_fraction": 0.019,
-    "fat_fraction_rim": 0.017,
-    "fat_fraction_core": 0.022,
-    "distribution": "diffuse"
+    "fat_fraction_rim": 0.012,
+    "fat_fraction_core": 0.029,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -51,13 +55,15 @@
    "evidence": {
     "label": 3,
     "slice": 0,
-    "n_pixels": 1321,
-    "area_mm2": 475.6,
-    "mean_intensity": 452.0,
-    "fat_fraction": 0.02,
-    "fat_fraction_rim": 0.024,
-    "fat_fraction_core": 0.014,
-    "distribution": "diffuse"
+    "n_pixels": 1312,
+    "area_mm2": 472.3,
+    "mean_intensity": 440.4,
+    "fat_fraction": 0.023,
+    "fat_fraction_rim": 0.025,
+    "fat_fraction_core": 0.017,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -71,13 +77,15 @@
    "evidence": {
     "label": 4,
     "slice": 0,
-    "n_pixels": 2670,
-    "area_mm2": 961.2,
-    "mean_intensity": 467.0,
-    "fat_fraction": 0.033,
-    "fat_fraction_rim": 0.044,
-    "fat_fraction_core": 0.012,
-    "distribution": "diffuse"
+    "n_pixels": 2503,
+    "area_mm2": 901.1,
+    "mean_intensity": 439.0,
+    "fat_fraction": 0.021,
+    "fat_fraction_rim": 0.022,
+    "fat_fraction_core": 0.019,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -91,13 +99,15 @@
    "evidence": {
     "label": 5,
     "slice": 0,
-    "n_pixels": 374,
-    "area_mm2": 134.6,
-    "mean_intensity": 1121.6,
-    "fat_fraction": 0.617,
-    "fat_fraction_rim": 0.574,
-    "fat_fraction_core": 0.779,
-    "distribution": "core"
+    "n_pixels": 428,
+    "area_mm2": 154.1,
+    "mean_intensity": 1095.9,
+    "fat_fraction": 0.627,
+    "fat_fraction_rim": 0.675,
+    "fat_fraction_core": 0.635,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -111,13 +121,15 @@
    "evidence": {
     "label": 6,
     "slice": 0,
-    "n_pixels": 321,
-    "area_mm2": 115.6,
-    "mean_intensity": 1117.7,
-    "fat_fraction": 0.611,
-    "fat_fraction_rim": 0.609,
-    "fat_fraction_core": 0.742,
-    "distribution": "diffuse"
+    "n_pixels": 313,
+    "area_mm2": 112.7,
+    "mean_intensity": 1160.5,
+    "fat_fraction": 0.685,
+    "fat_fraction_rim": 0.781,
+    "fat_fraction_core": 0.643,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -131,13 +143,15 @@
    "evidence": {
     "label": 7,
     "slice": 0,
-    "n_pixels": 2064,
-    "area_mm2": 743.0,
-    "mean_intensity": 912.6,
-    "fat_fraction": 0.426,
-    "fat_fraction_rim": 0.442,
-    "fat_fraction_core": 0.441,
-    "distribution": "diffuse"
+    "n_pixels": 1938,
+    "area_mm2": 697.7,
+    "mean_intensity": 889.2,
+    "fat_fraction": 0.432,
+    "fat_fraction_rim": 0.471,
+    "fat_fraction_core": 0.415,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -151,13 +165,15 @@
    "evidence": {
     "label": 8,
     "slice": 0,
-    "n_pixels": 879,
-    "area_mm2": 316.4,
-    "mean_intensity": 1267.4,
-    "fat_fraction": 0.743,
+    "n_pixels": 804,
+    "area_mm2": 289.4,
+    "mean_intensity": 1269.1,
+    "fat_fraction": 0.785,
     "fat_fraction_rim": 0.81,
-    "fat_fraction_core": 0.715,
-    "distribution": "diffuse"
+    "fat_fraction_core": 0.839,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -171,13 +187,15 @@
    "evidence": {
     "label": 9,
     "slice": 0,
-    "n_pixels": 634,
-    "area_mm2": 228.2,
-    "mean_intensity": 891.9,
-    "fat_fraction": 0.404,
-    "fat_fraction_rim": 0.336,
-    "fat_fraction_core": 0.539,
-    "distribution": "core"
+    "n_pixels": 566,
+    "area_mm2": 203.8,
+    "mean_intensity": 820.4,
+    "fat_fraction": 0.37,
+    "fat_fraction_rim": 0.326,
+    "fat_fraction_core": 0.476,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -191,13 +209,15 @@
    "evidence": {
     "label": 10,
     "slice": 0,
-    "n_pixels": 1444,
-    "area_mm2": 519.8,
-    "mean_intensity": 861.8,
-    "fat_fraction": 0.379,
-    "fat_fraction_rim": 0.444,
-    "fat_fraction_core": 0.316,
-    "distribution": "diffuse"
+    "n_pixels": 1166,
+    "area_mm2": 419.8,
+    "mean_intensity": 850.1,
+    "fat_fraction": 0.398,
+    "fat_fraction_rim": 0.393,
+    "fat_fraction_core": 0.416,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -211,13 +231,15 @@
    "evidence": {
     "label": 11,
     "slice": 0,
-    "n_pixels": 692,
-    "area_mm2": 249.1,
-    "mean_intensity": 566.3,
-    "fat_fraction": 0.116,
-    "fat_fraction_rim": 0.127,
-    "fat_fraction_core": 0.118,
-    "distribution": "diffuse"
+    "n_pixels": 829,
+    "area_mm2": 298.4,
+    "mean_intensity": 524.0,
+    "fat_fraction": 0.099,
+    "fat_fraction_rim": 0.1,
+    "fat_fraction_core": 0.104,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -231,13 +253,15 @@
    "evidence": {
     "label": 12,
     "slice": 0,
-    "n_pixels": 483,
-    "area_mm2": 173.9,
-    "mean_intensity": 566.4,
-    "fat_fraction": 0.116,
-    "fat_fraction_rim": 0.157,
-    "fat_fraction_core": 0.078,
-    "distribution": "diffuse"
+    "n_pixels": 463,
+    "area_mm2": 166.7,
+    "mean_intensity": 543.9,
+    "fat_fraction": 0.114,
+    "fat_fraction_rim": 0.171,
+    "fat_fraction_core": 0.039,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
@@ -251,17 +275,201 @@
    "evidence": {
     "label": 13,
     "slice": 0,
-    "n_pixels": 185,
-    "area_mm2": 66.6,
-    "mean_intensity": 579.7,
-    "fat_fraction": 0.127,
-    "fat_fraction_rim": 0.058,
-    "fat_fraction_core": 0.282,
-    "distribution": "core"
+    "n_pixels": 246,
+    "area_mm2": 88.6,
+    "mean_intensity": 544.7,
+    "fat_fraction": 0.114,
+    "fat_fraction_rim": 0.129,
+    "fat_fraction_core": 0.112,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
    "id": "F14",
+   "muscle": "GMX",
+   "muscle_name": "gluteus maximus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 14,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F15",
+   "muscle": "GMD",
+   "muscle_name": "gluteus medius",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 15,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F16",
+   "muscle": "GMN",
+   "muscle_name": "gluteus minimus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 16,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F17",
+   "muscle": "TFL",
+   "muscle_name": "tensor fasciae latae",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 17,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F18",
+   "muscle": "IL",
+   "muscle_name": "iliacus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 18,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F19",
+   "muscle": "TA",
+   "muscle_name": "tibialis anterior",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 19,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F20",
+   "muscle": "EDL",
+   "muscle_name": "extensor digitorum / hallucis longus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 20,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F21",
+   "muscle": "PER",
+   "muscle_name": "peroneus longus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 21,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F22",
+   "muscle": "SOL",
+   "muscle_name": "soleus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 22,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F23",
+   "muscle": "MG",
+   "muscle_name": "medial gastrocnemius",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 23,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F24",
+   "muscle": "LG",
+   "muscle_name": "lateral gastrocnemius",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 24,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F25",
+   "muscle": "TP",
+   "muscle_name": "tibialis posterior",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 25,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F26",
+   "muscle": "FDL",
+   "muscle_name": "flexor digitorum longus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 26,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F27",
+   "muscle": "FHL",
+   "muscle_name": "flexor hallucis longus",
+   "side": "R",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 27,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F28",
    "muscle": "RF",
    "muscle_name": "rectus femoris",
    "side": "L",
@@ -269,59 +477,65 @@
    "grade": 0,
    "reason": null,
    "evidence": {
-    "label": 14,
+    "label": 28,
     "slice": 0,
-    "n_pixels": 1301,
-    "area_mm2": 468.4,
-    "mean_intensity": 453.1,
-    "fat_fraction": 0.022,
-    "fat_fraction_rim": 0.013,
-    "fat_fraction_core": 0.033,
-    "distribution": "diffuse"
+    "n_pixels": 1405,
+    "area_mm2": 505.8,
+    "mean_intensity": 487.6,
+    "fat_fraction": 0.035,
+    "fat_fraction_rim": 0.015,
+    "fat_fraction_core": 0.059,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F15",
+   "id": "F29",
    "muscle": "VL",
    "muscle_name": "vastus lateralis",
-   "side": "L",
-   "status": "assessed",
-   "grade": 0,
-   "reason": null,
-   "evidence": {
-    "label": 15,
-    "slice": 0,
-    "n_pixels": 3356,
-    "area_mm2": 1208.2,
-    "mean_intensity": 451.6,
-    "fat_fraction": 0.016,
-    "fat_fraction_rim": 0.017,
-    "fat_fraction_core": 0.014,
-    "distribution": "diffuse"
-   }
-  },
-  {
-   "id": "F16",
-   "muscle": "VI",
-   "muscle_name": "vastus intermedius",
    "side": "L",
    "status": "assessed",
    "grade": 1,
    "reason": null,
    "evidence": {
-    "label": 16,
+    "label": 29,
     "slice": 0,
-    "n_pixels": 1514,
-    "area_mm2": 545.0,
-    "mean_intensity": 551.6,
-    "fat_fraction": 0.105,
-    "fat_fraction_rim": 0.148,
-    "fat_fraction_core": 0.062,
-    "distribution": "diffuse"
+    "n_pixels": 3589,
+    "area_mm2": 1292.0,
+    "mean_intensity": 502.9,
+    "fat_fraction": 0.042,
+    "fat_fraction_rim": 0.033,
+    "fat_fraction_core": 0.056,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F17",
+   "id": "F30",
+   "muscle": "VI",
+   "muscle_name": "vastus intermedius",
+   "side": "L",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 30,
+    "slice": 0,
+    "n_pixels": 1541,
+    "area_mm2": 554.8,
+    "mean_intensity": 482.5,
+    "fat_fraction": 0.028,
+    "fat_fraction_rim": 0.019,
+    "fat_fraction_core": 0.04,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
+   }
+  },
+  {
+   "id": "F31",
    "muscle": "VM",
    "muscle_name": "vastus medialis",
    "side": "L",
@@ -329,19 +543,21 @@
    "grade": 0,
    "reason": null,
    "evidence": {
-    "label": 17,
+    "label": 31,
     "slice": 0,
-    "n_pixels": 2665,
-    "area_mm2": 959.4,
-    "mean_intensity": 474.6,
-    "fat_fraction": 0.039,
-    "fat_fraction_rim": 0.052,
-    "fat_fraction_core": 0.013,
-    "distribution": "diffuse"
+    "n_pixels": 2276,
+    "area_mm2": 819.4,
+    "mean_intensity": 456.3,
+    "fat_fraction": 0.011,
+    "fat_fraction_rim": 0.012,
+    "fat_fraction_core": 0.011,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F18",
+   "id": "F32",
    "muscle": "SA",
    "muscle_name": "sartorius",
    "side": "L",
@@ -349,59 +565,65 @@
    "grade": 4,
    "reason": null,
    "evidence": {
-    "label": 18,
+    "label": 32,
     "slice": 0,
-    "n_pixels": 429,
-    "area_mm2": 154.4,
-    "mean_intensity": 1147.4,
-    "fat_fraction": 0.638,
-    "fat_fraction_rim": 0.694,
-    "fat_fraction_core": 0.611,
-    "distribution": "diffuse"
+    "n_pixels": 450,
+    "area_mm2": 162.0,
+    "mean_intensity": 1236.8,
+    "fat_fraction": 0.68,
+    "fat_fraction_rim": 0.715,
+    "fat_fraction_core": 0.71,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F19",
+   "id": "F33",
    "muscle": "GR",
    "muscle_name": "gracilis",
-   "side": "L",
-   "status": "assessed",
-   "grade": 4,
-   "reason": null,
-   "evidence": {
-    "label": 19,
-    "slice": 0,
-    "n_pixels": 495,
-    "area_mm2": 178.2,
-    "mean_intensity": 1173.9,
-    "fat_fraction": 0.659,
-    "fat_fraction_rim": 0.608,
-    "fat_fraction_core": 0.8,
-    "distribution": "core"
-   }
-  },
-  {
-   "id": "F20",
-   "muscle": "AM",
-   "muscle_name": "adductor magnus",
    "side": "L",
    "status": "assessed",
    "grade": 3,
    "reason": null,
    "evidence": {
-    "label": 20,
+    "label": 33,
     "slice": 0,
-    "n_pixels": 1992,
-    "area_mm2": 717.1,
-    "mean_intensity": 843.6,
-    "fat_fraction": 0.362,
-    "fat_fraction_rim": 0.395,
-    "fat_fraction_core": 0.324,
-    "distribution": "diffuse"
+    "n_pixels": 262,
+    "area_mm2": 94.3,
+    "mean_intensity": 1125.7,
+    "fat_fraction": 0.58,
+    "fat_fraction_rim": 0.546,
+    "fat_fraction_core": 0.668,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F21",
+   "id": "F34",
+   "muscle": "AM",
+   "muscle_name": "adductor magnus",
+   "side": "L",
+   "status": "assessed",
+   "grade": 2,
+   "reason": null,
+   "evidence": {
+    "label": 34,
+    "slice": 0,
+    "n_pixels": 2031,
+    "area_mm2": 731.2,
+    "mean_intensity": 715.0,
+    "fat_fraction": 0.226,
+    "fat_fraction_rim": 0.3,
+    "fat_fraction_core": 0.163,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
+   }
+  },
+  {
+   "id": "F35",
    "muscle": "SM",
    "muscle_name": "semimembranosus",
    "side": "L",
@@ -409,19 +631,21 @@
    "grade": 3,
    "reason": null,
    "evidence": {
-    "label": 21,
+    "label": 35,
     "slice": 0,
     "n_pixels": 810,
     "area_mm2": 291.6,
-    "mean_intensity": 815.2,
-    "fat_fraction": 0.335,
-    "fat_fraction_rim": 0.406,
-    "fat_fraction_core": 0.237,
-    "distribution": "rim"
+    "mean_intensity": 879.3,
+    "fat_fraction": 0.366,
+    "fat_fraction_rim": 0.396,
+    "fat_fraction_core": 0.342,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F22",
+   "id": "F36",
    "muscle": "ST",
    "muscle_name": "semitendinosus",
    "side": "L",
@@ -429,19 +653,21 @@
    "grade": 3,
    "reason": null,
    "evidence": {
-    "label": 22,
+    "label": 36,
     "slice": 0,
-    "n_pixels": 679,
-    "area_mm2": 244.4,
-    "mean_intensity": 1008.2,
-    "fat_fraction": 0.508,
-    "fat_fraction_rim": 0.534,
-    "fat_fraction_core": 0.501,
-    "distribution": "diffuse"
+    "n_pixels": 706,
+    "area_mm2": 254.2,
+    "mean_intensity": 943.6,
+    "fat_fraction": 0.421,
+    "fat_fraction_rim": 0.524,
+    "fat_fraction_core": 0.308,
+    "distribution": "rim",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F23",
+   "id": "F37",
    "muscle": "BL",
    "muscle_name": "biceps femoris long head",
    "side": "L",
@@ -449,107 +675,291 @@
    "grade": 3,
    "reason": null,
    "evidence": {
-    "label": 23,
+    "label": 37,
     "slice": 0,
-    "n_pixels": 1419,
-    "area_mm2": 510.8,
-    "mean_intensity": 958.7,
-    "fat_fraction": 0.464,
-    "fat_fraction_rim": 0.394,
-    "fat_fraction_core": 0.587,
-    "distribution": "core"
+    "n_pixels": 1296,
+    "area_mm2": 466.6,
+    "mean_intensity": 983.8,
+    "fat_fraction": 0.455,
+    "fat_fraction_rim": 0.443,
+    "fat_fraction_core": 0.496,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F24",
+   "id": "F38",
    "muscle": "BB",
    "muscle_name": "biceps femoris short head",
    "side": "L",
    "status": "assessed",
-   "grade": 0,
+   "grade": 1,
    "reason": null,
    "evidence": {
-    "label": 24,
+    "label": 38,
     "slice": 0,
-    "n_pixels": 811,
-    "area_mm2": 292.0,
-    "mean_intensity": 460.3,
-    "fat_fraction": 0.021,
-    "fat_fraction_rim": 0.022,
-    "fat_fraction_core": 0.02,
-    "distribution": "diffuse"
+    "n_pixels": 625,
+    "area_mm2": 225.0,
+    "mean_intensity": 601.6,
+    "fat_fraction": 0.125,
+    "fat_fraction_rim": 0.097,
+    "fat_fraction_core": 0.177,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F25",
+   "id": "F39",
    "muscle": "AL",
    "muscle_name": "adductor longus",
    "side": "L",
    "status": "assessed",
-   "grade": 0,
+   "grade": 1,
    "reason": null,
    "evidence": {
-    "label": 25,
+    "label": 39,
     "slice": 0,
-    "n_pixels": 398,
-    "area_mm2": 143.3,
-    "mean_intensity": 464.3,
-    "fat_fraction": 0.023,
-    "fat_fraction_rim": 0.029,
-    "fat_fraction_core": 0.018,
-    "distribution": "diffuse"
+    "n_pixels": 509,
+    "area_mm2": 183.2,
+    "mean_intensity": 524.1,
+    "fat_fraction": 0.064,
+    "fat_fraction_rim": 0.072,
+    "fat_fraction_core": 0.047,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
    }
   },
   {
-   "id": "F26",
+   "id": "F40",
    "muscle": "AB",
    "muscle_name": "adductor brevis",
    "side": "L",
    "status": "assessed",
-   "grade": 2,
+   "grade": 1,
    "reason": null,
    "evidence": {
-    "label": 26,
+    "label": 40,
     "slice": 0,
-    "n_pixels": 310,
-    "area_mm2": 111.6,
-    "mean_intensity": 615.7,
-    "fat_fraction": 0.157,
-    "fat_fraction_rim": 0.18,
-    "fat_fraction_core": 0.107,
-    "distribution": "diffuse"
+    "n_pixels": 239,
+    "area_mm2": 86.0,
+    "mean_intensity": 551.5,
+    "fat_fraction": 0.086,
+    "fat_fraction_rim": 0.064,
+    "fat_fraction_core": 0.147,
+    "distribution": "diffuse",
+    "relative_area": null,
+    "volume": "unknown"
+   }
+  },
+  {
+   "id": "F41",
+   "muscle": "GMX",
+   "muscle_name": "gluteus maximus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 41,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F42",
+   "muscle": "GMD",
+   "muscle_name": "gluteus medius",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 42,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F43",
+   "muscle": "GMN",
+   "muscle_name": "gluteus minimus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 43,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F44",
+   "muscle": "TFL",
+   "muscle_name": "tensor fasciae latae",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 44,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F45",
+   "muscle": "IL",
+   "muscle_name": "iliacus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 45,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F46",
+   "muscle": "TA",
+   "muscle_name": "tibialis anterior",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 46,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F47",
+   "muscle": "EDL",
+   "muscle_name": "extensor digitorum / hallucis longus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 47,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F48",
+   "muscle": "PER",
+   "muscle_name": "peroneus longus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 48,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F49",
+   "muscle": "SOL",
+   "muscle_name": "soleus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 49,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F50",
+   "muscle": "MG",
+   "muscle_name": "medial gastrocnemius",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 50,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F51",
+   "muscle": "LG",
+   "muscle_name": "lateral gastrocnemius",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 51,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F52",
+   "muscle": "TP",
+   "muscle_name": "tibialis posterior",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 52,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F53",
+   "muscle": "FDL",
+   "muscle_name": "flexor digitorum longus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 53,
+    "slice": 0
+   }
+  },
+  {
+   "id": "F54",
+   "muscle": "FHL",
+   "muscle_name": "flexor hallucis longus",
+   "side": "L",
+   "status": "unable to assess",
+   "grade": null,
+   "reason": "muscle not identified in this slice",
+   "evidence": {
+    "label": 54,
+    "slice": 0
    }
   }
  ],
  "sentences": [
   {
-   "text": "Right sartorius: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 62%).",
+   "text": "Right sartorius: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 63%).",
    "refs": [
     "F05"
    ]
   },
   {
-   "text": "Right gracilis: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 61%).",
+   "text": "Right gracilis: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 68%).",
    "refs": [
     "F06"
    ]
   },
   {
-   "text": "Right semimembranosus: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 74%).",
+   "text": "Right semimembranosus: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 78%).",
    "refs": [
     "F08"
    ]
   },
   {
-   "text": "Left sartorius: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 64%).",
+   "text": "Left sartorius: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 68%).",
    "refs": [
-    "F18"
-   ]
-  },
-  {
-   "text": "Left gracilis: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 66%).",
-   "refs": [
-    "F19"
+    "F32"
    ]
   },
   {
@@ -559,72 +969,73 @@
    ]
   },
   {
-   "text": "Right semitendinosus: severe fatty infiltration (Mercuri 3; estimated fat fraction 40%).",
+   "text": "Right semitendinosus: severe fatty infiltration (Mercuri 3; estimated fat fraction 37%).",
    "refs": [
     "F09"
    ]
   },
   {
-   "text": "Right biceps femoris long head: severe fatty infiltration (Mercuri 3; estimated fat fraction 38%).",
+   "text": "Right biceps femoris long head: severe fatty infiltration (Mercuri 3; estimated fat fraction 40%).",
    "refs": [
     "F10"
    ]
   },
   {
-   "text": "Left adductor magnus: severe fatty infiltration (Mercuri 3; estimated fat fraction 36%).",
+   "text": "Left gracilis: severe fatty infiltration (Mercuri 3; estimated fat fraction 58%).",
    "refs": [
-    "F20"
+    "F33"
    ]
   },
   {
-   "text": "Left semimembranosus: severe fatty infiltration (Mercuri 3; estimated fat fraction 34%).",
+   "text": "Left semimembranosus: severe fatty infiltration (Mercuri 3; estimated fat fraction 37%).",
    "refs": [
-    "F21"
+    "F35"
    ]
   },
   {
-   "text": "Left semitendinosus: severe fatty infiltration (Mercuri 3; estimated fat fraction 51%).",
+   "text": "Left semitendinosus: severe fatty infiltration (Mercuri 3; estimated fat fraction 42%).",
    "refs": [
-    "F22"
+    "F36"
    ]
   },
   {
    "text": "Left biceps femoris long head: severe fatty infiltration (Mercuri 3; estimated fat fraction 46%).",
    "refs": [
-    "F23"
+    "F37"
    ]
   },
   {
-   "text": "Left adductor brevis: moderate fatty infiltration (Mercuri 2; estimated fat fraction 16%).",
+   "text": "Left adductor magnus: moderate fatty infiltration (Mercuri 2; estimated fat fraction 23%).",
    "refs": [
-    "F26"
+    "F34"
    ]
   },
   {
-   "text": "Mild changes (Mercuri 1): right biceps femoris short head, right adductor longus, right adductor brevis, left vastus intermedius.",
+   "text": "Mild changes (Mercuri 1): right biceps femoris short head, right adductor longus, right adductor brevis, left vastus lateralis, left biceps femoris short head, left adductor longus, left adductor brevis.",
    "refs": [
     "F11",
     "F12",
     "F13",
-    "F16"
+    "F29",
+    "F38",
+    "F39",
+    "F40"
    ]
   },
   {
-   "text": "Relatively preserved (Mercuri 0): right rectus femoris, right vastus lateralis, right vastus intermedius, right vastus medialis, left rectus femoris, left vastus lateralis, left vastus medialis, left biceps femoris short head, left adductor longus.",
+   "text": "Relatively preserved (Mercuri 0): right rectus femoris, right vastus lateralis, right vastus intermedius, right vastus medialis, left rectus femoris, left vastus intermedius, left vastus medialis.",
    "refs": [
     "F01",
     "F02",
     "F03",
     "F04",
-    "F14",
-    "F15",
-    "F17",
-    "F24",
-    "F25"
+    "F28",
+    "F30",
+    "F31"
    ]
   },
   {
-   "text": "Right thigh: involvement predominates in the posterior compartment (mean Mercuri 2.8).",
+   "text": "Right side: involvement predominates in the posterior compartment (mean Mercuri 2.8).",
    "refs": [
     "F08",
     "F09",
@@ -633,12 +1044,12 @@
    ]
   },
   {
-   "text": "Left thigh: involvement predominates in the medial compartment (mean Mercuri 2.2).",
+   "text": "Left side: involvement predominates in the posterior compartment (mean Mercuri 2.5).",
    "refs": [
-    "F19",
-    "F20",
-    "F25",
-    "F26"
+    "F35",
+    "F36",
+    "F37",
+    "F38"
    ]
   },
   {
@@ -657,11 +1068,45 @@
     "F11",
     "F12",
     "F13",
+    "F28",
+    "F29",
+    "F30",
+    "F31",
+    "F32",
+    "F33",
+    "F34",
+    "F35",
+    "F36",
+    "F37",
+    "F38",
+    "F39",
+    "F40"
+   ]
+  },
+  {
+   "text": "Left semitendinosus: peripheral (outside-in) involvement with relative central sparing (fat fraction rim 52% vs centre 31%).",
+   "refs": [
+    "F36"
+   ]
+  },
+  {
+   "text": "Pelvis: unable to assess (muscle not identified in this slice).",
+   "refs": [
     "F14",
     "F15",
     "F16",
     "F17",
     "F18",
+    "F41",
+    "F42",
+    "F43",
+    "F44",
+    "F45"
+   ]
+  },
+  {
+   "text": "Leg: unable to assess (muscle not identified in this slice).",
+   "refs": [
     "F19",
     "F20",
     "F21",
@@ -669,47 +1114,21 @@
     "F23",
     "F24",
     "F25",
-    "F26"
+    "F26",
+    "F27",
+    "F46",
+    "F47",
+    "F48",
+    "F49",
+    "F50",
+    "F51",
+    "F52",
+    "F53",
+    "F54"
    ]
   },
   {
-   "text": "Right sartorius: central involvement with relative peripheral sparing (fat fraction rim 57% vs centre 78%).",
-   "refs": [
-    "F05"
-   ]
-  },
-  {
-   "text": "Right semitendinosus: central involvement with relative peripheral sparing (fat fraction rim 34% vs centre 54%).",
-   "refs": [
-    "F09"
-   ]
-  },
-  {
-   "text": "Right adductor brevis: central involvement with relative peripheral sparing (fat fraction rim 6% vs centre 28%).",
-   "refs": [
-    "F13"
-   ]
-  },
-  {
-   "text": "Left gracilis: central involvement with relative peripheral sparing (fat fraction rim 61% vs centre 80%).",
-   "refs": [
-    "F19"
-   ]
-  },
-  {
-   "text": "Left semimembranosus: peripheral (outside-in) involvement with relative central sparing (fat fraction rim 41% vs centre 24%).",
-   "refs": [
-    "F21"
-   ]
-  },
-  {
-   "text": "Left biceps femoris long head: central involvement with relative peripheral sparing (fat fraction rim 39% vs centre 59%).",
-   "refs": [
-    "F23"
-   ]
-  },
-  {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Thymidine kinase 2 deficiency (mitochondrial myopathy) (match +0.94); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.24); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.00).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Thymidine kinase 2 deficiency (mitochondrial myopathy) (match +0.90); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.29); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.07).",
    "refs": [
     "F01",
     "F02",
@@ -721,18 +1140,20 @@
     "F08",
     "F09",
     "F10",
+    "F11",
     "F12",
-    "F14",
-    "F15",
-    "F16",
-    "F17",
-    "F18",
-    "F19",
-    "F20",
-    "F21",
-    "F22",
-    "F23",
-    "F25"
+    "F28",
+    "F29",
+    "F30",
+    "F31",
+    "F32",
+    "F33",
+    "F34",
+    "F35",
+    "F36",
+    "F37",
+    "F38",
+    "F39"
    ]
   }
  ],
@@ -753,16 +1174,16 @@
   {
    "disease": "TK2",
    "name": "Thymidine kinase 2 deficiency (mitochondrial myopathy)",
-   "score": 0.935,
-   "coverage": 1.0,
+   "score": 0.904,
+   "coverage": 0.562,
    "supporting": [
     {
      "text": "key sign: SA more affected than VL",
      "refs": [
       "F02",
       "F05",
-      "F15",
-      "F18"
+      "F29",
+      "F32"
      ]
     },
     {
@@ -770,8 +1191,8 @@
      "refs": [
       "F04",
       "F06",
-      "F17",
-      "F19"
+      "F31",
+      "F33"
      ]
     },
     {
@@ -779,8 +1200,8 @@
      "refs": [
       "F03",
       "F09",
-      "F16",
-      "F22"
+      "F30",
+      "F36"
      ]
     },
     {
@@ -788,8 +1209,8 @@
      "refs": [
       "F02",
       "F05",
-      "F15",
-      "F18"
+      "F29",
+      "F32"
      ]
     },
     {
@@ -797,8 +1218,8 @@
      "refs": [
       "F03",
       "F05",
-      "F16",
-      "F18"
+      "F30",
+      "F32"
      ]
     },
     {
@@ -806,8 +1227,8 @@
      "refs": [
       "F04",
       "F05",
-      "F17",
-      "F18"
+      "F31",
+      "F32"
      ]
     },
     {
@@ -815,8 +1236,8 @@
      "refs": [
       "F01",
       "F05",
-      "F14",
-      "F18"
+      "F28",
+      "F32"
      ]
     },
     {
@@ -824,8 +1245,8 @@
      "refs": [
       "F02",
       "F06",
-      "F15",
-      "F19"
+      "F29",
+      "F33"
      ]
     },
     {
@@ -833,8 +1254,8 @@
      "refs": [
       "F03",
       "F06",
-      "F16",
-      "F19"
+      "F30",
+      "F33"
      ]
     },
     {
@@ -842,8 +1263,8 @@
      "refs": [
       "F04",
       "F06",
-      "F17",
-      "F19"
+      "F31",
+      "F33"
      ]
     },
     {
@@ -851,8 +1272,8 @@
      "refs": [
       "F01",
       "F06",
-      "F14",
-      "F19"
+      "F28",
+      "F33"
      ]
     },
     {
@@ -860,8 +1281,8 @@
      "refs": [
       "F02",
       "F07",
-      "F15",
-      "F20"
+      "F29",
+      "F34"
      ]
     },
     {
@@ -869,8 +1290,8 @@
      "refs": [
       "F03",
       "F07",
-      "F16",
-      "F20"
+      "F30",
+      "F34"
      ]
     },
     {
@@ -878,8 +1299,8 @@
      "refs": [
       "F04",
       "F07",
-      "F17",
-      "F20"
+      "F31",
+      "F34"
      ]
     },
     {
@@ -887,8 +1308,8 @@
      "refs": [
       "F01",
       "F07",
-      "F14",
-      "F20"
+      "F28",
+      "F34"
      ]
     },
     {
@@ -896,8 +1317,8 @@
      "refs": [
       "F02",
       "F09",
-      "F15",
-      "F22"
+      "F29",
+      "F36"
      ]
     },
     {
@@ -905,8 +1326,8 @@
      "refs": [
       "F03",
       "F09",
-      "F16",
-      "F22"
+      "F30",
+      "F36"
      ]
     },
     {
@@ -914,8 +1335,8 @@
      "refs": [
       "F04",
       "F09",
-      "F17",
-      "F22"
+      "F31",
+      "F36"
      ]
     },
     {
@@ -923,8 +1344,8 @@
      "refs": [
       "F01",
       "F09",
-      "F14",
-      "F22"
+      "F28",
+      "F36"
      ]
     },
     {
@@ -932,8 +1353,8 @@
      "refs": [
       "F02",
       "F08",
-      "F15",
-      "F21"
+      "F29",
+      "F35"
      ]
     },
     {
@@ -941,8 +1362,8 @@
      "refs": [
       "F03",
       "F08",
-      "F16",
-      "F21"
+      "F30",
+      "F35"
      ]
     },
     {
@@ -950,8 +1371,8 @@
      "refs": [
       "F04",
       "F08",
-      "F17",
-      "F21"
+      "F31",
+      "F35"
      ]
     },
     {
@@ -959,8 +1380,8 @@
      "refs": [
       "F01",
       "F08",
-      "F14",
-      "F21"
+      "F28",
+      "F35"
      ]
     },
     {
@@ -968,8 +1389,8 @@
      "refs": [
       "F02",
       "F10",
-      "F15",
-      "F23"
+      "F29",
+      "F37"
      ]
     },
     {
@@ -977,8 +1398,8 @@
      "refs": [
       "F03",
       "F10",
-      "F16",
-      "F23"
+      "F30",
+      "F37"
      ]
     },
     {
@@ -986,8 +1407,8 @@
      "refs": [
       "F04",
       "F10",
-      "F17",
-      "F23"
+      "F31",
+      "F37"
      ]
     },
     {
@@ -995,20 +1416,12 @@
      "refs": [
       "F01",
       "F10",
-      "F14",
-      "F23"
+      "F28",
+      "F37"
      ]
     }
    ],
-   "against": [
-    {
-     "text": "BL: core pattern not expected in this disease",
-     "refs": [
-      "F10",
-      "F23"
-     ]
-    }
-   ],
+   "against": [],
    "refs": [
     "J Neurol 2022;269:3550-3562 (late-onset TK2d pattern)",
     "J Inherit Metab Dis 2026;49 (late-onset TK2d natural history)",
@@ -1018,6 +1431,7 @@
     "J Neurol Sci, NIH manuscript 1880064 (TK2 depletion case, 10-y follow-up)"
    ],
    "caveats": [
+    "pelvis: gluteus maximus (and medius, TFL) most affected; leg: medial gastrocnemius early, variant-dependent",
     "evidence mostly in adult / late-onset TK2d; childhood-onset data scarce (AM among most affected)",
     "one childhood case reported SA, GR and ST spared: pattern not fully consistent in children"
    ]
@@ -1025,16 +1439,16 @@
   {
    "disease": "SEPN1",
    "name": "SELENON (SEPN1)-related myopathy (rigid spine)",
-   "score": 0.242,
-   "coverage": 1.0,
+   "score": 0.292,
+   "coverage": 0.519,
    "supporting": [
     {
      "text": "key sign: SM more affected than ST",
      "refs": [
       "F08",
       "F09",
-      "F21",
-      "F22"
+      "F35",
+      "F36"
      ]
     },
     {
@@ -1042,8 +1456,8 @@
      "refs": [
       "F07",
       "F12",
-      "F20",
-      "F25"
+      "F34",
+      "F39"
      ]
     },
     {
@@ -1051,8 +1465,8 @@
      "refs": [
       "F01",
       "F10",
-      "F14",
-      "F23"
+      "F28",
+      "F37"
      ]
     },
     {
@@ -1060,8 +1474,8 @@
      "refs": [
       "F01",
       "F05",
-      "F14",
-      "F18"
+      "F28",
+      "F32"
      ]
     },
     {
@@ -1069,8 +1483,8 @@
      "refs": [
       "F05",
       "F12",
-      "F18",
-      "F25"
+      "F32",
+      "F39"
      ]
     },
     {
@@ -1078,8 +1492,8 @@
      "refs": [
       "F05",
       "F09",
-      "F18",
-      "F22"
+      "F32",
+      "F36"
      ]
     },
     {
@@ -1087,8 +1501,8 @@
      "refs": [
       "F01",
       "F08",
-      "F14",
-      "F21"
+      "F28",
+      "F35"
      ]
     },
     {
@@ -1096,8 +1510,8 @@
      "refs": [
       "F08",
       "F12",
-      "F21",
-      "F25"
+      "F35",
+      "F39"
      ]
     },
     {
@@ -1105,8 +1519,8 @@
      "refs": [
       "F08",
       "F09",
-      "F21",
-      "F22"
+      "F35",
+      "F36"
      ]
     },
     {
@@ -1114,8 +1528,8 @@
      "refs": [
       "F01",
       "F07",
-      "F14",
-      "F20"
+      "F28",
+      "F34"
      ]
     },
     {
@@ -1123,8 +1537,8 @@
      "refs": [
       "F07",
       "F12",
-      "F20",
-      "F25"
+      "F34",
+      "F39"
      ]
     },
     {
@@ -1132,8 +1546,8 @@
      "refs": [
       "F01",
       "F10",
-      "F14",
-      "F23"
+      "F28",
+      "F37"
      ]
     },
     {
@@ -1141,8 +1555,17 @@
      "refs": [
       "F10",
       "F12",
-      "F23",
-      "F25"
+      "F37",
+      "F39"
+     ]
+    },
+    {
+     "text": "BB more affected than RF",
+     "refs": [
+      "F01",
+      "F11",
+      "F28",
+      "F38"
      ]
     }
    ],
@@ -1152,8 +1575,8 @@
      "refs": [
       "F06",
       "F08",
-      "F19",
-      "F21"
+      "F33",
+      "F35"
      ]
     },
     {
@@ -1161,8 +1584,17 @@
      "refs": [
       "F06",
       "F07",
-      "F19",
-      "F20"
+      "F33",
+      "F34"
+     ]
+    },
+    {
+     "text": "AM more affected than ST",
+     "refs": [
+      "F07",
+      "F09",
+      "F34",
+      "F36"
      ]
     },
     {
@@ -1170,8 +1602,8 @@
      "refs": [
       "F06",
       "F10",
-      "F19",
-      "F23"
+      "F33",
+      "F37"
      ]
     },
     {
@@ -1179,8 +1611,8 @@
      "refs": [
       "F06",
       "F11",
-      "F19",
-      "F24"
+      "F33",
+      "F38"
      ]
     },
     {
@@ -1188,8 +1620,8 @@
      "refs": [
       "F09",
       "F11",
-      "F22",
-      "F24"
+      "F36",
+      "F38"
      ]
     },
     {
@@ -1197,8 +1629,17 @@
      "refs": [
       "F02",
       "F06",
-      "F15",
-      "F19"
+      "F29",
+      "F33"
+     ]
+    },
+    {
+     "text": "VL more affected than AL",
+     "refs": [
+      "F02",
+      "F12",
+      "F29",
+      "F39"
      ]
     },
     {
@@ -1206,15 +1647,8 @@
      "refs": [
       "F02",
       "F09",
-      "F15",
-      "F22"
-     ]
-    },
-    {
-     "text": "BL: core pattern not expected in this disease",
-     "refs": [
-      "F10",
-      "F23"
+      "F29",
+      "F36"
      ]
     }
    ],
@@ -1227,6 +1661,8 @@
     "Front Neurol 2021;12:766942"
    ],
    "caveats": [
+    "volume: marked semimembranosus atrophy (Hankiewicz 2015; Front Genet 2022)",
+    "pelvis: gluteus maximus; leg mostly preserved, medial gastrocnemius (distal) the most affected",
     "selective in early phases, more diffuse later, but SA vs GR contrast persists",
     "thigh pattern overlaps with RYR1; BF is among the most affected in SEPN1 but relatively spared in RYR1 central core disease",
     "atrophy (volume) matters, not only fat signal"
@@ -1235,16 +1671,16 @@
   {
    "disease": "TPM3",
    "name": "TPM3-related myopathy (nemaline myopathy / CFTD)",
-   "score": 0.0,
-   "coverage": 1.0,
+   "score": 0.074,
+   "coverage": 0.391,
    "supporting": [
     {
      "text": "key sign: BL more affected than RF",
      "refs": [
       "F01",
       "F10",
-      "F14",
-      "F23"
+      "F28",
+      "F37"
      ]
     },
     {
@@ -1252,8 +1688,8 @@
      "refs": [
       "F07",
       "F12",
-      "F20",
-      "F25"
+      "F34",
+      "F39"
      ]
     },
     {
@@ -1261,8 +1697,8 @@
      "refs": [
       "F01",
       "F10",
-      "F14",
-      "F23"
+      "F28",
+      "F37"
      ]
     },
     {
@@ -1270,8 +1706,17 @@
      "refs": [
       "F10",
       "F12",
-      "F23",
-      "F25"
+      "F37",
+      "F39"
+     ]
+    },
+    {
+     "text": "BB more affected than RF",
+     "refs": [
+      "F01",
+      "F11",
+      "F28",
+      "F38"
      ]
     },
     {
@@ -1279,8 +1724,8 @@
      "refs": [
       "F01",
       "F07",
-      "F14",
-      "F20"
+      "F28",
+      "F34"
      ]
     },
     {
@@ -1288,8 +1733,8 @@
      "refs": [
       "F07",
       "F12",
-      "F20",
-      "F25"
+      "F34",
+      "F39"
      ]
     }
    ],
@@ -1299,8 +1744,8 @@
      "refs": [
       "F06",
       "F10",
-      "F19",
-      "F23"
+      "F33",
+      "F37"
      ]
     },
     {
@@ -1308,8 +1753,8 @@
      "refs": [
       "F06",
       "F11",
-      "F19",
-      "F24"
+      "F33",
+      "F38"
      ]
     },
     {
@@ -1317,8 +1762,17 @@
      "refs": [
       "F06",
       "F07",
-      "F19",
-      "F20"
+      "F33",
+      "F34"
+     ]
+    },
+    {
+     "text": "VL more affected than AL",
+     "refs": [
+      "F02",
+      "F12",
+      "F29",
+      "F39"
      ]
     },
     {
@@ -1326,8 +1780,17 @@
      "refs": [
       "F02",
       "F06",
-      "F15",
-      "F19"
+      "F29",
+      "F33"
+     ]
+    },
+    {
+     "text": "VM more affected than AL",
+     "refs": [
+      "F04",
+      "F12",
+      "F31",
+      "F39"
      ]
     },
     {
@@ -1335,8 +1798,8 @@
      "refs": [
       "F04",
       "F06",
-      "F17",
-      "F19"
+      "F31",
+      "F33"
      ]
     },
     {
@@ -1344,15 +1807,8 @@
      "refs": [
       "F06",
       "F10",
-      "F19",
-      "F23"
-     ]
-    },
-    {
-     "text": "BL: core pattern not expected in this disease",
-     "refs": [
-      "F10",
-      "F23"
+      "F33",
+      "F37"
      ]
     }
    ],
@@ -1362,10 +1818,52 @@
     "Int J Mol Sci 2022;23:11995 (Brazilian nemaline myopathy cohort)"
    ],
    "caveats": [
+    "leg: soleus, tibialis anterior and (distinctively) tibialis posterior involved; gastrocnemii spared",
     "other nemaline genotypes differ: NEB spares the thigh (distal pattern); ACTA1 vasti, SA and BF with adductor and GR sparing",
     "few patients reported"
    ]
   }
  ],
- "suggestion_note": null
+ "suggestion_note": null,
+ "unlikely": [
+  [
+   "SMA",
+   "Spinal muscular atrophy types 2-3 (neurogenic)",
+   {
+    "text": "key sign: VL more affected than SM",
+    "refs": [
+     "F02",
+     "F08",
+     "F29",
+     "F35"
+    ]
+   }
+  ],
+  [
+   "DMD",
+   "Duchenne muscular dystrophy (dystrophinopathy)",
+   {
+    "text": "RF more affected than ST",
+    "refs": [
+     "F01",
+     "F09",
+     "F28",
+     "F36"
+    ]
+   }
+  ],
+  [
+   "COL6",
+   "Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)",
+   {
+    "text": "key sign: VL more affected than SA",
+    "refs": [
+     "F02",
+     "F05",
+     "F29",
+     "F32"
+    ]
+   }
+  ]
+ ]
 }

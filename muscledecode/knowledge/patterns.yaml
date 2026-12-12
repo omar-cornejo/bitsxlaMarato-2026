@@ -3,9 +3,9 @@
 # summarises (paraphrases) what the cited papers report; it is a SUGGESTION
 # aid for the specialist, never a diagnosis.
 #
-# Muscle codes: RF VL VI VM SA GR AM SM ST BL BB (see muscledecode/labels.py)
-# plus AL = adductor longus, AB = adductor brevis (NOT yet in the label set,
-# but a key discriminator in many patterns).
+# Muscle codes (muscledecode/labels.py): thigh RF VL VI VM SA GR AL AB AM SM ST BL BB;
+# pelvis GMX GMD GMN TFL IL; lower leg TA EDL PER SOL MG LG TP FDL FHL.
+# Contrasts are only evaluated between muscles of the same region.
 #
 # Fields:
 #   involved: muscles typically affected (most characteristic first)
@@ -13,19 +13,22 @@
 #   early:    muscles affected first / in mild cases
 #   key_contrasts: [A, B] pairs where A is expected clearly more affected than B
 #   distribution:  intramuscular pattern per muscle: rim (peripheral) or core (central)
+#   volume: relative size per muscle: atrophy or hypertrophy (thigh only: normative from public controls;
+#           calf pseudohypertrophy in DMD cannot be checked, there is no public normative for the leg)
 #   signs:    named signs or intramuscular distributions
 #   caveats:  stage, age or subtype effects that change the pattern
 
 DMD:
   name: Duchenne muscular dystrophy (dystrophinopathy)
-  involved: [AM, BL, VL, VI, VM, RF, SM]
-  spared: [SA, GR, AL, ST]
-  early: [AM, BL]
-  key_contrasts: [[AM, ST], [BL, ST], [AM, GR], [BL, SA], [AM, AL]]  # first more affected than second
+  involved: [AM, BL, VL, VI, VM, RF, SM, GMX, MG, LG, SOL, PER]
+  spared: [SA, GR, AL, ST, TA, TP, IL]
+  early: [AM, BL, GMX]
+  key_contrasts: [[AM, ST], [BL, ST], [AM, GR], [BL, SA], [AM, AL], [GMX, IL], [MG, TA], [SOL, TP]]  # first more affected than second
   distribution: {}
   signs:
     - "trefoil with single fruit: SA, GR and AL (trefoil) and ST (single fruit) relatively spared; AM and BL most severe; quadriceps intermediate"
   caveats:
+    - "pelvis: gluteus maximus early and more affected than iliopsoas (96%); leg: superficial posterior and peronei affected, tibialis anterior and posterior spared"
     - "AM affected first (before 2 y), then BL; quadriceps and SM from about 5-6 y"
     - "after about 7 y fatty infiltration becomes diffuse and the spared muscles are also affected"
     - "trefoil-with-single-fruit sign is rare in sarcoglycanopathies and LGMD2I (FKRP), which show a concentric pattern instead"
@@ -37,16 +40,17 @@ DMD:
 
 COL6:
   name: Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)
-  involved: [VL, VI, VM, RF, BL, SM, AM]
-  spared: [SA, GR, AL]
+  involved: [VL, VI, VM, RF, BL, SM, AM, SOL, MG, LG]
+  spared: [SA, GR, AL, TA]
   early: [VL, RF]
-  key_contrasts: [[VL, SA], [VL, GR], [VI, AL]]  # first more affected than second
-  distribution: {VL: rim, RF: core}
+  key_contrasts: [[VL, SA], [VL, GR], [VI, AL], [SOL, TA], [MG, TA]]  # first more affected than second
+  distribution: {VL: rim, RF: core, SOL: rim}
   signs:
     - "outside-in / sandwich / rolled cake: peripheral rim of fat in VL (and other vasti, hamstrings) with central sparing"
     - "central shadow / target / central cloud: abnormal signal around the central fascia of RF"
     - "tiger-like striped signal on whole-body MRI is very specific"
   caveats:
+    - "leg: rim of abnormal signal at the periphery of soleus and gastrocnemii; tibialis anterior (and popliteus) spared"
     - "Ullrich: more diffuse involvement but still relative sparing of SA, GR, AL"
     - "Bethlem: vasti most affected, rim pattern most striking"
     - "requires intramuscular distribution features, not only the mean grade per muscle"
@@ -63,15 +67,18 @@ COL6:
 
 LAMA2:
   name: LAMA2-related muscular dystrophy (MDC1A / LGMDR23)
-  involved: [AM, BL, VI, RF, VL, VM, ST, SM]
-  spared: [AL, GR, SA, BB]
-  early: [AM, BL]
-  key_contrasts: [[AM, AL], [BL, BB], [AM, GR], [VI, SA]]  # first more affected than second
+  involved: [AM, BL, VI, RF, VL, VM, ST, SM, GMD, GMN, GMX, SOL, MG, LG, PER]
+  spared: [AL, GR, SA, BB, TA, EDL]
+  early: [AM, BL, SOL]
+  key_contrasts: [[AM, AL], [BL, BB], [AM, GR], [VI, SA], [SOL, TA], [GMD, TFL]]  # first more affected than second
   distribution: {VL: core, BL: core}
+  volume: {AM: atrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "MDC1A: diffuse severe infiltration, often central with peripheral sparing (opposite to COL6)"
     - "mild / adult cases: peripheral involvement with central sparing, collagen VI-like"
   caveats:
+    - "volume: adductor magnus atrophy in 94% (Neuromuscul Disord 2021;31:1144)"
+    - "pelvis: gluteus medius and minimus most affected; leg: soleus first, extensors relatively spared"
     - "LGMDR23 (milder): AM and BL selectively and first affected at mid-thigh"
     - "anterior compartment involvement homogeneous (vasti and RF similar)"
     - "late stages: the key is the negative fingerprint (GR, SA, AL preserved)"
@@ -84,17 +91,20 @@ LAMA2:
 
 LMNA:
   name: LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B)
-  involved: [SM, BL, AM, VL, VI, VM, BB, AL]
-  spared: [RF, GR, SA, ST]
-  early: [SM, BL, AM]
-  key_contrasts: [[SM, RF], [BL, BB], [VL, RF], [AM, GR]]  # first more affected than second
+  involved: [SM, BL, AM, VL, VI, VM, BB, AL, GMN, GMD, MG, SOL]
+  spared: [RF, GR, SA, ST, TP, FDL, PER, GMX]
+  early: [SM, BL, AM, MG]
+  key_contrasts: [[SM, RF], [BL, BB], [VL, RF], [AM, GR], [GMN, GMX], [GMD, GMX], [MG, LG]]  # first more affected than second
   distribution: {}
+  volume: {SA: atrophy, GR: atrophy, RF: hypertrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "posterior thigh more affected than anterior"
     - "vasti affected with relative sparing of RF (RF often hypertrophic)"
     - "BL more infiltrated than BB; VL infiltrated medially first"
     - "SA and GR may be atrophic but keep normal signal"
   caveats:
+    - "volume: sartorius and gracilis atrophic with normal signal; rectus femoris often hypertrophic"
+    - "pelvis: gluteus minimus > medius > maximus; leg: medial gastrocnemius > lateral (EDMD2), tibialis posterior and fibular spared"
     - "early L-CMD: vasti not yet prominent"
     - "EDMD2 young ambulant patients: thighs may be near normal (calf: medial gastrocnemius)"
     - "EMD (X-linked EDMD) gives a similar pattern"
@@ -106,15 +116,18 @@ LMNA:
 
 SEPN1:
   name: SELENON (SEPN1)-related myopathy (rigid spine)
-  involved: [SA, SM, AM, BL, BB, VL]
-  spared: [RF, GR, AL, ST]
+  involved: [SA, SM, AM, BL, BB, VL, GMX, MG]
+  spared: [RF, GR, AL, ST, TA, TP]
   early: [SA, SM]
-  key_contrasts: [[SA, GR], [SM, ST], [AM, AL], [BL, RF]]  # first more affected than second
+  key_contrasts: [[SA, GR], [SM, ST], [AM, AL], [BL, RF], [MG, TA]]  # first more affected than second
   distribution: {}
+  volume: {SM: atrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "selective sartorius involvement with gracilis sparing (SA vs GR contrast)"
     - "marked semimembranosus atrophy (may be hard to distinguish from fat)"
   caveats:
+    - "volume: marked semimembranosus atrophy (Hankiewicz 2015; Front Genet 2022)"
+    - "pelvis: gluteus maximus; leg mostly preserved, medial gastrocnemius (distal) the most affected"
     - "selective in early phases, more diffuse later, but SA vs GR contrast persists"
     - "thigh pattern overlaps with RYR1; BF is among the most affected in SEPN1 but relatively spared in RYR1 central core disease"
     - "atrophy (volume) matters, not only fat signal"
@@ -128,16 +141,19 @@ SEPN1:
 
 RYR1:
   name: RYR1-related myopathy (central core / multi-minicore)
-  involved: [VL, VI, VM, SA, AM, SM]
-  spared: [RF, GR, AL, ST]
-  early: [SA, AM]
-  key_contrasts: [[VL, RF], [AM, AL], [VL, BL], [VI, ST]]  # first more affected than second
+  involved: [VL, VI, VM, SA, AM, SM, SOL, LG, MG, PER, GMX]
+  spared: [RF, GR, AL, ST, TA]
+  early: [SA, AM, SOL]
+  key_contrasts: [[VL, RF], [AM, AL], [VL, BL], [VI, ST], [SOL, MG], [LG, MG], [PER, TA]]  # first more affected than second
   distribution: {}
+  volume: {GR: hypertrophy, RF: hypertrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "vasti more affected than RF (anterior accentuation)"
     - "AL spared or mildly involved vs AM more involved"
     - "GR and RF may be hypertrophic"
   caveats:
+    - "volume: gracilis and rectus femoris may be hypertrophic"
+    - "leg: soleus most affected, lateral > medial gastrocnemius, peronei > tibialis anterior"
     - "dominant cases: typical selective pattern; recessive cases: more widespread"
     - "ophthalmoparesis subgroup: RF less clearly spared"
     - "overlap with SEPN1 when SA is markedly involved"
@@ -149,14 +165,15 @@ RYR1:
 
 TPM3:
   name: TPM3-related myopathy (nemaline myopathy / CFTD)
-  involved: [BL, BB, AM, VL, VM]
-  spared: [RF, AL, GR]
+  involved: [BL, BB, AM, VL, VM, SOL, TA, TP]
+  spared: [RF, AL, GR, MG, LG]
   early: [BL]
-  key_contrasts: [[BL, RF], [AM, AL], [BL, GR]]  # first more affected than second
+  key_contrasts: [[BL, RF], [AM, AL], [BL, GR], [TP, MG], [SOL, MG], [TA, LG]]  # first more affected than second
   distribution: {}
   signs:
     - "diffuse thigh involvement with BF and AM most affected"
   caveats:
+    - "leg: soleus, tibialis anterior and (distinctively) tibialis posterior involved; gastrocnemii spared"
     - "other nemaline genotypes differ: NEB spares the thigh (distal pattern); ACTA1 vasti, SA and BF with adductor and GR sparing"
     - "few patients reported"
   refs:
@@ -166,14 +183,17 @@ TPM3:
 
 TTN:
   name: Recessive / congenital titinopathy (TTN)
-  involved: [ST, SM, BL, VL, VI, VM, RF]
-  spared: [AM, AL, SA, GR]
+  involved: [ST, SM, BL, VL, VI, VM, RF, SOL, MG, LG, GMD, GMX]
+  spared: [AM, AL, SA, GR, EDL, TA]
   early: [ST]
-  key_contrasts: [[ST, SM], [ST, BL], [ST, AM]]  # first more affected than second
+  key_contrasts: [[ST, SM], [ST, BL], [ST, AM], [SOL, TA], [PER, EDL]]  # first more affected than second
   distribution: {}
+  volume: {SA: hypertrophy, GR: hypertrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "semitendinosus sign: ST more involved than SM and BF (especially its upper portion)"
   caveats:
+    - "volume: adductors, sartorius and gracilis spared or hypertrophied (Oates 2018)"
+    - "leg: soleus most affected, peronei > extensor digitorum longus; gluteus medius (peripheral) involved"
     - "present early and in mild phenotypes; also visible on ultrasound"
     - "adductors, SA and GR spared or hypertrophied"
   refs:
@@ -186,15 +206,18 @@ TTN:
 
 SMA:
   name: Spinal muscular atrophy types 2-3 (neurogenic)
-  involved: [VL, VI, VM, RF, AM, SA]
-  spared: [AL, GR, BB, SM]
-  early: [VL, VI, VM]
-  key_contrasts: [[VL, SM], [VI, BB], [VM, AL], [VL, GR]]  # first more affected than second
+  involved: [VL, VI, VM, RF, AM, SA, IL, SOL, PER, LG, MG]
+  spared: [AL, GR, BB, SM, TA, EDL, GMX]
+  early: [VL, VI, VM, SOL]
+  key_contrasts: [[VL, SM], [VI, BB], [VM, AL], [VL, GR], [IL, GMX], [SOL, TA], [LG, MG]]  # first more affected than second
   distribution: {}
+  volume: {VL: atrophy, VI: atrophy, VM: atrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "quadriceps (vasti) predominantly involved; hamstrings and adductors relatively preserved"
     - "marked atrophy (neurogenic), not only fat replacement"
   caveats:
+    - "volume: neurogenic atrophy, quadriceps most involved"
+    - "pelvis: iliopsoas more affected than gluteus maximus; leg: soleus most affected, anterior compartment less"
     - "RF variable: identifiable when vasti are gone in some cohorts, among the most affected in others"
     - "SA often involved in children (score >= 2.5 in 13/18 in one cohort)"
     - "type 2 more severe than type 3; treatment cohorts (nusinersen) may differ"
@@ -208,14 +231,15 @@ SMA:
 
 TK2:
   name: Thymidine kinase 2 deficiency (mitochondrial myopathy)
-  involved: [SA, GR, AM, ST, SM, BL]
+  involved: [SA, GR, AM, ST, SM, BL, GMX, TFL, GMD, MG, FHL]
   spared: [VL, VI, VM, RF]
-  early: [SA, GR]
-  key_contrasts: [[SA, VL], [GR, VM], [ST, VI]]  # first more affected than second
+  early: [SA, GR, GMX, MG]
+  key_contrasts: [[SA, VL], [GR, VM], [ST, VI], [GMX, IL]]  # first more affected than second
   distribution: {}
   signs:
     - "antero-medial thigh (SA, GR) with gluteus maximus; quadriceps relatively spared"
   caveats:
+    - "pelvis: gluteus maximus (and medius, TFL) most affected; leg: medial gastrocnemius early, variant-dependent"
     - "evidence mostly in adult / late-onset TK2d; childhood-onset data scarce (AM among most affected)"
     - "one childhood case reported SA, GR and ST spared: pattern not fully consistent in children"
   refs:

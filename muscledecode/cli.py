@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 
@@ -35,17 +36,25 @@ def main(argv=None) -> int:
     ins.add_argument("--check-pixels", action="store_true", help="also look for burned-in text (slower)")
     ins.add_argument("--list-flagged", action="store_true", help="print paths of flagged files (local use only)")
     sub.add_parser("template", help="print an empty grades CSV header")
+    stc = sub.add_parser("structure", help="how cases are organised: counts only")
+    stc.add_argument("--dir", required=True)
     cls = sub.add_parser("classify", help="pattern suggestions from expert Mercuri grades (CSV)")
     cls.add_argument("--csv", required=True)
     cls.add_argument("--summary-only", action="store_true", help="only aggregate agreement, no per-case lines")
+    cls.add_argument("--explain", choices=["ca", "es", "en"], help="radiology-style narrative per case")
     ev = sub.add_parser("evaluate", help="segment + grade + classify every case in ROOT/<disease>/...")
     ev.add_argument("--dir", required=True)
     ev.add_argument("--models", default=None, help="folder with the MuscleMap thigh model (.pth + .json)")
     ev.add_argument("--summary-only", action="store_true")
+    ev.add_argument("--device", default="cpu", help="cpu (default) or cuda (GPU, e.g. MareNostrum 5 ACC)")
+    ev.add_argument("--explain", choices=["ca", "es", "en"], help="print the narrative report of each case (screen only)")
     dg = sub.add_parser("diagnose", help="technical description of each case (debug segmentation)")
     dg.add_argument("--dir", required=True)
     dg.add_argument("--models", default=None)
     dg.add_argument("--show", action="store_true", help="show the segmentation in a window (nothing saved)")
+    dg.add_argument("--device", default="cpu")
+    dg.add_argument("--only", help="analyse only this disease folder, e.g. sma (all its series together)")
+    dg.add_argument("--table", action="store_true", help="print the per-muscle table of each case (screen only)")
     vw = sub.add_parser("view", help="look at each series (coronal reconstruction + axial slices), nothing saved")
     vw.add_argument("--dir", required=True)
     args = ap.parse_args(argv)
@@ -83,6 +92,11 @@ def main(argv=None) -> int:
 
         sys.stdout.write(inspect(args.dir, args.check_pixels, args.list_flagged) + "\n")
         return 0
+    if args.cmd == "structure":
+        from muscledecode.structure import describe
+
+        sys.stdout.write(describe(args.dir) + "\n")
+        return 0
     if args.cmd == "template":
         from muscledecode.knowledge.from_grades import columns
 
@@ -93,7 +107,6 @@ def main(argv=None) -> int:
         from muscledecode.segment.musclemap import MuscleMapSegmenter, model_dir, weights_available
 
         if args.models:
-            import os
             os.environ["MUSCLEDECODE_MODELS"] = args.models
         from muscledecode.segment.musclemap import model_problems
 
@@ -106,18 +119,27 @@ def main(argv=None) -> int:
                              "contrast_agnostic_thigh_model.* from https://zenodo.org/records/19633000 "
                              "into that folder.\n")
             return 2
-        seg = MuscleMapSegmenter()
-        sys.stdout.write(f"segmentation model: {seg.name}\n")
+        import torch
+
+        if args.device == "cpu":
+            # use every core given to the job (SLURM) or the machine
+            torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1)))
+        elif not torch.cuda.is_available():
+            sys.stderr.write("CUDA requested but not available (CPU-only torch or no GPU).\n")
+            return 2
+        seg = MuscleMapSegmenter(device=args.device)
+        sys.stdout.write(f"segmentation model: {seg.name} on {args.device} ({torch.get_num_threads()} CPU threads)\n")
         if args.cmd == "diagnose":
-            diagnose_folder(args.dir, seg, show=args.show, log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
+            diagnose_folder(args.dir, seg, show=args.show, only=args.only, table=args.table,
+                            log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
             return 0
-        evaluate_folder(args.dir, seg, show_cases=not args.summary_only,
+        evaluate_folder(args.dir, seg, show_cases=not args.summary_only, explain=getattr(args, "explain", None),
                         log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
         return 0
     if args.cmd == "classify":
         from muscledecode.knowledge.from_grades import classify_csv
 
-        sys.stdout.write(classify_csv(args.csv, show_cases=not args.summary_only) + "\n")
+        sys.stdout.write(classify_csv(args.csv, show_cases=not args.summary_only, explain=args.explain) + "\n")
         return 0
 
     from muscledecode.dicomio.reader import read_slice

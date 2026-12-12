@@ -41,7 +41,7 @@ def _sealed_env(home, tmp):
 def test_cli_writes_nothing(tmp_path):
     case = tmp_path / "case"; case.mkdir()
     dcm = case / "slice.dcm"
-    dcm.write_bytes(phantom_to_dicom_bytes(make_phantom(13, "posterior_predominant")))
+    dcm.write_bytes(phantom_to_dicom_bytes(make_phantom(13, "disease:LMNA")))
     dcm.chmod(0o444); case.chmod(0o555)
     home, tmp, cwd = tmp_path / "home", tmp_path / "tmp", tmp_path / "cwd"
     for d in (home, tmp, cwd):
@@ -50,7 +50,7 @@ def test_cli_writes_nothing(tmp_path):
     before = _snapshot(REPO)
     r = subprocess.run(
         [sys.executable, "-m", "muscledecode.cli", "run", "--dicom", str(dcm),
-         "--synthetic-seed", "13", "--synthetic-pattern", "posterior_predominant", "--text"],
+         "--synthetic-seed", "13", "--synthetic-pattern", "disease:LMNA", "--text"],
         cwd=cwd, env=_sealed_env(home, tmp), capture_output=True, text=True, timeout=120,
     )
     case.chmod(0o755)

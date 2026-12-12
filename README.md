@@ -14,12 +14,13 @@ on thigh MRI in children with rare neuromuscular diseases.
 | **Input** | One axial T1 DICOM slice of both thighs (read-only) + a muscle label map (from the segmentation model, or expert contours) |
 | **Output** | Per muscle and side: Mercuri grade 0-4 or *unable to assess* with the reason; intramuscular distribution (peripheral rim vs central); list of relatively preserved muscles; ranked **pattern suggestions** (10 diseases) with the evidence for and against each; structured report (JSON + text) where every sentence cites the finding ids, label, slice and measured values behind it; overlay of contours coloured by grade |
 
-13 muscles per side: RF, VL, VI, VM, SA, GR, AL, AB, AM, SM, ST, BL, BB
-(`muscledecode/labels.py`; mapping from MuscleMap label ids included).
+27 muscles per side (`muscledecode/labels.py`, mapped from MuscleMap label ids):
+thigh RF, VL, VI, VM, SA, GR, AL, AB, AM, SM, ST, BL, BB; pelvis GMX, GMD, GMN, TFL, IL;
+lower leg TA, EDL, PER, SOL, MG, LG, TP, FDL, FHL.
 
 ## From measurements to suggested patterns
 
-`muscledecode/knowledge/patterns.yaml` encodes the thigh patterns reported in
+`muscledecode/knowledge/patterns.yaml` encodes the thigh, pelvis and lower-leg patterns reported in
 the reference literature for **DMD, COL6, LAMA2, LMNA, SEPN1, RYR1, TPM3, TTN,
 SMA and TK2**: involved, spared and early muscles, key contrasts (e.g. the
 semitendinosus sign in TTN, sartorius vs gracilis in SEPN1, the trefoil with
@@ -28,8 +29,9 @@ lateralis and central shadow of the rectus femoris in COL6), each with its
 references.
 
 `muscledecode/knowledge/classifier.py` ranks the patterns with transparent,
-relative checks (is A more affected than B on this patient?), so the result
-does not depend on overall severity. Every check is linked to the findings
+relative checks (is A more affected than B on this patient, within the same
+region?), weighted by how specific each sign is across diseases and shrunk when
+few checks can be evaluated, so the result does not depend on overall severity. Every check is linked to the findings
 behind it. The output is a **suggestion for the specialist, never a
 diagnosis**; slices with no muscle beyond Mercuri 1 get no suggestion.
 
@@ -38,18 +40,25 @@ diagnosis**; slices with no muscle beyond Mercuri 1 get no suggestion.
 | Phase | State |
 |---|---|
 | F0 skeleton, sealed run, synthetic phantoms, tests | done |
-| F1 segmentation with a public model | next |
-| F2 grading + unable-to-assess rules | first version (T1 pseudo fat fraction, rim/core) |
-| F3 traceable report + viewer | report done, viewer pending |
-| F4 evaluation on real cases (run by the team in the approved environment) | pending |
-| F5 literature patterns -> suggested diagnoses | first version (10 diseases) |
+| F1 segmentation (MuscleMap whole-body model, in memory) | done: thigh, pelvis, lower leg; Dice 0.83 on public T1 |
+| F2 grading + unable-to-assess rules | done: T1 pseudo fat fraction, rim/core, quality checks |
+| F3 traceable report + viewer | done: report, on-screen viewer (`view`, `diagnose --show`) |
+| F4 evaluation on real cases (run by the team, aggregate only) | in progress |
+| F5 literature patterns -> suggested diagnoses | first version (10 diseases, 3 regions), not yet validated |
 
-Synthetic results (200 phantoms, 20 per disease pattern, contours given):
-grading weighted kappa 0.991, exact 96.3 %, ±1 grade 100 %; pattern top-1
-97 %, top-3 100 %; 0 omitted and 0 unsupported findings
-(`synthetic/metrics_synthetic.json`). **The phantoms are generated from the
-same knowledge base the matcher uses**, so this only checks the pipeline end
-to end. Real paediatric MRI will be much harder.
+Validation on synthetic and **public** data, with full tables, in
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md):
+
+- Segmentation vs manual labels (27 public T1 thigh MRI): Dice 0.83, 90 % of muscles identified.
+- Robust to rotation, resolution and intensity changes; strong noise and thick slices are the
+  main sources of error.
+- Grading increases monotonically across 4 public Becker stages (median fat fraction 0.04 ->
+  0.55); a healthy control gets no suggestion.
+- Pattern matching: 99 % top-1 on synthetic phantoms, but **circular** (phantoms come from the
+  same knowledge base). On real cases it is not validated yet: it needs expert grades.
+
+Segmentation model: [MuscleMap](https://github.com/MuscleMap/MuscleMap) (MIT), J Imaging
+2024;10:262.
 
 ## Quick start
 

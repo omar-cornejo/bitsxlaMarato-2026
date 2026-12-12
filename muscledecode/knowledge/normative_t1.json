@@ -1,0 +1,36 @@
+{
+ "median_ff": {
+  "RF": 0.013993040192872286,
+  "VL": 0.061905762180686,
+  "VI": 0.07948754355311394,
+  "VM": 0.08548657968640327,
+  "SA": 0.01760373148135841,
+  "GR": 0.018761129584163427,
+  "AM": 0.08502527326345444,
+  "SM": 0.06658853031694889,
+  "ST": 0.07825858891010284,
+  "BL": 0.10878373682498932,
+  "BB": 0.10557649563997984,
+  "AL": 0.05872035212814808,
+  "AB": 0.14750393480062485
+ },
+ "p95_ff": {
+  "RF": 0.043135527521371834,
+  "VL": 0.09964323863387106,
+  "VI": 0.1182354301214218,
+  "VM": 0.16106750667095185,
+  "SA": 0.0493964672088623,
+  "GR": 0.10454700291156767,
+  "AM": 0.16348920613527299,
+  "SM": 0.10774688869714737,
+  "ST": 0.13965177312493324,
+  "BL": 0.19781594723463058,
+  "BB": 0.15589681081473827,
+  "AL": 0.1169647544622421,
+  "AB": 0.23932322263717645
+ },
+ "n_controls": 17,
+ "definition": "apparent T1 fat fraction of each thigh muscle in healthy adults with this pipeline (MuscleMap + subcutaneous-fat reference)",
+ "source": "public healthy controls, github.com/Hirriririir/Multimodal-Multiethnic-Thigh-Muscle-MRI-analysis",
+ "use": "pattern gate: a selective pattern needs >= 2 muscles above p95 + 0.03 (public: 100% controls / 79% patients)"
+}

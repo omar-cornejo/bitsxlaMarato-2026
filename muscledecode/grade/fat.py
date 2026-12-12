@@ -41,6 +41,14 @@ class MuscleMeasure:
     grade: int
     ff_rim: float = float("nan")  # outer band of the muscle
     ff_core: float = float("nan")  # central part
+    rel_area: float = float("nan")  # share of the muscle area of its region and side, same slice
+
+    @property
+    def volume(self) -> str:
+        """'atrophy', 'hypertrophy', 'normal' or 'unknown' (no normative for this muscle)."""
+        from muscledecode.grade.volume import volume_state
+
+        return volume_state(self.muscle.code, self.rel_area)
 
     @property
     def distribution(self) -> str:

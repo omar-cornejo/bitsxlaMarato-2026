@@ -22,6 +22,8 @@ def test_profile_is_consistent(disease):
     for a, b in p["key_contrasts"]:
         assert {a, b} <= known and a != b
     assert set((p.get("distribution") or {}).values()) <= {"rim", "core"}
+    assert set((p.get("volume") or {}).values()) <= {"atrophy", "hypertrophy"}
+    assert set(p.get("volume") or {}) <= set(L.THIGH_CODES)
     assert p["refs"], "every pattern needs literature references"
 
 
