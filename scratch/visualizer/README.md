@@ -36,6 +36,7 @@ También acepta un par NIfTI + DSEG externo.
 | **Reveal diagnosis** | El análisis es ciego: el diagnóstico (sugerido por el nombre de la carpeta) se destapa al final y se puede corregir. |
 | **Overview** | Aciertos top-1/top-3 y sanos (solo casos revelados), tabla de cobertura por caso (muslo/pelvis/pierna, filas UNet vs MuscleMap), matriz de confusión, heatmap de grados y PCA exploratorio. |
 | **Report** | Abre el informe HTML del caso en un iframe (misma Table A/B y normalidad). |
+| **mini-muscle** | Genera una explicación divulgativa opcional con Gemma 2B local (Ollama). Nunca sustituye al informe determinista. |
 | **Save CSV to docs/** | Guarda la Tabla A del caso en `docs/visualizer_exports/` (no va a git). |
 
 Teclado: ← → cortes, ↑ ↓ casos.
@@ -93,6 +94,24 @@ Opciones para ir más rápido: `--stride 2` y `--no-tta` (UNet v1).
 | `worker.py` | Proceso de análisis sellado |
 | `analysis.py` | Ejecuta UNet v1 + MuscleMap, monta Hybrid, Tabla B y los cortes para el visor |
 | `static/` | La página: HTML, CSS y JS sin librerías externas (funciona sin internet) |
+
+## mini-muscle (opcional)
+
+La explicación divulgativa usa **Gemma 2B** vía Ollama, en local y por CPU:
+
+```bash
+ollama pull gemma2:2b
+ollama serve
+MUSCLEDECODE_LLM=gemma2:2b python scratch/visualizer/server.py --device cuda
+```
+
+En el caso, pulsa **mini-muscle**. El texto:
+
+- se genera solo a partir de un JSON cerrado de hechos;
+- se valida contra músculos, cifras, enfermedades y coverage;
+- si `coverage < 0.5`, no puede concluir;
+- si falla la validación o Ollama no está, se descarta;
+- se muestra como “no validado clínicamente”.
 
 ## PCA y normalidad
 

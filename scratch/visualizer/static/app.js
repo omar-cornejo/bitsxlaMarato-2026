@@ -684,6 +684,25 @@ function init() {
   });
   $("slice").oninput = function () { S.sliceIdx = +this.value; drawSlice(); };
   $("onlyAssessed").onchange = function () { var c = current(); if (c) renderTableA(c); };
+  $("miniBtn").onclick = function (e) {
+    e.preventDefault(); var c = current(); if (!c) return;
+    $("miniBody").textContent = "Generant amb mini-muscle…";
+    $("miniError").textContent = "";
+    $("miniDialog").showModal();
+    api("/api/cases/" + encodeURIComponent(c.key) + "/explain?source=" + encodeURIComponent(S.source)).then(function (r) {
+      if (!r || !r.ok) {
+        $("miniBody").textContent = "";
+        var msg = (r && (r.error || "Error")) + (r && r.details ? " · " + r.details.join("; ") : "");
+        $("miniError").textContent = msg;
+        return;
+      }
+      $("miniBody").textContent = r.text;
+    }).catch(function (err) {
+      $("miniBody").textContent = "";
+      $("miniError").textContent = String(err);
+    });
+  };
+  $("miniClose").onclick = function () { $("miniDialog").close(); };
   $("openReport").onclick = function (e) {
     e.preventDefault(); var c = current(); if (!c) return;
     $("reportFrame").src = "/api/cases/" + encodeURIComponent(c.key) + "/report?source=" + encodeURIComponent(S.source);

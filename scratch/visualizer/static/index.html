@@ -62,6 +62,7 @@
             <button data-overlay="off">Off</button>
           </nav>
           <button class="btn small" id="openReport" title="Open the generated HTML report">Report</button>
+          <button class="btn small" id="miniBtn" title="Generate a plain-language explanation with mini-muscle (Gemma 2B)">mini-muscle</button>
         </div>
       </div>
       <div class="viewer" id="viewer">
@@ -96,6 +97,16 @@
     </div>
   </section>
 </main>
+
+<dialog id="miniDialog">
+  <form method="dialog" class="mini-dialog">
+    <header><h3>mini-muscle · explicació divulgativa</h3><button class="x" value="cancel" aria-label="Close">×</button></header>
+    <p class="muted">Text generat per <b>mini-muscle</b> (Gemma 2B local). No validat clínicament. El informe oficial és el determinista.</p>
+    <div id="miniBody" class="mini-body">Generant…</div>
+    <p class="err" id="miniError"></p>
+    <footer><button type="button" class="btn" id="miniClose">Tancar</button></footer>
+  </form>
+</dialog>
 
 <dialog id="externalDialog">
   <form method="dialog" class="external-dialog">
