@@ -39,7 +39,13 @@ from dicom_io import (
     map_to_full,
 )
 from tta import predict_slice_tta, DEFAULT_VARIANTS
-from features import compute_slice_records, aggregate_records, build_table_a
+from features import (
+    compute_slice_records,
+    aggregate_records,
+    build_table_a,
+    add_volume_labels,
+    volume_ranges_from_cases,
+)
 from plots import plot_heatmap, plot_pca, plot_distance_matrix
 from public_features import public_features_all, control_features
 from normality import compute_normality, evaluate_case_normality, save_normality
@@ -54,7 +60,7 @@ def load_model(device):
     return model
 
 
-def process_case(case_key, model, device, variants, stride=1, overlay=False):
+def process_case(case_key, model, device, variants, stride=1, overlay=False, volume_ranges=None):
     cfg = CASE_CONFIG[case_key]
     case_dir = CASES_ROOT / case_key
 
@@ -170,6 +176,8 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False):
         group=cfg.get("group", "disease"),
     )
     table = build_table_a(rows)
+    if volume_ranges:
+        add_volume_labels(table, volume_ranges)
 
     detected = int(coverage.get("detected_muscles", 0))
     quality = "ok" if (detected >= 8 and used >= 3 and cfg["assess_fat"]) else "low_coverage"
@@ -226,7 +234,8 @@ def print_table(result):
         return
 
     cols = [
-        "case_id", "group", "muscle", "side", "ff", "grade",
+        "case_id", "group", "code", "region", "side",
+        "ff", "grade", "distribution", "volume", "gradient",
         "csa_mm2", "asymmetry", "status", "confidence",
     ]
     cols = [c for c in cols if c in df.columns]
@@ -284,11 +293,25 @@ def main():
     variants = ("identity",) if args.no_tta else DEFAULT_VARIANTS
     model = load_model(device)
 
+    # Rangos de volumen (CSA normalizada) desde controles públicos cacheados.
+    volume_ranges = None
+    cache_for_volume = Path(args.public_cache) if args.public_cache else None
+    if cache_for_volume is not None and cache_for_volume.exists():
+        try:
+            with open(cache_for_volume, "rb") as f:
+                public_for_volume = pickle.load(f)
+            controls_for_volume = control_features(public_for_volume)
+            volume_ranges = volume_ranges_from_cases(controls_for_volume)
+            print(f"rangos de volumen: {len(controls_for_volume)} controles")
+        except Exception as exc:
+            print(f"AVISO: no se pudieron cargar rangos de volumen: {exc}")
+
     local_results = []
     for key in case_keys:
         result = process_case(
             key, model, device, variants,
             stride=args.stride, overlay=args.overlay,
+            volume_ranges=volume_ranges,
         )
         if result is None:
             continue

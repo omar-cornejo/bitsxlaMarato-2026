@@ -3,12 +3,35 @@
 from collections import defaultdict
 
 import numpy as np
+from scipy import ndimage
 from sklearn.mixture import GaussianMixture
 
 from config import CLASS_NAMES
 
 
 GRADE_THRESHOLDS = (0.05, 0.30, 0.60, 0.90)
+
+MUSCLE_TO_CODE = {
+    "rectus_femoris": "RF",
+    "vastus_lateralis": "VL",
+    "vastus_intermedius": "VI",
+    "vastus_medialis": "VM",
+    "sartorius": "SA",
+    "gracilis": "GR",
+    "adductor_magnus": "AM",
+    "semimembranosus": "SM",
+    "semitendinosus": "ST",
+    "biceps_femoris_long_head": "BL",
+    "biceps_femoris_short_head": "BB",
+}
+
+# Filas extra que Table B usa pero el modelo v1 no segmenta.
+EXTRA_MUSCLES = [
+    ("adductor_longus", "AL"),
+    ("adductor_brevis", "AB"),
+]
+
+CODE_ORDER = ["RF", "VL", "VI", "VM", "SA", "GR", "AM", "SM", "ST", "BL", "BB", "AL", "AB"]
 
 
 def ff_gmm(values):
@@ -48,6 +71,104 @@ def grade_from_ff(ff):
     return 4
 
 
+def intensity_distribution(img, mask):
+    """Rim/core/diffuse a partir de la intensidad media de borde vs centro.
+
+    No usa GMM: solo mira si el borde es más brillante que el centro.
+    """
+    if mask.sum() < 100:
+        return "unknown", None, None
+
+    dist = ndimage.distance_transform_edt(mask)
+    if dist.max() < 3:
+        return "unknown", None, None
+
+    core = mask & (dist >= 0.5 * dist.max())
+    rim = mask & ~core
+
+    if core.sum() < 30 or rim.sum() < 30:
+        return "unknown", None, None
+
+    rim_mean = float(img[rim].mean())
+    core_mean = float(img[core].mean())
+
+    p1, p99 = np.percentile(img[mask], [1, 99])
+    threshold = 0.10 * (p99 - p1)
+    if threshold <= 1e-6:
+        return "unknown", rim_mean, core_mean
+
+    if rim_mean - core_mean > threshold:
+        return "rim", rim_mean, core_mean
+    if core_mean - rim_mean > threshold:
+        return "core", rim_mean, core_mean
+    return "diffuse", rim_mean, core_mean
+
+
+def _gradient_from_records(records):
+    """Proximal/distal/uniform a partir de la FF en cortes proximales vs distales."""
+    vals = [r for r in records if r.get("ff") is not None]
+    if len(vals) < 4:
+        return "unknown"
+
+    z = np.array([r["z"] for r in vals], dtype=float)
+    ff = np.array([r["ff"] for r in vals], dtype=float)
+    med = float(np.median(z))
+
+    prox = ff[z >= med]
+    distal = ff[z < med]
+    if len(prox) < 2 or len(distal) < 2:
+        return "unknown"
+
+    d = float(np.median(prox) - np.median(distal))
+    if d > 0.10:
+        return "proximal"
+    if d < -0.10:
+        return "distal"
+    return "uniform"
+
+
+def volume_ranges_from_cases(control_cases):
+    """Percentiles p10/p90 de csa_norm por músculo en controles."""
+    by_muscle = defaultdict(list)
+    for case in control_cases:
+        for row in case["rows"]:
+            if row.get("csa_norm", 0.0) > 0:
+                by_muscle[row["muscle"]].append(float(row["csa_norm"]))
+
+    out = {}
+    for muscle, values in by_muscle.items():
+        if len(values) < 4:
+            continue
+        out[muscle] = {
+            "p10": float(np.percentile(values, 10)),
+            "p50": float(np.percentile(values, 50)),
+            "p90": float(np.percentile(values, 90)),
+            "n": len(values),
+        }
+    return out
+
+
+def add_volume_labels(rows, volume_ranges):
+    """Añade atrophy/normal/hypertrophy usando percentiles de controles."""
+    for row in rows:
+        muscle = row.get("muscle")
+        csa_norm = row.get("csa_norm", 0.0)
+        norm = volume_ranges.get(muscle) if volume_ranges else None
+
+        if not norm or csa_norm <= 0:
+            row["volume"] = "unknown"
+            continue
+
+        if csa_norm < norm["p10"]:
+            row["volume"] = "atrophy"
+        elif csa_norm > norm["p90"]:
+            row["volume"] = "hypertrophy"
+        else:
+            row["volume"] = "normal"
+
+    return rows
+
+
 def compute_slice_records(
     case_id,
     series,
@@ -75,6 +196,7 @@ def compute_slice_records(
         if n < 50:
             continue
 
+        code = MUSCLE_TO_CODE.get(name, "?")
         ff_full = ff_gmm(img[m]) if assess_fat else None
         csa_full = float(n * spacing[0] * spacing[1])
         conf_full = float(conf_map[m].mean()) if conf_map is not None else 1.0
@@ -89,8 +211,13 @@ def compute_slice_records(
                     "slice_index": int(slice_index),
                     "z": float(z),
                     "muscle": name,
+                    "code": code,
+                    "region": "thigh",
                     "side": side,
                     "ff": None,
+                    "distribution": "unknown",
+                    "ff_rim": None,
+                    "ff_core": None,
                     "csa_mm2": 0.0,
                     "csa_full_mm2": csa_full,
                     "confidence": 0.0,
@@ -102,10 +229,10 @@ def compute_slice_records(
 
             if not assess_fat:
                 ff_side = None
-            elif ns < 200:
-                ff_side = ff_full
+                distribution, ff_rim, ff_core = "unknown", None, None
             else:
-                ff_side = ff_gmm(img[side_mask])
+                ff_side = ff_full if ns < 200 else ff_gmm(img[side_mask])
+                distribution, ff_rim, ff_core = intensity_distribution(img, side_mask)
 
             conf_side = float(conf_map[side_mask].mean()) if conf_map is not None else 1.0
             conf_side *= max(0.0, 1.0 - float(disagreement))
@@ -116,8 +243,13 @@ def compute_slice_records(
                 "slice_index": int(slice_index),
                 "z": float(z),
                 "muscle": name,
+                "code": code,
+                "region": "thigh",
                 "side": side,
                 "ff": ff_side,
+                "distribution": distribution,
+                "ff_rim": ff_rim,
+                "ff_core": ff_core,
                 "csa_mm2": float(ns * spacing[0] * spacing[1]),
                 "csa_full_mm2": csa_full,
                 "confidence": conf_side,
@@ -209,19 +341,25 @@ def aggregate_records(records, case_id, series, sequence, assess_fat, coverage, 
         status, reason = _status_from(ff_median, grade, asym, conf, assess_fat, csa_max)
 
         best_slice = best_slice_by_muscle.get(muscle)
-        evidence = {
-            "series": series,
-            "slice_index": int(best_slice) if best_slice is not None else None,
-            "slices_used": len(valid),
-        }
+        best_record = next(
+            (r for r in valid if r["slice_index"] == best_slice),
+            valid[0],
+        )
 
         rows.append({
             "case_id": case_id,
             "group": group,
             "muscle": muscle,
+            "code": MUSCLE_TO_CODE.get(muscle, "?"),
+            "region": "thigh",
             "side": side,
             "ff": ff_median,
             "grade": grade,
+            "distribution": best_record.get("distribution", "unknown"),
+            "volume": "unknown",
+            "gradient": _gradient_from_records(valid),
+            "ff_rim": best_record.get("ff_rim"),
+            "ff_core": best_record.get("ff_core"),
             "csa_mm2": float(csa_max),
             "csa_mean_mm2": csa_mean,
             "csa_norm": float(csa_max / total_csa),
@@ -229,12 +367,16 @@ def aggregate_records(records, case_id, series, sequence, assess_fat, coverage, 
             "status": status,
             "reason": reason,
             "confidence": conf,
-            "evidence": evidence,
+            "evidence": {
+                "series": series,
+                "slice_index": int(best_slice) if best_slice is not None else None,
+                "slices_used": len(valid),
+            },
             "sequence": sequence,
             "coverage": coverage,
         })
 
-    # Garantiza las 22 filas (11 músculos x 2 lados), aunque falte el músculo.
+    # Garantiza las filas de los 11 músculos segmentados.
     existing = {(r["muscle"], r["side"]) for r in rows}
     for muscle in CLASS_NAMES[1:]:
         for side in ("right", "left"):
@@ -244,15 +386,51 @@ def aggregate_records(records, case_id, series, sequence, assess_fat, coverage, 
                 "case_id": case_id,
                 "group": group,
                 "muscle": muscle,
+                "code": MUSCLE_TO_CODE.get(muscle, "?"),
+                "region": "thigh",
                 "side": side,
                 "ff": None,
                 "grade": None,
+                "distribution": "unknown",
+                "volume": "unknown",
+                "gradient": "unknown",
+                "ff_rim": None,
+                "ff_core": None,
                 "csa_mm2": 0.0,
                 "csa_mean_mm2": 0.0,
                 "csa_norm": 0.0,
                 "asymmetry": None,
                 "status": "unable_to_assess",
                 "reason": "Músculo no segmentado o sin cobertura",
+                "confidence": 0.0,
+                "evidence": {"series": series, "slice_index": None, "slices_used": 0},
+                "sequence": sequence,
+                "coverage": coverage,
+            })
+
+    # AL/AB no están en los labels públicos de v1: se añaden como no evaluables.
+    for muscle, code in EXTRA_MUSCLES:
+        for side in ("right", "left"):
+            rows.append({
+                "case_id": case_id,
+                "group": group,
+                "muscle": muscle,
+                "code": code,
+                "region": "thigh",
+                "side": side,
+                "ff": None,
+                "grade": None,
+                "distribution": "unknown",
+                "volume": "unknown",
+                "gradient": "unknown",
+                "ff_rim": None,
+                "ff_core": None,
+                "csa_mm2": 0.0,
+                "csa_mean_mm2": 0.0,
+                "csa_norm": 0.0,
+                "asymmetry": None,
+                "status": "unable_to_assess",
+                "reason": "AL/AB no segmentados por v1 (sin labels públicos)",
                 "confidence": 0.0,
                 "evidence": {"series": series, "slice_index": None, "slices_used": 0},
                 "sequence": sequence,
@@ -268,5 +446,5 @@ def aggregate_records(records, case_id, series, sequence, assess_fat, coverage, 
 
 def build_table_a(rows):
     """Ordena las filas para presentación."""
-    order = {name: i for i, name in enumerate(CLASS_NAMES[1:])}
-    return sorted(rows, key=lambda r: (order.get(r["muscle"], 99), r["side"]))
+    order = {code: i for i, code in enumerate(CODE_ORDER)}
+    return sorted(rows, key=lambda r: (order.get(r.get("code"), 99), r["side"]))

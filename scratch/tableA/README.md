@@ -150,6 +150,11 @@ Abre `pca_local.ipynb`.
 El PCA local es **exploratorio**: con ~10 puntos no demuestra clusters.
 Los controles locales son validación externa, no calibración.
 
+### Table B
+
+Abre `table_b.ipynb` para ejecutar el matching de patrones, el normal gate y la matriz de confusión.
+
+
 ---
 
 ## Preprocesado
@@ -183,6 +188,101 @@ TTA no crea pacientes nuevos; solo estabiliza la máscara y da confianza.
 
 La tabla incluye siempre 22 filas (11 músculos × 2 lados).
 Si falta un músculo, se marca `unable_to_assess`.
+
+---
+
+## Table A pretrained (27 músculos)
+
+Para añadir AL/AB, pelvis y pierna se usa el pipeline pretrained de
+`muscledecode` con MuscleMap whole-body (MIT).
+
+### Pesos
+
+Opción 1, Zenodo:
+
+```bash
+mkdir -p models/musclemap
+# descargar contrast_agnostic_wholebody_model.pth y .json
+# https://zenodo.org/records/21929873
+```
+
+Opción 2, Hugging Face (si Zenodo no está accesible):
+
+```bash
+mkdir -p models/musclemap
+curl -L -o models/musclemap/model.safetensors \
+  https://huggingface.co/MedMLX/musclemap-mlx/resolve/main/model.safetensors
+curl -L -o models/musclemap/config_hf.json \
+  https://huggingface.co/MedMLX/musclemap-mlx/resolve/main/config.json
+python convert_musclemap_hf.py
+```
+
+Comprobar:
+
+```bash
+python -c "from muscledecode.segment.musclemap import weights_available; print(weights_available())"
+```
+
+### Ejecutar
+
+```bash
+python pretrained_table_a.py --case tk2 --device cuda
+python pretrained_table_a.py --device cuda
+```
+
+O abrir `table_b_pretrained.ipynb`.
+
+El pipeline segmenta 13 músculos de muslo (incluye AL/AB), 5 de pelvis y 9 de pierna.
+La comparación con v1 se hace por `case_id`, cobertura y top-1/top-3.
+
+---
+
+### Resultado de cobertura pretrained (orientativo)
+
+Ejecución sobre los 11 casos, contando lados musculares evaluables (máximo 54):
+
+| caso | evaluables | muslo | pelvis | pierna |
+|---|---:|---:|---:|---:|
+| col6 | 25 | 8/13 | 4/5 | 9/9 |
+| dmd (TIRM) | 0 | 0/13 | 0/5 | 0/9 |
+| lama2 | 22 | 11/13 | 0/5 | 0/9 |
+| lmna | 27 | 11/13 | 5/5 | 0/9 |
+| ryr1 | 23 | 8/13 | 5/5 | 0/9 |
+| sma | 54 | 13/13 | 5/5 | 9/9 |
+| tk2 | 33 | 8/13 | 4/5 | 7/9 |
+| tpm3 | 33 | 12/13 | 5/5 | 0/9 |
+| ttn | 8 | 0/13 | 4/5 | 0/9 |
+| Normal 5y | 41 | 13/13 | 0/5 | 8/9 |
+| 1 y (19m) | 30 | 11/13 | 5/5 | 0/9 |
+
+La cobertura de Table B sube mucho respecto a v1, pero no llega al 100 %:
+faltan series/regiones, DMD es TIRM, y el niño de 19 meses puede tener bajo contraste.
+El top-1 de Table B sigue siendo exploratorio; hay que revisar los checks y el falso 1.º.
+
+## Table B (v1)
+
+`table_b.py` adapta Table A al clasificador de patrones de `muscledecode`:
+
+- mapea los 11 nombres a códigos (`RF`, `VL`, `VI`, `VM`, `SA`, `GR`, `AM`, `SM`, `ST`, `BL`, `BB`);
+- usa **grados 0–4**, no FF proxy (el FF de v1 no está calibrado contra su `normative_t1.json`);
+- aplica normal gate;
+- llama `muscledecode.knowledge.classifier.rank`;
+- devuelve top-3, score, cobertura, checks, refs y caveats;
+- `coverage < 0.5` → `low_coverage` / no interpretable.
+
+`table_b.ipynb` procesa los 11 casos, compara con la carpeta conocida y muestra matriz de confusión.
+
+Limitaciones de v1:
+
+- no tiene AL/AB, pelvis ni pierna; los checks que dependen de ellos se ignoran;
+- la segmentación local tiene domain shift y muchas filas son `unable_to_assess`;
+- con cobertura baja, el top-1 no es interpretable.
+
+Resultado preliminar de v1 (solo orientativo): cobertura baja en todos los casos;
+top-1 0/8 y top-3 2/8 en enfermedades evaluables; los dos controles locales
+también salen `outside_normal_range` y reciben un patrón. Eso apunta a
+**segmentación/domain shift**, no a que Table B sea inválida. Para una
+validación justa hace falta el Table A pretrained o mejorar v1.
 
 ---
 
@@ -235,8 +335,13 @@ Esto es información útil: el sistema sabe cuándo no es fiable.
 | `model.py` | U-Net 2D compatible con v1 |
 | `dicom_io.py` | DICOM, body crop, transposición, resize |
 | `tta.py` | Test-time augmentation |
-| `features.py` | FF, CSA, asimetría, estados, Tabla A |
+| `features.py` | FF, CSA, asimetría, distribution, volume, gradient, Tabla A |
 | `public_features.py` | Features públicas ground-truth |
 | `normality.py` | Rangos normales y Mahalanobis |
 | `plots.py` | Heatmap, PCA, distancias |
+| `table_b.py` | Adaptador Table A → classifier Table B |
+| `table_b.ipynb` | Matching Table B, top-1/top-3, confusión |
+| `pretrained_table_a.py` | Table A pretrained 27 músculos |
+| `table_b_pretrained.ipynb` | Matching con Table A pretrained y cobertura |
+| `convert_musclemap_hf.py` | Convierte safetensors HF a .pth |
 | `run_tableA.py` | CLI principal |
