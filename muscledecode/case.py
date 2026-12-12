@@ -122,9 +122,16 @@ def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
     best = max(p[4] for p in per_slice)
     chosen = [p for p in per_slice if p[4] >= max(SELECT_FRACTION * best, 1)]
     region_muscles = [m for m in L.ALL_MUSCLES if m.code in codes]
+    second = getattr(cache.seg, "second", None) if "VL" in codes else None  # thigh only
     for i, sl, labels, conf, _, _ in chosen:
         refs: dict = {}
         ms = fat.measure(sl.image, labels, sl.spacing, refs_out=refs)
+        disagree = set()
+        if second is not None:  # second opinion: muscles the two models segment differently are not graded
+            from muscledecode.segment.scratch_unet import DISAGREE_DICE, agreement
+
+            disagree = {m for m, d in agreement(labels, second.predict_codes(sl.image)).items()
+                        if d < DISAGREE_DICE and m in ms}
         out["contrasts"] += [f_ / max(m_, 1e-6) for m_, f_ in refs.values()]
         tot: dict = {}
         for m, me in ms.items():
@@ -133,6 +140,10 @@ def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
         for m, me in ms.items():
             me.rel_area = me.area_mm2 / max(tot[(L.REGION[m.code], m.side)], 1e-6)
         for m in region_muscles:
+            if m in disagree:
+                out["reasons"]["the two segmentation models disagree"] += 1
+                out["mreasons"].setdefault(m, Counter())["low_conf"] += 1
+                continue
             q = rules.check_muscle(m, sl.image, labels, sl.spacing, conf)
             if q.assessable and m in ms:
                 ms[m].confidence = conf.get(m, float("nan"))

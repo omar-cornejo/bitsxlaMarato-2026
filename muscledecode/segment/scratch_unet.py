@@ -16,8 +16,14 @@ import numpy as np
 
 from muscledecode import labels as L
 
-# class index of the model -> muscle code (order of CLASS_NAMES in the notebook)
-CLASS_CODES = [None, "BL", "BB", "ST", "SM", "AM", "VI", "VL", "VM", "RF", "GR", "SA"]
+# class index of the model -> muscle code. The model predicts the dataset's label ids, which are
+# 1 SA, 2 RF, 3 VL, 4 VI, 5 VM, 6 AM, 7 GR, 8 BL, 9 ST, 10 SM, 11 BB (checked on the held-out test cases:
+# each manual label overlaps the same class index). The CLASS_NAMES list in the notebook is a different order.
+CLASS_CODES = [None, "SA", "RF", "VL", "VI", "VM", "AM", "GR", "BL", "ST", "SM", "BB"]
+# below this Dice between the two models a muscle is not graded in that slice. On the 14 held-out public
+# test cases it flags 6 % of muscle-slices, where MuscleMap Dice vs manual is 0.63 (0.83 elsewhere) and
+# the fat fraction error vs Dixon 0.144 (0.094 elsewhere).
+DISAGREE_DICE = 0.5
 IMAGE_SIZE = 256
 DEFAULT_WEIGHTS = Path(__file__).resolve().parents[2] / "runs" / "unet2d_v1" / "best.pt"
 
