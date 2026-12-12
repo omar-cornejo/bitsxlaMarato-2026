@@ -192,15 +192,49 @@ conservative), at the cost of missing very mild involvement (2 of the 9 hackatho
 stopped by the gate). `evaluate` treats a folder named healthy/control/sanos as healthy controls,
 where the right answer is no suggestion, and reports them apart from the confusion matrix.
 
-**Result on the hackathon healthy children** (2 children aged 1 and 5, run by the team, aggregate
-only): 3 studies, 1 without any thigh, pelvis or leg series; of the 2 analysed, **1 without
+**Result on the hackathon healthy children** (2 children, run by the team, aggregate only): 3 studies, 1 without any thigh, pelvis or leg series; of the 2 analysed, **1 without
 suggestion after a full assessment (correct) and 1 false positive**. The no-pattern gate, validated
 on adults (17/17), does not fully transfer to young children: this is the domain shift expected
-from adult references. Cause under review by the team in the approved environment.
+from adult references. Cause, reviewed by the team in the approved environment: the false positive combined image enlargement
+(small child), thigh only at the edge of the field of view and fat barely
+brighter than muscle on T1 (infant fat holds more water). Since pseudo FF = (I - muscle) /
+(fat - muscle), a 10 % error in muscle signal becomes 0.1 / (contrast - 1) in fat fraction.
+**Fix (principled, not tuned on the case):** a region whose fat/muscle contrast is below 1.8
+(error > 0.125, about one Mercuri grade) is "unable to assess". Public check: contrast of all 88
+public T1 subjects >= 1.81 (median 3.24, P5 2.60, 17 healthy adults >= 2.66): none is excluded;
+hackathon disease cases (aggregate) >= 1.95.
+**After the fix** (low-contrast rule + second opinion): healthy children **2/2 without suggestion, both after a full assessment**. This is the case that motivated the fix, not an independent test: it shows the error is understood and corrected, not that the false-positive rate in healthy children is 0.
+
+### Second opinion on the thigh (team UNet2D, public data only)
+UNet2D trained from scratch by the team on HuashanMyo + Folkhälsan T1 (60 train / 14 val / 14 test
+cases, 11 thigh muscles, no side; `muscledecode/segment/scratch_unet.py`, weights `models/unet2d_v1` or `runs/unet2d_v1`).
+On its 14 held-out test cases (3 mid-thigh slices each), with our in-memory preprocessing:
+
+| | Mean Dice vs manual (sides merged) |
+|---|---|
+| team UNet2D | 0.836 (in-domain: same datasets as its training) |
+| MuscleMap | 0.816 (generic, never trained on these datasets) |
+
+Label check: each manual label overlaps the UNet class with the same index, so the classes follow
+the dataset ids (1 SA, 2 RF, 3 VL, 4 VI, 5 VM, 6 AM, 7 GR, 8 BL, 9 ST, 10 SM, 11 BB), not the
+CLASS_NAMES order written in the notebook.
+
+Disagreement as quality control (816 muscle-slices, Dixon available for 10 cases):
+
+| Dice between the 2 models below | flagged | MuscleMap Dice vs manual (flagged / kept) | abs. FF error vs Dixon (flagged / kept) | MuscleMap failures (Dice < 0.5) caught |
+|---|---|---|---|---|
+| **0.5 (used)** | 6 % | 0.63 / 0.83 | 0.144 / 0.094 | 16 / 38 |
+| 0.6 | 9 % | 0.63 / 0.83 | 0.120 / 0.094 | 21 / 38 |
+| 0.7 | 14 % | 0.64 / 0.84 | 0.102 / 0.096 | 28 / 38 |
+
+Where the two models disagree (Dice < 0.5) the muscle is not graded in that slice ("unable to
+assess", status low_conf). The gain on average accuracy is small (it removes 6 % of measurements,
+50 % worse than the rest); its value is to stop the worst segmentations from reaching the report.
+Used automatically when the weights are present; `--no-second` disables it.
 
 ## Commands
 ```bash
-.venv/bin/python -m pytest                                    # 46 tests, incl. no-write / no-network
+.venv/bin/python -m pytest                                    # 55 tests, incl. no-write / no-network
 .venv/bin/python scripts/demo_synthetic.py                    # synthetic figures + metrics
 .venv/bin/python scripts/validate_public_thigh.py <Folkhalsan dir> --cases 27 --slices 4 --robust-cases 10
 .venv/bin/python scripts/calibrate_dixon.py <HuashanMyo dir> --seg --dseg <mm_segment OUT_DIR>   # OUT_DIR: segment_musclemap.slurm with IN_DIR=<HuashanMyo dir>/T1

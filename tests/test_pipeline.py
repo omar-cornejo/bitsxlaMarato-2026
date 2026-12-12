@@ -115,3 +115,38 @@ def test_low_fat_muscle_contrast_is_detected():
     lean = float(np.median(ph.image[ph.muscle_labels > 0]))
     flat = np.where(ph.labels > 0, lean + (ph.image - lean) * 0.15, ph.image).astype(np.float32)
     assert 1.0 < contrast(flat) < MIN_GRADING_CONTRAST
+
+
+def test_second_opinion_drops_disagreeing_muscles():
+    """Where the second model segments a muscle differently, that muscle is not graded in that slice."""
+    import numpy as np
+
+    from muscledecode.case import _region_pass, _SegCache
+    from muscledecode.dicomio.reader import Slice
+    from muscledecode.dicomio.series import Volume
+    from muscledecode.segment import scratch_unet as S
+
+    ph = make_phantom(seed=3, pattern="normal")
+    vl = next(m for m in L.ALL_MUSCLES if m.code == "VL" and (ph.muscle_labels == m.label).any())
+
+    class Fixed:
+        def predict(self, image, spacing, iop=None):
+            return ph.muscle_labels, {}
+
+    class Second:  # agrees everywhere except VL, which it misses
+        def predict_codes(self, image):
+            out = np.zeros(ph.muscle_labels.shape, np.int16)
+            for m in L.ALL_MUSCLES:
+                if m.code in S.CLASS_CODES and m.code != "VL":
+                    out[ph.muscle_labels == m.label] = S.CLASS_CODES.index(m.code)
+            return out
+
+    def run(second):
+        seg = Fixed(); seg.second = second
+        vol = Volume([Slice(ph.image, ph.spacing, float(k), None, "x") for k in range(4)], (1, 0, 0, 0, 1, 0), "x")
+        return _region_pass(vol, _SegCache(seg), L.THIGH_CODES, [])
+
+    alone, both = run(None), run(Second())
+    assert vl in alone["ffs"] and vl not in both["ffs"]
+    assert set(both["ffs"]) == set(alone["ffs"]) - {m for m in alone["ffs"] if m.code == "VL"}
+    assert both["reasons"]["the two segmentation models disagree"] > 0

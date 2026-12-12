@@ -73,12 +73,30 @@ Una fila por **caso × músculo × lado**. Se genera **sin conocer el diagnósti
 
 ## Cómo generarla
 
-Son datos por paciente: **solo por pantalla, nunca a disco ni a git**.
+Un solo comando, `diagnose`, con el mismo análisis para las dos formas de dar los casos
+(`<carpeta>/<enfermedad>/<caso>/...`):
+
+| Los casos están como… | Opción | Segmentación |
+|---|---|---|
+| DICOM | `--dir CARPETA` | MuscleMap aquí, en memoria (CPU, o GPU con `--device cuda`) |
+| NIfTI + resultados de `mm_segment` (MareNostrum) | `--nifti CARPETA --dseg CARPETA` | se lee de los `<nombre>_dseg.nii.gz` |
 
 ```bash
-.venv/bin/python -m muscledecode.cli diagnose --dir docs/casos --blind --table   # texto
-.venv/bin/python -m muscledecode.cli diagnose --dir docs/casos --blind --json    # JSON, mismas columnas en "muscles"
+M=".venv/bin/python -m muscledecode.cli"
+$M diagnose --dir docs/casos --blind --table --out docs/tabla_a.txt                    # desde DICOM
+$M diagnose --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --table --out docs/tabla_a.txt   # desde MareNostrum
+$M diagnose ... --json        # mismas columnas en JSON ("muscles")
 ```
 
-Código: `muscledecode/case.py` (`TABLE_A_COLUMNS`, `table_a_rows`). Ejemplo con datos públicos:
-[`docs_public/tabla_a_ejemplo.md`](docs_public/tabla_a_ejemplo.md).
+- `--blind`: orden aleatorio y casos C001, C002…; la clave (qué caso es cada enfermedad) sale **al final**.
+- `--out`: guarda también en un archivo, **solo dentro de `docs/`** (no va a git). Son datos por paciente: nunca a git.
+- Calidad (igual en las dos formas): series con supresión grasa (STIR) y regiones con poco contraste
+  grasa/músculo salen como no valorables; si están los pesos del UNet del equipo (`models/README.md`),
+  los músculos en que los dos modelos no coinciden tampoco se valoran.
+- Desde `_dseg`: hacen falta **las imágenes NIfTI y los `_dseg`**, en dos carpetas con la misma estructura;
+  `confidence` sale vacía (`mm_segment` no guarda probabilidades), sin ampliación para niños pequeños ni `--tta`.
+  Hay que segmentar **todas** las series, también las T1: la grasa solo se mide en T1.
+- En MareNostrum: `scripts/marenostrum/README.md` (paso 4, `table_a.slurm`).
+
+Código: `muscledecode/case.py` (`analyse_regions`, `TABLE_A_COLUMNS`, `table_a_rows`) y `muscledecode/dseg.py`.
+Ejemplo con datos públicos: [`docs_public/tabla_a_ejemplo.md`](docs_public/tabla_a_ejemplo.md).

@@ -2,8 +2,9 @@
 (HuashanMyo + Folkhälsan T1, 11 thigh muscles, no side; branch `scratch`, notebook unet2d_v1).
 
 Used as a second opinion: where it and MuscleMap disagree on a muscle, that muscle is not graded
-in that slice. Weights: runs/unet2d_v1/best.pt (or the same checkpoint unpacked as a folder),
-loaded with weights_only=True, inference in memory on CPU.
+in that slice. Weights: models/unet2d_v1/best.pt, next to the MuscleMap weights (runs/unet2d_v1/best.pt,
+where the training notebook leaves it, also works; or the same checkpoint unpacked as a folder),
+loaded with weights_only=True, inference in memory on CPU. Without weights the second opinion is off.
 """
 from __future__ import annotations
 
@@ -16,10 +17,18 @@ import numpy as np
 
 from muscledecode import labels as L
 
-# class index of the model -> muscle code (order of CLASS_NAMES in the notebook)
-CLASS_CODES = [None, "BL", "BB", "ST", "SM", "AM", "VI", "VL", "VM", "RF", "GR", "SA"]
+# class index of the model -> muscle code. The model predicts the dataset's label ids, which are
+# 1 SA, 2 RF, 3 VL, 4 VI, 5 VM, 6 AM, 7 GR, 8 BL, 9 ST, 10 SM, 11 BB (checked on the held-out test cases:
+# each manual label overlaps the same class index). The CLASS_NAMES list in the notebook is a different order.
+CLASS_CODES = [None, "SA", "RF", "VL", "VI", "VM", "AM", "GR", "BL", "ST", "SM", "BB"]
+# below this Dice between the two models a muscle is not graded in that slice. On the 14 held-out public
+# test cases it flags 6 % of muscle-slices, where MuscleMap Dice vs manual is 0.63 (0.83 elsewhere) and
+# the fat fraction error vs Dixon 0.144 (0.094 elsewhere).
+DISAGREE_DICE = 0.5
 IMAGE_SIZE = 256
-DEFAULT_WEIGHTS = Path(__file__).resolve().parents[2] / "runs" / "unet2d_v1" / "best.pt"
+_ROOT = Path(__file__).resolve().parents[2]
+WEIGHT_PLACES = (_ROOT / "models" / "unet2d_v1" / "best.pt", _ROOT / "runs" / "unet2d_v1" / "best.pt")
+DEFAULT_WEIGHTS = WEIGHT_PLACES[0]
 
 
 def _build(torch):
@@ -77,10 +86,13 @@ def _load_checkpoint(torch, path: Path):
 
 
 def find_weights(path: str | Path | None = None) -> Path | None:
-    p = Path(path) if path else DEFAULT_WEIGHTS
-    for cand in (p, p.with_suffix("")):  # best.pt or the unpacked folder best/
-        if cand.exists():
-            return cand
+    """The checkpoint given, or else MUSCLEDECODE_UNET, models/unet2d_v1/best.pt, runs/unet2d_v1/best.pt."""
+    env = os.environ.get("MUSCLEDECODE_UNET")
+    places = [Path(path)] if path else ([Path(env)] if env else []) + list(WEIGHT_PLACES)
+    for p in places:
+        for cand in (p, p.with_suffix("")):  # best.pt or the unpacked folder best/
+            if cand.exists():
+                return cand
     return None
 
 
@@ -91,7 +103,7 @@ class ScratchThighSegmenter:
         self.torch = torch
         path = find_weights(weights)
         if path is None:
-            raise FileNotFoundError("second segmenter weights not found (runs/unet2d_v1/best.pt)")
+            raise FileNotFoundError("second segmenter weights not found (models/unet2d_v1/best.pt)")
         ck = _load_checkpoint(torch, path)
         self.net = _build(torch)
         self.net.load_state_dict(ck["model"] if "model" in ck else ck)
