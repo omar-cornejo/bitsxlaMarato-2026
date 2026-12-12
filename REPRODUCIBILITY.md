@@ -72,6 +72,18 @@ derived by majority overlap, which may favour Dice slightly.
 Resolution and orientation barely matter; strong noise inflates the fat fraction and thick
 slices mix neighbouring muscles.
 
+### Public data: T1 fat estimate vs Dixon fat fraction (`scripts/calibrate_dixon.py`)
+HuashanMyo: T1 and IDEAL fat/water images of the same patient on the same grid, with manual
+labels (61 patients, 3 mid-thigh slices each). Reference = Dixon F/(F+W) per muscle.
+
+| Masks | Muscles | R^2 | Pearson | Spearman | Calibration | Within-patient ranking |
+|---|---|---|---|---|---|---|
+| manual (grading method only) | 1340 | **0.73** | 0.85 | 0.80 | PDFF = 0.97 x ours + 0.07 (we underestimate by ~0.06) | Spearman median 0.56 |
+| our segmentation (whole pipeline) | 1340 | **0.76** | 0.87 | 0.80 | PDFF = 0.97 x ours + 0.095 (we underestimate by ~0.09) | Spearman median 0.59 (p25 0.05) |
+
+R^2 > 0.5: Mercuri-like grades from T1 are reported. The near 1:1 slope with a constant offset
+means relative comparisons between muscles (what the rules use) are not biased by it.
+
 ### Public data: grading across Becker muscular dystrophy stages (thigh + pelvis)
 | Stage | median muscle fat fraction | mean grade | suggestion |
 |---|---|---|---|
