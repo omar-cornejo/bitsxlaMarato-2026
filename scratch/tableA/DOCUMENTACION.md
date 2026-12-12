@@ -19,6 +19,8 @@
   `Información/`; propuestas de cambio en `docs/TABLE_B_REVIEW.md`.
 - **Held-out**: `run_heldout.py` acepta una carpeta por paciente, genera
   Table A/B, vecindad con casos locales e informe HTML en `reports/`.
+- **Visualizer**: `scratch/visualizer/server.py` integra UNet v1, MuscleMap,
+  Table A/B, PCA, normalidad e informe HTML. Modo ciego por defecto.
 
 ## Resultado actual
 

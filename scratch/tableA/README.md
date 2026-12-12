@@ -351,6 +351,7 @@ Esto es información útil: el sistema sabe cuándo no es fiable.
 | `run_local_regression.py` | Regresión de los 11 locales como held-out ciego |
 | `simulate_public.py` | Convierte NIfTI públicos a DICOM sintético |
 | `heldout.ipynb` | Demo del informe HTML |
+| `visualizer/` | Frontend local: casos, Table A/B, PCA, normalidad, HTML |
 
 ---
 

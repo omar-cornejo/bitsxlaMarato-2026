@@ -75,6 +75,8 @@ def _coverage_rows(result: dict) -> str:
             detail = " · ".join(bits)
         elif result.get("sequence") == "TIRM":
             detail = "TIRM: no es pot graduar greix"
+        elif assessed:
+            detail = "segmentació disponible"
         else:
             detail = "no coberta per cap sèrie"
         rows.append(
@@ -107,12 +109,14 @@ def _findings(result: dict) -> tuple[list[dict], str]:
     else:
         rows = []
         for r in result.get("rows", []):
+            code = r.get("code") or r.get("muscle")
+            assessed = bool(r.get("assessable", r.get("status") == "ok")) and r.get("grade") is not None
             rows.append(
                 {
-                    "code": r.get("muscle"),
+                    "code": code,
                     "side": r.get("side"),
-                    "name": NAMES["ca"].get(r.get("muscle"), r.get("muscle")),
-                    "status": "assessed" if r.get("status") == "ok" else "unable",
+                    "name": NAMES["ca"].get(code, code),
+                    "status": "assessed" if assessed else "unable",
                     "grade": r.get("grade"),
                     "reason": r.get("status"),
                     "ff": r.get("ff"),
@@ -233,6 +237,24 @@ def render_report(payload: dict, public: bool = False, generated: str | None = N
     if not public:
         nearest_html = f"<h2>Veïnatge amb casos locals</h2>{_nearest_section(nearest)}"
 
+    normality = payload.get("normality") or {}
+    normality_html = ""
+    if normality:
+        status = normality.get("status", "—")
+        flags = normality.get("flags") or []
+        status_cls = "ok" if status == "normal" else "warn" if status == "borderline" else "bad"
+        rows = "".join(
+            f"<tr><td>{escape(str(f.get('muscle', '—')))}</td><td>{escape(str(f.get('feature', '—')))}</td>"
+            f"<td>{escape(str(f.get('value', '—')))}</td><td>{escape(str(f.get('threshold', '—')))}</td></tr>"
+            for f in flags
+        )
+        normality_html = (
+            "<h2>Normalitat</h2>"
+            f"<p>Estat: {_badge(str(status), status_cls)} · {len(flags)} flag(s)</p>"
+            + ("<table class='small'><thead><tr><th>Múscul</th><th>Feature</th><th>Valor</th><th>Llindar</th></tr></thead>"
+               f"<tbody>{rows}</tbody></table>" if flags else "<p class='muted'>Sense flags.</p>")
+        )
+
     return f"""<!doctype html>
 <html lang="ca">
 <head>
@@ -299,6 +321,8 @@ footer {{ margin-top:36px; border-top:1px solid var(--line); padding-top:12px; c
 
 <h2>Patró suggestiu</h2>
 {_pattern_section(match)}
+
+{normality_html}
 
 {nearest_html}
 

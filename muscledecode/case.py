@@ -10,8 +10,10 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
+from scipy import ndimage as ndi
 
 from muscledecode import labels as L
 from muscledecode.grade import fat
@@ -90,6 +92,33 @@ class _SegCache:
         return self.store[key]
 
 
+TTA_ANGLES = (-5.0, 5.0)  # degrees: ff_sd_tta of Table A (TABLA_A.md)
+
+
+class _RotatedSegmenter:
+    """Test-time augmentation: segment a slightly rotated copy of each slice, rotate the labels back."""
+
+    def __init__(self, segmenter, angle: float):
+        self.seg, self.angle = segmenter, angle
+
+    def __getattr__(self, name):  # second, last_femur_px, name... of the wrapped segmenter
+        return getattr(self.seg, name)
+
+    @property
+    def scale(self):  # image enlargement for small children: set on the wrapped segmenter
+        return self.seg.scale
+
+    @scale.setter
+    def scale(self, value):
+        self.seg.scale = value
+
+    def predict(self, image, spacing, iop=None):
+        rotated = ndi.rotate(image, self.angle, reshape=False, order=1, mode="nearest")
+        labels, conf = self.seg.predict(rotated, spacing, iop)
+        back = ndi.rotate(labels, -self.angle, reshape=False, order=0, mode="constant", cval=0)
+        return back.astype(labels.dtype), conf
+
+
 def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
     """Find the slices that show this region best and measure its muscles there."""
     n = len(vol.slices)
@@ -122,9 +151,16 @@ def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
     best = max(p[4] for p in per_slice)
     chosen = [p for p in per_slice if p[4] >= max(SELECT_FRACTION * best, 1)]
     region_muscles = [m for m in L.ALL_MUSCLES if m.code in codes]
+    second = getattr(cache.seg, "second", None) if "VL" in codes else None  # thigh only
     for i, sl, labels, conf, _, _ in chosen:
         refs: dict = {}
         ms = fat.measure(sl.image, labels, sl.spacing, refs_out=refs)
+        disagree = set()
+        if second is not None:  # second opinion: muscles the two models segment differently are not graded
+            from muscledecode.segment.scratch_unet import DISAGREE_DICE, agreement
+
+            disagree = {m for m, d in agreement(labels, second.predict_codes(sl.image)).items()
+                        if d < DISAGREE_DICE and m in ms}
         out["contrasts"] += [f_ / max(m_, 1e-6) for m_, f_ in refs.values()]
         tot: dict = {}
         for m, me in ms.items():
@@ -133,6 +169,10 @@ def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
         for m, me in ms.items():
             me.rel_area = me.area_mm2 / max(tot[(L.REGION[m.code], m.side)], 1e-6)
         for m in region_muscles:
+            if m in disagree:
+                out["reasons"]["the two segmentation models disagree"] += 1
+                out["mreasons"].setdefault(m, Counter())["low_conf"] += 1
+                continue
             q = rules.check_muscle(m, sl.image, labels, sl.spacing, conf)
             if q.assessable and m in ms:
                 ms[m].confidence = conf.get(m, float("nan"))
@@ -206,7 +246,8 @@ def _aggregate(ffs: dict, codes, measures: dict, qc: dict, missing_reason: str, 
         core = float(np.median([v.ff_core for _, v in vals]))
         rel = float(np.median([v.rel_area for _, v in vals]))
         mm = MuscleMeasure(m, rep.n_pixels, rep.area_mm2, rep.mean_intensity, ff, grade_from_ff(ff), rim, core, rel)
-        mm.confidence = float(np.nanmedian([getattr(v, "confidence", np.nan) for _, v in vals]))
+        confs = np.array([getattr(v, "confidence", np.nan) for _, v in vals], float)
+        mm.confidence = float(np.nanmedian(confs)) if np.isfinite(confs).any() else float("nan")  # none: _dseg
         mm.gradient = _gradient(vals, z_of)
         if mm.distribution != dist:  # keep the majority over slices
             mm.ff_rim, mm.ff_core = (rim, core) if dist != "diffuse" else (ff, ff)
@@ -275,8 +316,9 @@ def choose_series(series: dict, segmenter, codes=None, cache: _SegCache | None =
     return info, vol, summary
 
 
-def analyse_case(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
+def analyse_case(series: dict, segmenter, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
     """Like _analyse_case_once, retrying with enlarged images when few muscles are found.
+    trace, if given, receives what a viewer needs to show the segmentation (see analyse_regions).
 
     MuscleMap was trained on adults: the thigh of a small child at the model's
     1 mm grid is too small to be recognised (public test: anatomy shrunk to
@@ -291,16 +333,19 @@ def analyse_case(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
                 segmenter.scale = sc
             elif sc != 1.0:
                 break
-            res, info = _analyse_case_once(series, segmenter)
+            attempt: dict = {}
+            res, info = _analyse_case_once(series, segmenter, attempt)
             n = sum(q.assessable for q in res.qc.values()) if res else -1
             if best is None or n > best[0]:
-                best = (n, res, info, sc)
+                best = (n, res, info, sc, attempt)
             if n >= RETRY_IF_ASSESSED_BELOW:
                 break
     finally:
         if hasattr(segmenter, "scale"):
             segmenter.scale = original
-    n, res, info, sc = best
+    n, res, info, sc, attempt = best
+    if trace is not None:
+        trace.update(attempt)
     if res is not None:
         res.scale = sc
         if sc != 1.0:
@@ -308,23 +353,45 @@ def analyse_case(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
     return res, info
 
 
-def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
-    """Thigh, pelvis and lower leg, each from the series that shows it best."""
-    cache, vols, warnings = _SegCache(segmenter), {}, []
+def _analyse_case_once(series: dict, segmenter, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
+    """Thigh, pelvis and lower leg, each from the DICOM series that shows it best."""
+    cache, vols = _SegCache(segmenter), {}
+
+    def pick(region, codes):
+        info, vol, _ = choose_series(series, segmenter, codes, cache, vols, region=region)
+        return (None, None) if info is None else (info.description, vol)
+
+    return analyse_regions(pick, cache, type(segmenter).__name__, trace)
+
+
+def analyse_regions(pick, cache: _SegCache, segmentation: str, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
+    """The analysis of one case, whatever the source of images and segmentations (DICOM segmented
+    here, or mm_segment results read from disk: muscledecode/dseg.py).
+
+    pick(region, codes) -> (series description, Volume) of the series that shows the region best,
+    or (None, None). For each region: slice choice, fat measures, quality checks (fat suppression,
+    low fat/muscle contrast, second opinion when cache.seg.second is set), median over slices.
+    trace, if given, receives {"cache": cache, "volumes": {region: Volume}}: every segmented slice
+    is in cache.store, for viewers (nothing is written anywhere)."""
+    warnings = []
+    if trace is not None:
+        trace.update(cache=cache, volumes={})
     measures, qc, reasons, contrasts, used = {}, {}, Counter(), [], []
     regions_info, scan, best, n_slices = {}, [], None, 0
     for r, codes in L.REGIONS.items():
-        info, vol, _ = choose_series(series, segmenter, codes, cache, vols, region=r)
-        if info is None:
+        desc, vol = pick(r, codes)
+        if vol is None:
             regions_info[r] = None
             continue
+        if trace is not None:
+            trace["volumes"][r] = vol
         p = _region_pass(vol, cache, codes, warnings)
         if p["fat_suppressed"]:
             # fat is dark on STIR/TIRM: grading it as T1 would invert the result
             for m in L.ALL_MUSCLES:
                 if m.code in codes:
                     qc[m] = QCResult(False, "only a fat-suppressed series shows this region: fat cannot be graded")
-            regions_info[r] = {"series": info.description, "slices": 0, "assessed": 0, "fat_suppressed": True}
+            regions_info[r] = {"series": desc, "slices": 0, "assessed": 0, "fat_suppressed": True}
             continue
         contrast = float(np.median(p["contrasts"])) if p["contrasts"] else float("nan")
         if contrast == contrast and contrast < MIN_GRADING_CONTRAST:
@@ -334,13 +401,13 @@ def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict
                 if m.code in codes:
                     qc[m] = QCResult(False, why)
             warnings.append(f"{r}: {why}: region not graded.")
-            regions_info[r] = {"series": info.description, "slices": 0, "assessed": 0, "low_contrast": True}
+            regions_info[r] = {"series": desc, "slices": 0, "assessed": 0, "low_contrast": True}
             continue
         _aggregate(p["ffs"], codes, measures, qc, f"not reliably segmented ({r})",
                    z_of=lambda i, v=vol: v.slices[i].position_z, mreasons=p["mreasons"])
         reasons.update(p["reasons"]); contrasts += p["contrasts"]
         used += [c[0] for c in p["chosen"]]
-        regions_info[r] = {"series": info.description, "slices": len(p["chosen"]),
+        regions_info[r] = {"series": desc, "slices": len(p["chosen"]), "used": [c[0] for c in p["chosen"]],
                            "assessed": sum(1 for m in p["ffs"]), "best": p["best"], "scan": p["scan"]}
         if r == "thigh":
             scan, best, n_slices = p["scan"], p["best"], len(vol.slices)
@@ -348,7 +415,7 @@ def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict
         return None, regions_info
     for m in L.ALL_MUSCLES:
         qc.setdefault(m, QCResult(False, f"{L.REGION[m.code]} not covered by any series"))
-    method = {"segmentation": type(segmenter).__name__, "regions": {k: v for k, v in regions_info.items() if v},
+    method = {"segmentation": segmentation, "regions": {k: v for k, v in regions_info.items() if v},
               "aggregation": "median fat fraction over the slices that best show each region"}
     res = _finalize(n_slices, scan, reasons, used, measures, qc, warnings, method, contrasts, best)
     return res, regions_info
@@ -357,67 +424,92 @@ def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict
 CONTROL_FOLDERS = {"HEALTHY", "CONTROL", "CONTROLS", "NORMAL", "SANO", "SANOS", "SANS", "SA"}
 
 
-def evaluate_folder(root: str | Path, segmenter, show_cases: bool = True, log=print, explain: str | None = None,
-                    only: str | None = None) -> dict:
-    """root/<disease>/... : every study below a disease folder is one case.
-    A folder named healthy/control/sano/sans holds healthy children: there the right answer is no suggestion."""
+@dataclass
+class CaseInput:
+    """One case to analyse, from whatever source (DICOM here, mm_segment results in dseg.py)."""
+    disease: str  # name of its top folder, upper case (the diagnosis, or a healthy-control folder)
+    k: int  # number of the case within that folder
+    n_series: int
+    analyse: Callable  # analyse(wrap=None) -> (CaseResult | None, regions_info); wrap(segmenter) for TTA
+    tta: bool = True  # False: the segmentation is fixed (read from disk), it cannot be re-run rotated
+
+
+def wanted(folder: str, only: str | None) -> bool:
+    """--only: comma-separated folder names, case ignored."""
+    return not only or folder.upper() in {x.strip().upper() for x in only.split(",")}
+
+
+def dicom_cases(root: str | Path, segmenter, only: str | None = None) -> tuple[list[str], list[CaseInput]]:
+    """root/<disease>/... : every DICOM study below a top folder is one case (headers read only)."""
     from muscledecode.dicomio.series import scan
 
+    folders, cases = [], []
+    for sub in sorted(Path(root).iterdir()):
+        if not sub.is_dir() or not wanted(sub.name, only):
+            continue
+        folders.append(sub.name.upper())
+        for k, (_, series) in enumerate(sorted(scan(sub).items()), 1):
+            cases.append(CaseInput(sub.name.upper(), k, len(series),
+                                   lambda wrap=None, s=series: analyse_case(s, wrap(segmenter) if wrap else segmenter)))
+    return folders, cases
+
+
+def evaluate_folder(root: str | Path | None, segmenter, show_cases: bool = True, log=print, explain: str | None = None,
+                    only: str | None = None, source: tuple | None = None) -> dict:
+    """root/<disease>/... : every study below a disease folder is one case.
+    A folder named healthy/control/sano/sans holds healthy children: there the right answer is no suggestion.
+    source: (folders, cases) from dicom_cases (default, on root) or dseg.dseg_cases."""
+    folders, cases = source if source is not None else dicom_cases(root, segmenter, only)
     known = set(load_patterns())
     D = sorted(known)
     cm = np.zeros((len(D), len(D) + 1), int)  # last column: no suggestion
     rows = []
     controls = []  # (suggestion given?, abstained for too few muscles?, gate note) for healthy children
     skipped = Counter()
-    for sub in sorted(Path(root).iterdir()):
-        if not sub.is_dir():
+    usable = {f for f in folders if f in known or f in CONTROL_FOLDERS}
+    skipped["folder not in knowledge base"] += len(set(folders) - usable)
+    skipped["disease folder without images"] += len(usable - {c.disease for c in cases})
+    skipped = Counter({k: v for k, v in skipped.items() if v})
+    for case in cases:
+        dx, k = case.disease, case.k
+        if dx not in usable:
             continue
-        dx = sub.name.upper()
-        if only and dx not in {x.strip().upper() for x in only.split(",")}:
-            continue
-        if dx not in known and dx not in CONTROL_FOLDERS:
-            skipped[f"folder not in knowledge base"] += 1
-            continue
-        studies = scan(sub)
-        if not studies:
-            skipped["disease folder without DICOM"] += 1
-        for k, (st, series) in enumerate(sorted(studies.items()), 1):
-            try:
-                res, regions_info = analyse_case(series, segmenter)
-                if res is None:
-                    reason = "no thigh, pelvis or leg series found"
-                    skipped[reason] += 1
-                    if show_cases:
-                        log(f"[{dx} case {k}] skipped: {reason}")
-                    continue
-            except Exception as e:  # report and continue with the next case
-                skipped[f"error: {type(e).__name__}: {str(e)[:80]}"] += 1
+        try:
+            res, regions_info = case.analyse()
+            if res is None:
+                reason = "no thigh, pelvis or leg series found"
+                skipped[reason] += 1
                 if show_cases:
-                    log(f"[{dx} case {k}] skipped: {type(e).__name__}: {str(e)[:120]}")
+                    log(f"[{dx} case {k}] skipped: {reason}")
                 continue
-            res.regions_info = regions_info
-            top = [c.disease for c in res.candidates[:3]]
-            if dx in CONTROL_FOLDERS:
-                too_few = (res.note or "").startswith("Only ")
-                controls.append((bool(top), too_few))
-            else:
-                if not top:
-                    skipped["abstained: too few muscles assessed"] += 1
-                rows.append((dx, top, res))
-                cm[D.index(dx), D.index(top[0]) if top else len(D)] += 1
+        except Exception as e:  # report and continue with the next case
+            skipped[f"error: {type(e).__name__}: {str(e)[:80]}"] += 1
             if show_cases:
-                g = {f"{m.code}{m.side}": me.grade for m, me in res.measures.items()}
-                n_ok = sum(q.assessable for q in res.qc.values())
-                reg = ", ".join(f"{r} {v['assessed']}/{2 * len(L.REGIONS[r])}" if v else f"{r} -"
-                                for r, v in regions_info.items())
-                log(f"[{dx} case {k}] muscles assessed {n_ok} ({reg}) -> " + (", ".join(f"{c.disease} {c.score:+.2f}" for c in res.candidates[:3])
-                                                         or (res.note or "no suggestion")))
-                if res.warnings:
-                    log("    WARNING: " + "; ".join(res.warnings))
-                if explain:
-                    from muscledecode.report.narrative import as_text, narrative
+                log(f"[{dx} case {k}] skipped: {type(e).__name__}: {str(e)[:120]}")
+            continue
+        res.regions_info = regions_info
+        top = [c.disease for c in res.candidates[:3]]
+        if dx in CONTROL_FOLDERS:
+            too_few = (res.note or "").startswith("Only ")
+            controls.append((bool(top), too_few))
+        else:
+            if not top:
+                skipped["abstained: too few muscles assessed"] += 1
+            rows.append((dx, top, res))
+            cm[D.index(dx), D.index(top[0]) if top else len(D)] += 1
+        if show_cases:
+            g = {f"{m.code}{m.side}": me.grade for m, me in res.measures.items()}
+            n_ok = sum(q.assessable for q in res.qc.values())
+            reg = ", ".join(f"{r} {v['assessed']}/{2 * len(L.REGIONS[r])}" if v else f"{r} -"
+                            for r, v in regions_info.items())
+            log(f"[{dx} case {k}] muscles assessed {n_ok} ({reg}) -> " + (", ".join(f"{c.disease} {c.score:+.2f}" for c in res.candidates[:3])
+                                                     or (res.note or "no suggestion")))
+            if res.warnings:
+                log("    WARNING: " + "; ".join(res.warnings))
+            if explain:
+                from muscledecode.report.narrative import as_text, narrative
 
-                    log(as_text(narrative(res.report, explain), with_refs=False))
+                log(as_text(narrative(res.report, explain), with_refs=False))
     n = len(rows)
     q = [r for _, _, r in rows]
 
@@ -600,76 +692,82 @@ def _show_pca(pos, title: str) -> None:
     plt.close(fig)
 
 
-def diagnose_folder(root: str | Path, segmenter, show: bool = False, log=print, only: str | None = None,
+def diagnose_folder(root: str | Path | None, segmenter, show: bool = False, log=print, only: str | None = None,
                     table: bool = False, as_json: bool = False, tta: bool = False, pca: bool = False,
-                    blind: bool = False) -> None:
-    """Technical description of each case, with exactly the analysis used by evaluate
+                    blind: bool = False, source: tuple | None = None) -> None:
+    """Table A and technical description of each case, with exactly the analysis used by evaluate
     (series per region, enlargement for small children). No identifiers, no pixels.
 
+    Each case gets an id C001, C002... (the case_id of Table A). blind: random order and the
+    diagnosis only in a key printed at the very end.
+    source: (folders, cases) from dicom_cases (default, on root) or dseg.dseg_cases.
     show=True opens one window per region with the slice that shows it best and
     its segmentation (contours, muscle codes, grades). Nothing is written to disk.
     """
-    from muscledecode.dicomio.series import scan
-
     import random
 
-    folders = [d for d in sorted(Path(root).iterdir()) if d.is_dir() and not (only and d.name.lower() != only.lower())]
+    _, cases = source if source is not None else dicom_cases(root, segmenter, only)
+    cases = list(cases)
     if blind:  # hide the diagnosis: random order, anonymous case ids, key printed at the very end
-        random.Random().shuffle(folders)
+        random.Random().shuffle(cases)
     key = []
-    for n_case, sub in enumerate(folders, 1):
-        dx = f"C{n_case:03d}" if blind else sub.name.upper()
-        key.append((dx, sub.name.upper()))
-        for k, (_, series) in enumerate(sorted(scan(sub).items()), 1):
-            log(f"\n[{dx}{'' if blind else f' case {k}'}] {len(series)} series in study")
-            res, info = analyse_case(series, segmenter)
-            if res is None:
-                log("    no thigh, pelvis or leg series found")
-                continue
-            log(f"    segmentation scale: x{getattr(res, 'scale', 1.0)}"
-                + ("  (image enlarged: small child)" if getattr(res, "scale", 1.0) != 1.0 else ""))
-            for r, v in info.items():
-                if not v:
-                    log(f"    {r:6}: not found in any series")
-                elif v.get("fat_suppressed"):
-                    log(f"    {r:6}: only fat-suppressed series ('{v['series'][:28]}'): not graded")
-                elif v.get("low_contrast"):
-                    log(f"    {r:6}: series '{v['series'][:28]}': fat/muscle contrast too low, not graded")
-                else:
-                    prof = " ".join(f"{int(round(pos * 100))}%:{nv}" for pos, nv, _ in v["scan"])
-                    log(f"    {r:6}: series '{v['series'][:28]}', {v['slices']} slices used, "
-                        f"{v['assessed']} muscles assessed; muscles visible by position: {prof}")
-            for w in res.warnings:
-                log(f"    WARNING: {w}")
-            log(f"    -> {', '.join(f'{c.disease} {c.score:+.2f}' for c in res.candidates[:3]) or res.note}")
-            tta_sd = None
-            if tta:  # stability of each muscle's fat fraction under small rotations
-                runs = [res] + [analyse_case(series, _RotatedSegmenter(segmenter, a))[0] for a in TTA_ANGLES]
-                tta_sd = {}
-                for m in res.measures:
-                    v = [r.measures[m].fat_fraction for r in runs if r is not None and m in r.measures]
-                    if len(v) > 1:
-                        tta_sd[m] = float(np.std(v))
-                if tta_sd:
-                    log(f"    TTA (rotations {TTA_ANGLES}): fat fraction SD per muscle, median "
-                        f"{np.median(list(tta_sd.values())):.3f}, max {max(tta_sd.values()):.3f}")
-            if pca:
-                pos = pattern_space_position(res)
-                if pos:
-                    log("    pattern space (PCA, public expert grades): nearest literature prototypes "
-                        + ", ".join(f"{k} {d:.2f}" for k, d in list(pos[1].items())[:4]))
-                    if show:
-                        _show_pca(pos, f"{dx} case {k} - position in the muscle-pattern space")
-            if table:
-                log(table_a(res, dx if blind else f"C{n_case:03d}", tta_sd))
-            if as_json:
-                import json
+    for n_case, case in enumerate(cases, 1):
+        cid = f"C{n_case:03d}"
+        name = cid if blind else f"{cid} = {case.disease} case {case.k}"
+        key.append((cid, f"{case.disease} case {case.k}"))
+        log(f"\n[{name}] {case.n_series} series in study")
+        res, info = case.analyse()
+        if res is None:
+            log("    no thigh, pelvis or leg series found")
+            continue
+        log(f"    segmentation scale: x{getattr(res, 'scale', 1.0)}"
+            + ("  (image enlarged: small child)" if getattr(res, "scale", 1.0) != 1.0 else ""))
+        for r, v in info.items():
+            if not v:
+                log(f"    {r:6}: not found in any series")
+            elif v.get("fat_suppressed"):
+                log(f"    {r:6}: only fat-suppressed series ('{v['series'][:28]}'): not graded")
+            elif v.get("low_contrast"):
+                log(f"    {r:6}: series '{v['series'][:28]}': fat/muscle contrast too low, not graded")
+            else:
+                prof = " ".join(f"{int(round(pos * 100))}%:{nv}" for pos, nv, _ in v["scan"])
+                log(f"    {r:6}: series '{v['series'][:28]}', {v['slices']} slices used, "
+                    f"{v['assessed']} muscles assessed; muscles visible by position: {prof}")
+        for w in res.warnings:
+            log(f"    WARNING: {w}")
+        log(f"    -> {', '.join(f'{c.disease} {c.score:+.2f}' for c in res.candidates[:3]) or res.note}")
+        tta_sd = None
+        if tta and not case.tta:
+            log("    TTA not available: the segmentation was read from disk, it cannot be re-run")
+        elif tta:  # stability of each muscle's fat fraction under small rotations
+            runs = [res] + [case.analyse(lambda sg, a=a: _RotatedSegmenter(sg, a))[0] for a in TTA_ANGLES]
+            tta_sd = {}
+            for m in res.measures:
+                v = [r.measures[m].fat_fraction for r in runs if r is not None and m in r.measures]
+                if len(v) > 1:
+                    tta_sd[m] = float(np.std(v))
+            if tta_sd:
+                log(f"    TTA (rotations {TTA_ANGLES}): fat fraction SD per muscle, median "
+                    f"{np.median(list(tta_sd.values())):.3f}, max {max(tta_sd.values()):.3f}")
+        if pca:
+            pos = pattern_space_position(res)
+            if pos:
+                log("    pattern space (PCA, public expert grades): nearest literature prototypes "
+                    + ", ".join(f"{dis} {d:.2f}" for dis, d in list(pos[1].items())[:4]))
+                if show:
+                    _show_pca(pos, f"{name} - position in the muscle-pattern space")
+        if table:
+            log(table_a(res, cid, tta_sd))
+        if as_json:
+            import json
 
-                log(json.dumps(case_json(res, info, n_case, tta_sd), indent=1))
-            if show:
-                for r, v in info.items():
-                    if v and v.get("best") is not None:
-                        _show(res, v["best"], f"{dx} case {k} - {r} - slice {v['best'][0]}")
+            log(json.dumps(case_json(res, info, n_case, tta_sd), indent=1))
+        if show:
+            for r, v in info.items():
+                if v and v.get("best") is not None:
+                    _show(res, v["best"], f"{name} - {r} - slice {v['best'][0]}")
+    if not cases:
+        log("No case found (expected <folder>/<disease>/<case>/... with images).")
     if blind:
         _print_key(key, log)
 
