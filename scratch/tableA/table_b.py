@@ -127,11 +127,13 @@ def _candidate_to_dict(c):
         "coverage": float(c.coverage),
         "false_first": FALSE_FIRST.get(c.disease),
         "supporting": [
-            {"kind": chk.kind, "text": chk.text, "result": float(chk.result), "weight": float(chk.weight)}
+            {"kind": chk.kind, "text": chk.text, "result": float(chk.result), "weight": float(chk.weight),
+             "muscles": list(chk.muscles)}
             for chk in c.supporting
         ],
         "against": [
-            {"kind": chk.kind, "text": chk.text, "result": float(chk.result), "weight": float(chk.weight)}
+            {"kind": chk.kind, "text": chk.text, "result": float(chk.result), "weight": float(chk.weight),
+             "muscles": list(chk.muscles)}
             for chk in c.against
         ],
         "refs": list(c.refs[:4]),

@@ -1,16 +1,20 @@
 """Configuración del pipeline de features locales y Tabla A."""
 
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 SCRATCH_DIR = BASE_DIR.parent
 
 # Datos locales: solo lectura, nunca copiar ni escribir dentro
-CASES_ROOT = Path.home() / "Escritorio" / "bits-2026" / "casos"
+# MUSCLEDECODE_CASES cambia la ruta sin tocar el código (otra máquina).
+CASES_ROOT = Path(os.environ.get("MUSCLEDECODE_CASES", Path.home() / "Escritorio" / "bits-2026" / "casos"))
 
 # Datos públicos (entrenamiento/controles)
 PUBLIC_ROOT = SCRATCH_DIR / "data" / "muscle"
-CKPT_PATH = SCRATCH_DIR / "runs" / "unet2d_v1" / "best.pt"
+# Checkpoint v1: MUSCLEDECODE_UNET, si no scratch/runs/unet2d_v1/best.pt, si no models/unet2d_v1/best.pt
+_CKPT_PLACES = [SCRATCH_DIR / "runs" / "unet2d_v1" / "best.pt", SCRATCH_DIR.parent / "models" / "unet2d_v1" / "best.pt"]
+CKPT_PATH = Path(os.environ.get("MUSCLEDECODE_UNET") or next((p for p in _CKPT_PLACES if p.exists()), _CKPT_PLACES[0]))
 METADATA_PATH = BASE_DIR / "MRI_metadata.csv"
 
 IMAGE_SIZE = 256

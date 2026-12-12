@@ -348,6 +348,18 @@ Esto es información útil: el sistema sabe cuándo no es fiable.
 
 ---
 
+## Interfaz (visualizer)
+
+Para ver todo esto en una interfaz local (casos nuevos desde DICOM, resultados de MareNostrum, Tabla A,
+Tabla B, cobertura, segmentación, PCA): [`../visualizer/README.md`](../visualizer/README.md).
+
+```bash
+.venv/bin/python scratch/visualizer/server.py
+```
+
+`config.py` acepta `MUSCLEDECODE_CASES` (carpeta de casos) y `MUSCLEDECODE_UNET` (checkpoint v1) para usarlo
+en otra máquina sin tocar el código.
+
 ## Documentación detallada
 
 Ver [`DOCUMENTACION.md`](DOCUMENTACION.md) para el resumen público y `docs/` para la documentación interna.

@@ -60,9 +60,12 @@ def load_model(device):
     return model
 
 
-def process_case(case_key, model, device, variants, stride=1, overlay=False, volume_ranges=None):
-    cfg = CASE_CONFIG[case_key]
-    case_dir = CASES_ROOT / case_key
+def process_case(case_key, model, device, variants, stride=1, overlay=False, volume_ranges=None,
+                 cfg=None, case_dir=None, keep_masks=False):
+    """cfg/case_dir: para casos que no están en CASE_CONFIG (p. ej. desde la interfaz).
+    keep_masks: guarda en memoria la máscara de cada corte (result['masks']), para visores."""
+    cfg = cfg or CASE_CONFIG[case_key]
+    case_dir = Path(case_dir) if case_dir else CASES_ROOT / case_key
 
     if not case_dir.exists():
         print(f"  SKIP {case_key}: no existe {case_dir}")
@@ -84,11 +87,20 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False, vol
     vol, spacing, info = load_series(info)
     print(f"volumen: {vol.shape} | spacing={spacing}")
 
+    return process_volume(case_key, cfg, vol, spacing, info.description, info.z, model, device, variants,
+                          stride=stride, overlay=overlay, volume_ranges=volume_ranges, keep_masks=keep_masks)
+
+
+def process_volume(case_key, cfg, vol, spacing, series, z_positions, model, device, variants, stride=1,
+                   overlay=False, volume_ranges=None, keep_masks=False):
+    """Segmenta con v1 un volumen [rows, cols, cortes] en orientación DICOM y construye la Tabla A.
+    Sirve para series DICOM (process_case) y para volúmenes de otra fuente (NIfTI de MareNostrum)."""
     records = []
     best_slice = None
     best_mask = None
     best_total = -1.0
     used = 0
+    masks = {}
 
     # Selecciona cortes que parecen muslo: dos componentes grandes (piernas).
     stats = [body_leg_stats(vol[:, :, z]) for z in range(vol.shape[2])]
@@ -136,9 +148,9 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False, vol
         records.extend(
             compute_slice_records(
                 case_id=cfg["case_id"],
-                series=info.description,
+                series=series,
                 slice_index=z,
-                z=float(info.z[z]) if z < len(info.z) else float(z),
+                z=float(z_positions[z]) if z < len(z_positions) else float(z),
                 img=img_orig,
                 mask=mask,
                 conf_map=conf,
@@ -150,6 +162,8 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False, vol
             )
         )
         used += 1
+        if keep_masks:
+            masks[int(z)] = mask
 
         total = int((mask > 0).sum())
         if total > best_total:
@@ -158,10 +172,10 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False, vol
             best_mask = mask.copy()
 
     coverage = {
-        "series": info.description,
+        "series": series,
         "slices_used": used,
-        "z_min": float(info.z.min()) if len(info.z) else None,
-        "z_max": float(info.z.max()) if len(info.z) else None,
+        "z_min": float(np.min(z_positions)) if len(z_positions) else None,
+        "z_max": float(np.max(z_positions)) if len(z_positions) else None,
         "sequence": cfg["sequence"],
         "spacing_mm": [float(spacing[0]), float(spacing[1])],
     }
@@ -169,7 +183,7 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False, vol
     rows = aggregate_records(
         records,
         case_id=cfg["case_id"],
-        series=info.description,
+        series=series,
         sequence=cfg["sequence"],
         assess_fat=cfg["assess_fat"],
         coverage=coverage,
@@ -186,7 +200,7 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False, vol
         "case_key": case_key,
         "case_id": cfg["case_id"],
         "group": cfg.get("group", "disease"),
-        "series": info.description,
+        "series": series,
         "sequence": cfg["sequence"],
         "rows": table,
         "coverage": coverage,
@@ -195,6 +209,9 @@ def process_case(case_key, model, device, variants, stride=1, overlay=False, vol
         "best_slice": best_slice,
         "best_mask": best_mask,
         "spacing": spacing,
+        "masks": masks,
+        "slices_used": [int(z) for z in z_indices],
+        "z_positions": [float(v) for v in z_positions],
     }
 
     print(

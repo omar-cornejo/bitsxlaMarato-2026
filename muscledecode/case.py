@@ -316,8 +316,9 @@ def choose_series(series: dict, segmenter, codes=None, cache: _SegCache | None =
     return info, vol, summary
 
 
-def analyse_case(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
+def analyse_case(series: dict, segmenter, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
     """Like _analyse_case_once, retrying with enlarged images when few muscles are found.
+    trace, if given, receives what a viewer needs to show the segmentation (see analyse_regions).
 
     MuscleMap was trained on adults: the thigh of a small child at the model's
     1 mm grid is too small to be recognised (public test: anatomy shrunk to
@@ -332,16 +333,19 @@ def analyse_case(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
                 segmenter.scale = sc
             elif sc != 1.0:
                 break
-            res, info = _analyse_case_once(series, segmenter)
+            attempt: dict = {}
+            res, info = _analyse_case_once(series, segmenter, attempt)
             n = sum(q.assessable for q in res.qc.values()) if res else -1
             if best is None or n > best[0]:
-                best = (n, res, info, sc)
+                best = (n, res, info, sc, attempt)
             if n >= RETRY_IF_ASSESSED_BELOW:
                 break
     finally:
         if hasattr(segmenter, "scale"):
             segmenter.scale = original
-    n, res, info, sc = best
+    n, res, info, sc, attempt = best
+    if trace is not None:
+        trace.update(attempt)
     if res is not None:
         res.scale = sc
         if sc != 1.0:
@@ -349,7 +353,7 @@ def analyse_case(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
     return res, info
 
 
-def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict]:
+def _analyse_case_once(series: dict, segmenter, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
     """Thigh, pelvis and lower leg, each from the DICOM series that shows it best."""
     cache, vols = _SegCache(segmenter), {}
 
@@ -357,17 +361,21 @@ def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict
         info, vol, _ = choose_series(series, segmenter, codes, cache, vols, region=region)
         return (None, None) if info is None else (info.description, vol)
 
-    return analyse_regions(pick, cache, type(segmenter).__name__)
+    return analyse_regions(pick, cache, type(segmenter).__name__, trace)
 
 
-def analyse_regions(pick, cache: _SegCache, segmentation: str) -> tuple[CaseResult | None, dict]:
+def analyse_regions(pick, cache: _SegCache, segmentation: str, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
     """The analysis of one case, whatever the source of images and segmentations (DICOM segmented
     here, or mm_segment results read from disk: muscledecode/dseg.py).
 
     pick(region, codes) -> (series description, Volume) of the series that shows the region best,
     or (None, None). For each region: slice choice, fat measures, quality checks (fat suppression,
-    low fat/muscle contrast, second opinion when cache.seg.second is set), median over slices."""
+    low fat/muscle contrast, second opinion when cache.seg.second is set), median over slices.
+    trace, if given, receives {"cache": cache, "volumes": {region: Volume}}: every segmented slice
+    is in cache.store, for viewers (nothing is written anywhere)."""
     warnings = []
+    if trace is not None:
+        trace.update(cache=cache, volumes={})
     measures, qc, reasons, contrasts, used = {}, {}, Counter(), [], []
     regions_info, scan, best, n_slices = {}, [], None, 0
     for r, codes in L.REGIONS.items():
@@ -375,6 +383,8 @@ def analyse_regions(pick, cache: _SegCache, segmentation: str) -> tuple[CaseResu
         if vol is None:
             regions_info[r] = None
             continue
+        if trace is not None:
+            trace["volumes"][r] = vol
         p = _region_pass(vol, cache, codes, warnings)
         if p["fat_suppressed"]:
             # fat is dark on STIR/TIRM: grading it as T1 would invert the result
@@ -397,7 +407,7 @@ def analyse_regions(pick, cache: _SegCache, segmentation: str) -> tuple[CaseResu
                    z_of=lambda i, v=vol: v.slices[i].position_z, mreasons=p["mreasons"])
         reasons.update(p["reasons"]); contrasts += p["contrasts"]
         used += [c[0] for c in p["chosen"]]
-        regions_info[r] = {"series": desc, "slices": len(p["chosen"]),
+        regions_info[r] = {"series": desc, "slices": len(p["chosen"]), "used": [c[0] for c in p["chosen"]],
                            "assessed": sum(1 for m in p["ffs"]), "best": p["best"], "scan": p["scan"]}
         if r == "thigh":
             scan, best, n_slices = p["scan"], p["best"], len(vol.slices)
