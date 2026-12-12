@@ -57,44 +57,128 @@ def region_coverage(rows):
     return out
 
 
-def pretrained_result_for_case(case_key, segmenter):
+def infer_sequence(regions_info):
+    """Infiere T1/TIRM a partir de las series que el pipeline pudo usar."""
+    descs = []
+    for value in (regions_info or {}).values():
+        if value and value.get("series"):
+            descs.append(str(value["series"]).upper())
+    text = " ".join(descs)
+    if not text:
+        return "unknown"
+    fat_suppressed = any(w in text for w in ("TIRM", "STIR", "FATSAT", "SPAIR", "SPIR"))
+    t1 = "T1" in text
+    if t1:
+        return "T1"
+    if fat_suppressed:
+        return "TIRM"
+    return "unknown"
+
+
+def empty_coverage():
+    return {
+        region: {
+            "assessed": 0,
+            "total": len(codes),
+            "coverage": 0.0,
+            "missing": sorted(codes),
+        }
+        for region, codes in L.REGIONS.items()
+    }
+
+
+def result_from_dir(case_dir, segmenter, case_id, group="unknown", case_key=None, sequence=None):
+    """Procesa una carpeta arbitraria con DICOM de un paciente.
+
+    No lee ni escribe nombres de paciente. El `case_id` lo decide quien llama.
+    Devuelve el mismo dict que `pretrained_result_for_case`, con `_res` para
+    el informe interno.
+    """
+    case_dir = Path(case_dir)
+    if not case_dir.exists():
+        return None
+
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+    studies = scan(case_dir)
+    if not studies:
+        return None
+
+    warnings = []
+    if len(studies) > 1:
+        warnings.append(
+            f"Se encontraron {len(studies)} estudios en la carpeta; se usa el primero."
+        )
+    study_uid, series = sorted(studies.items())[0]
+    try:
+        res, info = analyse_case(series, segmenter)
+    except RuntimeError as exc:
+        if "out of memory" not in str(exc).lower():
+            raise
+        try:
+            import torch
+
+            torch.cuda.empty_cache()
+        except Exception:
+            pass
+        res, info = analyse_case(series, segmenter)
+
+    seq = sequence or infer_sequence(info)
+    if res is None:
+        rows = []
+        cov = empty_coverage()
+        n_ok = 0
+        quality = "unable"
+    else:
+        rows = table_a_rows(res, case_id=case_id)
+        n_ok = sum(1 for r in rows if r.get("status") == "ok")
+        cov = region_coverage(rows)
+        quality = "ok" if n_ok >= 10 else "low_coverage"
+
+    if res is not None:
+        warnings.extend(getattr(res, "warnings", []) or [])
+
+    return {
+        "case_id": case_id,
+        "case_key": case_key,
+        "group": group,
+        "known": None,  # se rellena en table_b
+        "sequence": seq,
+        "rows": rows,
+        "coverage": cov,
+        "quality": quality,
+        "source": "pretrained",
+        "n_assessed": n_ok,
+        "regions": info,
+        "warnings": sorted(set(warnings)),
+        "scale": getattr(res, "scale", 1.0) if res is not None else None,
+        "_res": res,
+    }
+
+
+def pretrained_result_for_case(case_key, segmenter, case_id=None, group=None):
     cfg = CASE_CONFIG[case_key]
     case_dir = CASES_ROOT / case_key
     if not case_dir.exists():
         print(f"  SKIP {case_key}: no existe {case_dir}")
         return None
 
-    studies = scan(case_dir)
-    if not studies:
-        print(f"  SKIP {case_key}: no hay DICOM")
-        return None
-
-    # Un caso = un estudio. Si hubiera varios, nos quedamos con el primero.
-    study_uid, series = sorted(studies.items())[0]
-    res, info = analyse_case(series, segmenter)
-    if res is None:
-        print(f"  SKIP {case_key}: no se encontró muslo/pelvis/pierna")
-        return None
-
-    rows = table_a_rows(res, case_id=cfg["case_id"])
-    n_ok = sum(1 for r in rows if r.get("status") == "ok")
-    cov = region_coverage(rows)
-
-    result = {
-        "case_id": cfg["case_id"],
-        "case_key": case_key,
-        "group": cfg.get("group", "disease"),
-        "known": None,  # se rellena en table_b
-        "sequence": cfg["sequence"],
-        "rows": rows,
-        "coverage": cov,
-        "quality": "ok" if n_ok >= 10 else "low_coverage",
-        "source": "pretrained",
-        "n_assessed": n_ok,
-        "regions": info,
-        "warnings": list(getattr(res, "warnings", []) or []),
-        "scale": getattr(res, "scale", 1.0),
-    }
+    result = result_from_dir(
+        case_dir,
+        segmenter,
+        case_id=case_id or cfg["case_id"],
+        group=group or cfg.get("group", "disease"),
+        case_key=case_key,
+        sequence=cfg.get("sequence"),
+    )
+    if result is None:
+        print(f"  SKIP {case_key}: no hay DICOM o no se encontró muslo/pelvis/pierna")
     return result
 
 

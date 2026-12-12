@@ -297,3 +297,48 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
+
+---
+
+## Observaciones de la revisión de literatura (para discutir, no aplicadas)
+
+Estas observaciones salen de los PDFs de referencia. **No se ha cambiado
+`patterns.yaml`**: se incluyen para que el experto decida qué corregir.
+
+| Enfermedad | Campo | Observación | Fuente principal |
+|---|---|---|---|
+| DMD | `GMX > GMN` | En niños, GMN/GMIN puede ser más severo que GMX; el contraste no se sostiene | Polavarapu 2016 |
+| DMD | `LG > SOL`, `PER > SOL` | Dirección inconsistente entre cohortes; peroneos incluso preservados | Polavarapu 2016; Xie 2019 |
+| DMD | `SM` afectado / `ST` preservado | SM puede estar totalmente preservado y ST levemente afectado; el trefoil usa ST como “single fruit” | Polavarapu 2016; Li 2015 |
+| DMD | trefoil | Sensibilidad 41.6 % global y 18.8 % en <7 años; su ausencia no descarta DMD | Zheng 2015 |
+| LAMA2 | `GMD > TFL` | No encontrado; TFL es un buen marcador de progresión, el contraste podría estar invertido | Quijano-Roy 2022 |
+| LAMA2 | AL/BB “preservados” | AL se afecta con la edad; BB se preserva en adulto/LGMDR23 pero puede afectarse en MDC1A severo joven | Tan 2021; Sakr 2021; Quijano-Roy 2022 |
+| LAMA2 | distribución core | Central en MDC1A joven, periférica/COL6-like en adulto; no es estática | Tan 2021; Quijano-Roy 2022; Harris 2017 |
+| LMNA | `VI > AL`, `VL > AL` | AL está en afectados y a la vez se usa como comparador bajo; en niños AL se infiltra pronto | Lin 2018; Gómez-Andrés 2016 |
+| LMNA | `BL > BB` | Muchos empates; señal, no contraste fuerte | Lin 2018 |
+| LMNA | `ST` preservado / `SA,GR` atrofia | Válido en niños L-CMD; en adultos ST se afecta y SA/GR pueden hipertrofiar | Díaz-Manera 2016 |
+| LMNA | `PER` preservado / “EMD similar” | El peroneo diferencia LMNA (40 %) de EMD (88 %) | Díaz-Manera 2016 |
+| COL6 | `RF: core` / `early: RF` | El target es un **anillo** graso, no core; a los 6 años RF puede ser normal y la pantorrilla estar preservada | Fu 2016; Mercuri 2002/2005 |
+| COL6 | `SOL: rim` | Normal en los Bethlem más jóvenes; el signo precoz robusto es el rim de VL | Mercuri 2002/2005 |
+| COL6 | pelvis vacía | GMX es de los músculos más afectados (medio 3.0) | Fu 2016 |
+| RYR1 | `PER` afectado | Peroneos relativamente preservados | Lawal 2021 |
+| RYR1 | `early: SA` | SA marcada es el rasgo que sugiere solapamiento con SEPN1 | Klein 2011; Shimazaki 2025 |
+| RYR1 | caveat herencia | Es recesivo **con oftalmoparesia**, no recesivo en general | Klein 2011 |
+| SEPN1 | falta `MG > SOL` | Es el mejor contraste de pierna (6/6); el actual `MG > TA` también es cierto en RYR1 | Mercuri 2002; Hankiewicz 2015 |
+| SEPN1 | `SM` early | Mercuri lo describe como menos afectado; el cohorte adulto no lo incluye en early | Mercuri 2002; Shimazaki 2026 |
+| TTN | `TA` preservado | Contradicho por dos cohortes; TA puede estar afectado | Rees 2021; Yu 2019 |
+| TTN | `SOL` más afectado | Hayes solo; Oates “variable”; en infants predomina gastrocnemio | Hayes 2024; Oates 2018; Averdunk 2022 |
+| TTN | volumen SA/GR hypertrophy | La fuente dice “preservado **o** hipertrofiado”; un niño con volumen normal no debe penalizarse | Oates 2018 |
+| SMA | `GMX` preservado | GMX está afectado en todos los adultos y en 15/18 tipo 2 | Durmus 2017; Brogna 2020; Frølich 2025 |
+| SMA | `GR, SM` preservados | Dependen de subtipo/estadio; en tipo 3 no ambulante GR puede ser grado 4 | Brogna 2020 |
+| SMA | `LG > MG` | Se invierte según subgrupo | Brogna 2020 |
+| TK2 | `early GR` / `[GMX, IL]` | GR no es early; IL no se evaluó en ningún paper TK2 | Domínguez-González 2022 |
+| TK2 | “cuádriceps preservado” | Es relativamente menos afectado, no normal | Martín-Jiménez 2026; Bermejo-Moriñigo 2026 |
+| TK2 | caveat del caso infantil | El caso de Vilà describe GR y AL preservados, no SA/ST | Vilà 2008 |
+| TPM3 | BL/BB separados / `early BL` | Los papers puntúan BF como una entidad; no hay dato temporal | Perry 2023 |
+| TPM3 | pelvis vacía | El glúteo tiene el valor más alto reportado (mMMS 2.5) | Perry 2023 |
+| Todos | `early` | En el código `early` se suma a `involved`; no aporta temporalidad | `classifier.py` |
+| Todos | `MIN_DIFF=1` | En niños con grados 0–1 hay empates; un caso leve puede quedar sin evidencia positiva | Klein 2011; Hankiewicz 2015; Brogna 2020 |
+
+Documento interno con detalle y citas: `scratch/tableA/docs/TABLE_B_REVIEW.md`
+y `TABLE_B_EVIDENCE.md`.

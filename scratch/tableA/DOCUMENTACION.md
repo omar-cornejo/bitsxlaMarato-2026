@@ -17,6 +17,8 @@
 - **Controles locales**: `Normal 5y` y `1 y definitive` (19 meses).
 - **Revisión de literatura**: 10 enfermedades contrastadas con los PDFs de
   `Información/`; propuestas de cambio en `docs/TABLE_B_REVIEW.md`.
+- **Held-out**: `run_heldout.py` acepta una carpeta por paciente, genera
+  Table A/B, vecindad con casos locales e informe HTML en `reports/`.
 
 ## Resultado actual
 
@@ -59,6 +61,7 @@ Notebooks:
 table_b.ipynb
 table_b_pretrained.ipynb
 pca_local.ipynb
+heldout.ipynb
 ```
 
 Kernel pretrained:
@@ -70,16 +73,18 @@ Python (table pretrained)
 ## Seguridad
 
 - DICOM read-only.
-- Sin máscaras, Table A, informes ni cachés de pacientes en disco.
-- Sin imágenes de pacientes en docs/slides.
+- Sin máscaras, Table A, cachés ni pesos de pacientes en disco.
+- Informes HTML solo en `reports/` (gitignored), con IDs ciegos y sin imágenes;
+  no se commitean. Para la web, entorno controlado.
 - Pesos pretrained públicos (MIT) en `models/`, ignorados por git.
 - Notebooks sin outputs.
 
 ## Próximos pasos
 
-1. ~~Corregir conteo de normales~~ (hecho, 7 tests).
+1. ~~Corregir conteo de normales~~ (hecho, 8 tests).
 2. ~~Analizar SMA~~ (hecho).
 3. ~~Analizar LMNA~~ (hecho).
 4. ~~Comparar FF vs grados~~ (hecho).
 5. ~~Analizar cobertura~~ (hecho; pipeline sin cambios).
 6. Revisión experta de Table B (material preparado; pendiente de mentor).
+7. ~~Preparar held-out~~ (runner, HTML y simulación pública hechos).

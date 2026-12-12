@@ -345,6 +345,12 @@ Esto es información útil: el sistema sabe cuándo no es fiable.
 | `table_b_pretrained.ipynb` | Matching con Table A pretrained y cobertura |
 | `convert_musclemap_hf.py` | Convierte safetensors HF a .pth |
 | `run_tableA.py` | CLI principal |
+| `run_heldout.py` | Procesa una carpeta por paciente y genera HTML |
+| `heldout.py` | Lógica de held-out y vecindad local |
+| `heldout_report.py` | Informe HTML en catalán |
+| `run_local_regression.py` | Regresión de los 11 locales como held-out ciego |
+| `simulate_public.py` | Convierte NIfTI públicos a DICOM sintético |
+| `heldout.ipynb` | Demo del informe HTML |
 
 ---
 
