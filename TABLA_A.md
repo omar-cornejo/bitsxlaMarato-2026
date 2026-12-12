@@ -80,5 +80,21 @@ Son datos por paciente: **solo por pantalla, nunca a disco ni a git**.
 .venv/bin/python -m muscledecode.cli diagnose --dir docs/casos --blind --json    # JSON, mismas columnas en "muscles"
 ```
 
+### Desde las segmentaciones ya hechas en MareNostrum (`_dseg.nii.gz`)
+
+Hacen falta **las dos cosas**: las imágenes NIfTI que se le dieron a `mm_segment` (para medir la grasa)
+y sus resultados `<nombre>_dseg.nii.gz`, en dos carpetas con la misma estructura
+(`<enfermedad>/<caso>/...`, la que crean `dicom_to_nifti.sh` y `segment_musclemap.slurm`).
+Copiarlas dentro de `docs/` (no va a git).
+
+```bash
+.venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind          # tabla
+.venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --json   # + JSON
+```
+
+Mismo análisis que `diagnose`, solo que la segmentación se lee en vez de calcularse. Diferencias:
+`confidence` sale vacía (`mm_segment` no guarda probabilidades) y no se reintenta con la imagen ampliada
+para niños pequeños. Código: `muscledecode/dseg.py`.
+
 Código: `muscledecode/case.py` (`TABLE_A_COLUMNS`, `table_a_rows`). Ejemplo con datos públicos:
 [`docs_public/tabla_a_ejemplo.md`](docs_public/tabla_a_ejemplo.md).

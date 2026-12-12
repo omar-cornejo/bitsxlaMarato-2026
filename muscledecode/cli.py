@@ -5,6 +5,7 @@
     python -m muscledecode.cli classify --csv grades.csv
     python -m muscledecode.cli evaluate --dir CASES_ROOT [--summary-only]
     python -m muscledecode.cli diagnose --dir CASES_ROOT [--show]
+    python -m muscledecode.cli diagnose-dseg --nifti NIFTI_DIR --dseg DSEG_DIR [--blind] [--json]
     python -m muscledecode.cli view --dir FOLDER     (windows only, nothing saved)
     python -m muscledecode.cli run --dicom SLICE.dcm --synthetic-seed 3
 
@@ -60,6 +61,12 @@ def main(argv=None) -> int:
     dg.add_argument("--tta", action="store_true", help="test-time augmentation: stability of each feature (3x slower)")
     dg.add_argument("--pca", action="store_true", help="position of each case in the public PCA pattern space")
     dg.add_argument("--blind", action="store_true", help="hide the diagnosis: anonymous ids, random order, key at the end")
+    dd = sub.add_parser("diagnose-dseg", help="Table A from mm_segment results (*_dseg.nii.gz), screen only")
+    dd.add_argument("--nifti", required=True, help="the NIfTI images given to mm_segment")
+    dd.add_argument("--dseg", required=True, help="mm_segment output folder (same layout as --nifti)")
+    dd.add_argument("--json", action="store_true", help="also print each case's features as JSON (team schema)")
+    dd.add_argument("--no-table", action="store_true", help="do not print Table A")
+    dd.add_argument("--blind", action="store_true", help="hide the diagnosis: anonymous ids, random order, key at the end")
     vw = sub.add_parser("view", help="look at each series (coronal reconstruction + axial slices), nothing saved")
     vw.add_argument("--dir", required=True)
     args = ap.parse_args(argv)
@@ -83,10 +90,21 @@ def main(argv=None) -> int:
         import torch  # noqa: F401  (import before sealing: torch probes the system at import time)
         import monai  # noqa: F401
 
+    if args.cmd == "diagnose-dseg":
+        sys.modules["matplotlib"] = None  # not needed; importing it would write a font cache
+        import nibabel  # noqa: F401  (import before sealing)
+        import nibabel.processing  # noqa: F401
+
     from muscledecode.security import guard
 
     guard.install()
 
+    if args.cmd == "diagnose-dseg":
+        from muscledecode.dseg import diagnose_dseg
+
+        n = diagnose_dseg(args.nifti, args.dseg, table=not args.no_table, as_json=args.json, blind=args.blind,
+                          log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
+        return 0 if n else 1
     if args.cmd == "view":
         from muscledecode.app.viewer import show
 
