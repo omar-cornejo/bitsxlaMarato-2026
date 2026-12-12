@@ -169,9 +169,6 @@ def _gradient(vals, z_of) -> str:
     return "uniform"
 
 
-STATUS_CODES = ("ok", "not_found", "too_small", "out_of_fov", "low_conf", "fat_suppressed")
-
-
 def _status_code(reason: str | None) -> str:
     """QC reason text -> TABLA_A.md status code."""
     r = (reason or "").lower()

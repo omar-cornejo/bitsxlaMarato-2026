@@ -66,7 +66,7 @@ Segmentation model: [MuscleMap](https://github.com/MuscleMap/MuscleMap) (MIT), J
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .
 git config core.hooksPath scripts/hooks      # blocks DICOM/NIfTI/weights/images from commits
 .venv/bin/python -m pytest                   # includes the no-write / no-network test
-.venv/bin/python scripts/demo_synthetic.py   # figures + reports into synthetic/
+.venv/bin/python scripts/demo_synthetic.py   # figures + metrics into synthetic/
 ```
 
 Sealed run (no network, read-only filesystem):
@@ -75,6 +75,27 @@ Sealed run (no network, read-only filesystem):
 docker build -t muscledecode .
 scripts/run_sealed.sh path/to/slice.dcm <seed> --text
 ```
+
+## Uso con los casos reales
+
+Solo la persona del equipo autorizada, en su terminal, **nunca dentro de un asistente de IA en la nube**.
+Pesos de MuscleMap (MIT) descargados a mano en `models/musclemap/` (git los ignora): cuerpo entero v1.4,
+https://zenodo.org/records/21929873 (`contrast_agnostic_wholebody_model.pth` y `.json`).
+
+```bash
+M=".venv/bin/python -m muscledecode.cli"
+$M structure --dir docs/casos                        # cómo están organizados (solo recuentos)
+$M evaluate  --dir docs/casos --summary-only         # resultado agregado (compartible)
+$M diagnose  --dir docs/casos --only sma --show      # segmentación de un caso en ventana
+$M diagnose  --dir docs/casos --blind --table        # Tabla A a ciegas (ver TABLA_A.md)
+$M diagnose  --dir docs/casos --blind --json --pca   # mismo contenido en JSON + espacio de patrones
+$M view      --dir docs/casos/dmd                    # qué zona cubre cada serie
+$M classify  --csv grados.csv --explain es           # patrones a partir de grados de un experto
+```
+
+Opciones útiles: `--only dmd,lmna`, `--explain ca|es|en`, `--tta` (estabilidad), `--device cuda`.
+Reglas: lo que es por paciente (tablas, figuras, informes) solo por pantalla, nunca a disco ni a git;
+fuera del entorno aprobado solo resultados agregados; texto incrustado en una imagen → avisar a los mentores.
 
 ## Layout
 

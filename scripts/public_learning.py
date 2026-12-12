@@ -258,12 +258,6 @@ def tune(a):
         print(f"{r[0]:.2f} | {r[1]:.2f} {r[2]:.2f} {r[3]:.0f} {str(r[4]):5s} | {r[5]:.0%} {r[6]:.0%} | {r[7]:.0%} {r[8]:.0%}")
     cur = [r for r in rows if (r[1], r[2], r[3], r[4]) == (0.20, 0.08, 3.0, False)][0]
     print(f"current defaults: {cur[0]:.2f} | controls {cur[5]:.0%} patients {cur[6]:.0%} | TTN {cur[7]:.0%} vs {cur[8]:.0%}")
-    if a.write_normative:
-        out = {"median_ff": base_all, "n_controls": sum(f["phenotype"] == "Control" for f in feats.values()),
-               "source": "public healthy controls, T1, github.com/Hirriririir/Multimodal-Multiethnic-Thigh-Muscle-MRI-analysis",
-               "note": "apparent fat fraction of each thigh muscle in healthy people with this pipeline"}
-        json.dump(out, open(a.write_normative, "w"), indent=1)
-        print("normative baseline written to", a.write_normative, out["median_ff"])
 
 
 if __name__ == "__main__":
@@ -273,6 +267,6 @@ if __name__ == "__main__":
     e.add_argument("--out", required=True); e.add_argument("--slices", type=int, default=6)
     v = sub.add_parser("evaluate"); v.add_argument("--feats", required=True); v.add_argument("--area", action="store_true")
     na = sub.add_parser("normative-area"); na.add_argument("--feats", required=True); na.add_argument("--out", required=True)
-    t = sub.add_parser("tune"); t.add_argument("--feats", required=True); t.add_argument("--write-normative")
+    t = sub.add_parser("tune"); t.add_argument("--feats", required=True)
     a = ap.parse_args()
     {"extract": extract, "evaluate": evaluate, "tune": tune, "normative-area": normative_area}[a.cmd](a)
