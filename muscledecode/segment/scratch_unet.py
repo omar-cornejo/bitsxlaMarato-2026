@@ -2,8 +2,9 @@
 (HuashanMyo + Folkhälsan T1, 11 thigh muscles, no side; branch `scratch`, notebook unet2d_v1).
 
 Used as a second opinion: where it and MuscleMap disagree on a muscle, that muscle is not graded
-in that slice. Weights: runs/unet2d_v1/best.pt (or the same checkpoint unpacked as a folder),
-loaded with weights_only=True, inference in memory on CPU.
+in that slice. Weights: models/unet2d_v1/best.pt, next to the MuscleMap weights (runs/unet2d_v1/best.pt,
+where the training notebook leaves it, also works; or the same checkpoint unpacked as a folder),
+loaded with weights_only=True, inference in memory on CPU. Without weights the second opinion is off.
 """
 from __future__ import annotations
 
@@ -25,7 +26,9 @@ CLASS_CODES = [None, "SA", "RF", "VL", "VI", "VM", "AM", "GR", "BL", "ST", "SM",
 # the fat fraction error vs Dixon 0.144 (0.094 elsewhere).
 DISAGREE_DICE = 0.5
 IMAGE_SIZE = 256
-DEFAULT_WEIGHTS = Path(__file__).resolve().parents[2] / "runs" / "unet2d_v1" / "best.pt"
+_ROOT = Path(__file__).resolve().parents[2]
+WEIGHT_PLACES = (_ROOT / "models" / "unet2d_v1" / "best.pt", _ROOT / "runs" / "unet2d_v1" / "best.pt")
+DEFAULT_WEIGHTS = WEIGHT_PLACES[0]
 
 
 def _build(torch):
@@ -83,10 +86,13 @@ def _load_checkpoint(torch, path: Path):
 
 
 def find_weights(path: str | Path | None = None) -> Path | None:
-    p = Path(path) if path else DEFAULT_WEIGHTS
-    for cand in (p, p.with_suffix("")):  # best.pt or the unpacked folder best/
-        if cand.exists():
-            return cand
+    """The checkpoint given, or else MUSCLEDECODE_UNET, models/unet2d_v1/best.pt, runs/unet2d_v1/best.pt."""
+    env = os.environ.get("MUSCLEDECODE_UNET")
+    places = [Path(path)] if path else ([Path(env)] if env else []) + list(WEIGHT_PLACES)
+    for p in places:
+        for cand in (p, p.with_suffix("")):  # best.pt or the unpacked folder best/
+            if cand.exists():
+                return cand
     return None
 
 
@@ -97,7 +103,7 @@ class ScratchThighSegmenter:
         self.torch = torch
         path = find_weights(weights)
         if path is None:
-            raise FileNotFoundError("second segmenter weights not found (runs/unet2d_v1/best.pt)")
+            raise FileNotFoundError("second segmenter weights not found (models/unet2d_v1/best.pt)")
         ck = _load_checkpoint(torch, path)
         self.net = _build(torch)
         self.net.load_state_dict(ck["model"] if "model" in ck else ck)

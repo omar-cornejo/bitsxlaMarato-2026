@@ -207,7 +207,7 @@ hackathon disease cases (aggregate) >= 1.95.
 
 ### Second opinion on the thigh (team UNet2D, public data only)
 UNet2D trained from scratch by the team on HuashanMyo + Folkhälsan T1 (60 train / 14 val / 14 test
-cases, 11 thigh muscles, no side; `muscledecode/segment/scratch_unet.py`, weights `runs/unet2d_v1`).
+cases, 11 thigh muscles, no side; `muscledecode/segment/scratch_unet.py`, weights `models/unet2d_v1` or `runs/unet2d_v1`).
 On its 14 held-out test cases (3 mid-thigh slices each), with our in-memory preprocessing:
 
 | | Mean Dice vs manual (sides merged) |
@@ -234,7 +234,7 @@ Used automatically when the weights are present; `--no-second` disables it.
 
 ## Commands
 ```bash
-.venv/bin/python -m pytest                                    # 48 tests, incl. no-write / no-network
+.venv/bin/python -m pytest                                    # 55 tests, incl. no-write / no-network
 .venv/bin/python scripts/demo_synthetic.py                    # synthetic figures + metrics
 .venv/bin/python scripts/validate_public_thigh.py <Folkhalsan dir> --cases 27 --slices 4 --robust-cases 10
 .venv/bin/python scripts/calibrate_dixon.py <HuashanMyo dir> --seg --dseg <mm_segment OUT_DIR>   # OUT_DIR: segment_musclemap.slurm with IN_DIR=<HuashanMyo dir>/T1

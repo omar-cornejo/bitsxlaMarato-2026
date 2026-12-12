@@ -1,10 +1,10 @@
 # Estat del projecte MuscleDecode: traspàs per continuar
 
 Resum de tot el que s'ha fet perquè qualsevol membre de l'equip pugui continuar. Branca de treball:
-**`predictor-qc`**. Les xifres detallades i la manera de reproduir-les són a `REPRODUCIBILITY.md`.
+**`tabla-a-unificada`** (fusió de `main` i `predictor-qc`; vegeu la secció 7). Les xifres detallades i la manera de reproduir-les són a `REPRODUCIBILITY.md`.
 
 > **Normes de dades (obligatòries).** Les RM dels casos (`docs/casos/`) són confidencials:
-> - Es llegeixen en només lectura i es processen en memòria. No s'escriuen imatges, màscares ni informes, ni en directoris temporals.
+> - Es llegeixen en només lectura i es processen en memòria. No s'escriuen imatges, màscares ni informes, ni en directoris temporals. Única excepció, decidida per l'equip: la Taula A amb `--out`, que només es pot desar dins de `docs/` (fora de git).
 > - Fora de la màquina aprovada només es comparteixen **mètriques agregades**: executa sempre amb `--summary-only`. Les línies `[DMD case 1] ...` són per pacient i no es copien enlloc.
 > - Els pesos entrenats amb casos no es guarden. Els entrenats només amb dades públiques, sí.
 > - Slides, repositori i demos, només amb imatges sintètiques.
@@ -37,8 +37,9 @@ Resum de tot el que s'ha fet perquè qualsevol membre de l'equip pugui continuar
 ```bash
 # entorn (Python 3.10, CPU)
 python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .
-# pesos MuscleMap a models/musclemap/ (veure README); pesos del UNet a runs/unet2d_v1/best.pt (via interna)
-.venv/bin/python -m pytest -q                       # 48 tests
+# pesos a models/ (veure models/README.md): MuscleMap a models/musclemap/, UNet a models/unet2d_v1/best.pt (via interna)
+.venv/bin/python -m muscledecode.cli weights        # quins pesos troba
+.venv/bin/python -m pytest -q                       # 55 tests
 
 # casos reals (els executa l'equip; només es comparteix el bloc agregat)
 .venv/bin/python -m muscledecode.cli evaluate --dir docs/casos --summary-only
@@ -114,7 +115,7 @@ D'on venen les 4 abstencions:
 
 ## 6. Notes per a qui continuï
 
-- **Model UNet2D** (branca `scratch`, `runs/unet2d_v1`):
+- **Model UNet2D** (branca `scratch`, pesos a `models/unet2d_v1/` o `runs/unet2d_v1/`):
   - Les classes segueixen els números d'etiqueta del conjunt de dades: 1 SA, 2 RF, 3 VL, 4 VI, 5 VM, 6 AM, 7 GR, 8 BL, 9 ST, 10 SM, 11 BB. **No segueixen** l'ordre de `CLASS_NAMES` del notebook, així que els noms dels Dice per múscul que s'hi mostren estan intercanviats.
   - Aquí el checkpoint està descomprimit com a carpeta `runs/unet2d_v1/best/`. El codi accepta tant `best.pt` com la carpeta.
 - **Límits coneguts:**
@@ -124,3 +125,19 @@ D'on venen les 4 abstencions:
   - 7 de les 10 malalties no tenen dades públiques per pacient: les seves regles només venen de la literatura.
 - **Els canvis han de validar-se primer amb dades públiques.** Amb els casos del hackathon només es fa la prova final, que és agregada. Ajustar paràmetres per encertar aquests 9 casos invalidaria el resultat.
 - **Commits:** missatges curts en anglès («Add …», «Fix …»), sense línies de coautoria.
+
+## 7. Branca unificada `tabla-a-unificada` (main + predictor-qc)
+
+Tot el que hi havia a `predictor-qc` es manté igual (segona opinió, regla de contrast, controls sans,
+documentació). S'hi afegeix:
+
+- **Una sola manera d'obtenir la Taula A**: `diagnose` accepta els casos com a DICOM (`--dir`, segmentats
+  aquí) o com a resultats de `mm_segment` de MareNostrum (`--nifti` + `--dseg`). Les dues fonts passen per la
+  mateixa anàlisi (`case.analyse_regions`): selecció de sèrie, supressió greix, contrast < 1,8, segona opinió
+  i Taula A. `evaluate` també accepta les dues fonts.
+- Amb `--blind`, cada cas té el seu identificador (C001, C002…) i la clau és per cas, no per carpeta.
+- `--out docs/<fitxer>.txt` desa el que surt per pantalla, només dins de `docs/`.
+- `--tta` ja funciona (abans faltava el codi de la rotació).
+- Pesos en un sol lloc, `models/` (`models/README.md`), i l'ordre `weights` per comprovar-los.
+- MareNostrum: `scripts/marenostrum/README.md`, amb 4 passos, inclosa la Taula A en GPU (`table_a.slurm`).
+
