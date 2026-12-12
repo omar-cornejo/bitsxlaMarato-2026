@@ -13,6 +13,7 @@
 #   early:    muscles affected first / in mild cases
 #   key_contrasts: [A, B] pairs where A is expected clearly more affected than B
 #   distribution:  intramuscular pattern per muscle: rim (peripheral) or core (central)
+#   gradient: proximal or distal fat predominance along a muscle (intramuscular)
 #   volume: relative size per muscle: atrophy or hypertrophy (thigh only: normative from public controls;
 #           calf pseudohypertrophy in DMD cannot be checked, there is no public normative for the leg)
 #   signs:    named signs or intramuscular distributions
@@ -23,7 +24,7 @@ DMD:
   involved: [AM, BL, VL, VI, VM, RF, SM, GMX, MG, LG, SOL, PER]
   spared: [SA, GR, AL, ST, TA, TP, IL]
   early: [AM, BL, GMX]
-  key_contrasts: [[AM, ST], [BL, ST], [AM, GR], [BL, SA], [AM, AL], [GMX, IL], [MG, TA], [SOL, TP]]  # first more affected than second
+  key_contrasts: [[AM, ST], [BL, ST], [AM, GR], [BL, SA], [AM, AL], [GMX, IL], [MG, TA], [SOL, TP], [GMX, GMN], [LG, SOL], [PER, SOL]]  # first more affected than second
   distribution: {}
   signs:
     - "trefoil with single fruit: SA, GR and AL (trefoil) and ST (single fruit) relatively spared; AM and BL most severe; quadriceps intermediate"
@@ -33,6 +34,7 @@ DMD:
     - "after about 7 y fatty infiltration becomes diffuse and the spared muscles are also affected"
     - "trefoil-with-single-fruit sign is rare in sarcoglycanopathies and LGMD2I (FKRP), which show a concentric pattern instead"
   refs:
+    - "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half"
     - "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)"
     - "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)"
     - "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)"
@@ -94,7 +96,7 @@ LMNA:
   involved: [SM, BL, AM, VL, VI, VM, BB, AL, GMN, GMD, MG, SOL]
   spared: [RF, GR, SA, ST, TP, FDL, PER, GMX]
   early: [SM, BL, AM, MG]
-  key_contrasts: [[SM, RF], [BL, BB], [VL, RF], [AM, GR], [GMN, GMX], [GMD, GMX], [MG, LG]]  # first more affected than second
+  key_contrasts: [[SM, RF], [BL, BB], [VL, RF], [AM, GR], [GMN, GMX], [GMD, GMX], [MG, LG], [VI, AL], [VI, AB], [VI, RF], [VL, AL]]  # first more affected than second
   distribution: {}
   volume: {SA: atrophy, GR: atrophy, RF: hypertrophy}  # relative size vs healthy controls (thigh only)
   signs:
@@ -109,6 +111,7 @@ LMNA:
     - "EDMD2 young ambulant patients: thighs may be near normal (calf: medial gastrocnemius)"
     - "EMD (X-linked EDMD) gives a similar pattern"
   refs:
+    - "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half"
     - "Gomez-Andres et al. Muscle Nerve 2016 (paediatric laminopathies WB-MRI fingerprint vs SEPN1)"
     - "Lin et al. Chin Med J 2018;131:1472 (LMNA subtypes)"
     - "Neuromuscul Disord 2016;26:33-40 (EMD vs LMNA, 42 patients)"
@@ -121,11 +124,13 @@ SEPN1:
   early: [SA, SM]
   key_contrasts: [[SA, GR], [SM, ST], [AM, AL], [BL, RF], [MG, TA]]  # first more affected than second
   distribution: {}
+  gradient: {MG: distal}  # fat predominance along the muscle
   volume: {SM: atrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "selective sartorius involvement with gracilis sparing (SA vs GR contrast)"
     - "marked semimembranosus atrophy (may be hard to distinguish from fat)"
   caveats:
+    - "gradient: distal gastrocnemius involvement (J Neurol Sci 2011;300:107)"
     - "volume: marked semimembranosus atrophy (Hankiewicz 2015; Front Genet 2022)"
     - "pelvis: gluteus maximus; leg mostly preserved, medial gastrocnemius (distal) the most affected"
     - "selective in early phases, more diffuse later, but SA vs GR contrast persists"
@@ -188,10 +193,12 @@ TTN:
   early: [ST]
   key_contrasts: [[ST, SM], [ST, BL], [ST, AM], [SOL, TA], [PER, EDL]]  # first more affected than second
   distribution: {}
+  gradient: {ST: proximal}  # fat predominance along the muscle
   volume: {SA: hypertrophy, GR: hypertrophy}  # relative size vs healthy controls (thigh only)
   signs:
     - "semitendinosus sign: ST more involved than SM and BF (especially its upper portion)"
   caveats:
+    - "gradient: fatty infiltration of the upper portion of semitendinosus (Yu et al. ACN 2019)"
     - "volume: adductors, sartorius and gracilis spared or hypertrophied (Oates 2018)"
     - "leg: soleus most affected, peronei > extensor digitorum longus; gluteus medius (peripheral) involved"
     - "present early and in mild phenotypes; also visible on ultrasound"

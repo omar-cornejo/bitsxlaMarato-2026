@@ -1133,7 +1133,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): SELENON (SEPN1)-related myopathy (rigid spine) (match +0.84); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.76); Duchenne muscular dystrophy (dystrophinopathy) (match +0.56).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): SELENON (SEPN1)-related myopathy (rigid spine) (match +0.77); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.67); Duchenne muscular dystrophy (dystrophinopathy) (match +0.57).",
    "refs": [
     "F01",
     "F02",
@@ -1179,7 +1179,7 @@
   {
    "disease": "SEPN1",
    "name": "SELENON (SEPN1)-related myopathy (rigid spine)",
-   "score": 0.839,
+   "score": 0.765,
    "coverage": 0.519,
    "supporting": [
     {
@@ -1455,7 +1455,7 @@
   {
    "disease": "TPM3",
    "name": "TPM3-related myopathy (nemaline myopathy / CFTD)",
-   "score": 0.759,
+   "score": 0.666,
    "coverage": 0.391,
    "supporting": [
     {
@@ -1636,8 +1636,8 @@
   {
    "disease": "DMD",
    "name": "Duchenne muscular dystrophy (dystrophinopathy)",
-   "score": 0.556,
-   "coverage": 0.359,
+   "score": 0.568,
+   "coverage": 0.347,
    "supporting": [
     {
      "text": "key sign: AM more affected than ST",
@@ -1904,6 +1904,7 @@
     }
    ],
    "refs": [
+    "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half",
     "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)",
     "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)",
     "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)",
@@ -1949,12 +1950,12 @@
    "LAMA2",
    "LAMA2-related muscular dystrophy (MDC1A / LGMDR23)",
    {
-    "text": "ST more affected than BB",
+    "text": "key sign: VI more affected than SA",
     "refs": [
-     "F09",
-     "F11",
-     "F36",
-     "F38"
+     "F03",
+     "F05",
+     "F30",
+     "F32"
     ]
    }
   ]

@@ -48,6 +48,7 @@ def main(argv=None) -> int:
     ev.add_argument("--summary-only", action="store_true")
     ev.add_argument("--device", default="cpu", help="cpu (default) or cuda (GPU, e.g. MareNostrum 5 ACC)")
     ev.add_argument("--explain", choices=["ca", "es", "en"], help="print the narrative report of each case (screen only)")
+    ev.add_argument("--only", help="only these disease folders, comma separated, e.g. dmd,lmna")
     dg = sub.add_parser("diagnose", help="technical description of each case (debug segmentation)")
     dg.add_argument("--dir", required=True)
     dg.add_argument("--models", default=None)
@@ -55,6 +56,10 @@ def main(argv=None) -> int:
     dg.add_argument("--device", default="cpu")
     dg.add_argument("--only", help="analyse only this disease folder, e.g. sma (all its series together)")
     dg.add_argument("--table", action="store_true", help="print the per-muscle table of each case (screen only)")
+    dg.add_argument("--json", action="store_true", help="print each case's features as JSON (team schema, blind)")
+    dg.add_argument("--tta", action="store_true", help="test-time augmentation: stability of each feature (3x slower)")
+    dg.add_argument("--pca", action="store_true", help="position of each case in the public PCA pattern space")
+    dg.add_argument("--blind", action="store_true", help="hide the diagnosis: anonymous ids, random order, key at the end")
     vw = sub.add_parser("view", help="look at each series (coronal reconstruction + axial slices), nothing saved")
     vw.add_argument("--dir", required=True)
     args = ap.parse_args(argv)
@@ -130,10 +135,10 @@ def main(argv=None) -> int:
         seg = MuscleMapSegmenter(device=args.device)
         sys.stdout.write(f"segmentation model: {seg.name} on {args.device} ({torch.get_num_threads()} CPU threads)\n")
         if args.cmd == "diagnose":
-            diagnose_folder(args.dir, seg, show=args.show, only=args.only, table=args.table,
+            diagnose_folder(args.dir, seg, show=args.show, only=args.only, table=args.table, as_json=args.json, tta=args.tta, pca=args.pca, blind=args.blind,
                             log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
             return 0
-        evaluate_folder(args.dir, seg, show_cases=not args.summary_only, explain=getattr(args, "explain", None),
+        evaluate_folder(args.dir, seg, show_cases=not args.summary_only, explain=getattr(args, "explain", None), only=args.only,
                         log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
         return 0
     if args.cmd == "classify":

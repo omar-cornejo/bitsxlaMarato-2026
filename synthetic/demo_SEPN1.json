@@ -1122,7 +1122,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): SELENON (SEPN1)-related myopathy (rigid spine) (match +0.85); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.70); RYR1-related myopathy (central core / multi-minicore) (match +0.67).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): SELENON (SEPN1)-related myopathy (rigid spine) (match +0.77); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.62); RYR1-related myopathy (central core / multi-minicore) (match +0.58).",
    "refs": [
     "F01",
     "F02",
@@ -1168,7 +1168,7 @@
   {
    "disease": "SEPN1",
    "name": "SELENON (SEPN1)-related myopathy (rigid spine)",
-   "score": 0.846,
+   "score": 0.774,
    "coverage": 0.519,
    "supporting": [
     {
@@ -1444,7 +1444,7 @@
   {
    "disease": "TPM3",
    "name": "TPM3-related myopathy (nemaline myopathy / CFTD)",
-   "score": 0.698,
+   "score": 0.623,
    "coverage": 0.391,
    "supporting": [
     {
@@ -1607,7 +1607,7 @@
   {
    "disease": "RYR1",
    "name": "RYR1-related myopathy (central core / multi-minicore)",
-   "score": 0.665,
+   "score": 0.582,
    "coverage": 0.438,
    "supporting": [
     {
@@ -1846,19 +1846,6 @@
  "suggestion_note": null,
  "unlikely": [
   [
-   "SMA",
-   "Spinal muscular atrophy types 2-3 (neurogenic)",
-   {
-    "text": "key sign: VL more affected than SM",
-    "refs": [
-     "F02",
-     "F08",
-     "F29",
-     "F35"
-    ]
-   }
-  ],
-  [
    "TTN",
    "Recessive / congenital titinopathy (TTN)",
    {
@@ -1872,14 +1859,27 @@
    }
   ],
   [
+   "SMA",
+   "Spinal muscular atrophy types 2-3 (neurogenic)",
+   {
+    "text": "key sign: VL more affected than SM",
+    "refs": [
+     "F02",
+     "F08",
+     "F29",
+     "F35"
+    ]
+   }
+  ],
+  [
    "LAMA2",
    "LAMA2-related muscular dystrophy (MDC1A / LGMDR23)",
    {
-    "text": "ST more affected than BB",
+    "text": "key sign: BL more affected than BB",
     "refs": [
-     "F09",
+     "F10",
      "F11",
-     "F36",
+     "F37",
      "F38"
     ]
    }

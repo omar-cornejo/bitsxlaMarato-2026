@@ -1184,7 +1184,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.89); Duchenne muscular dystrophy (dystrophinopathy) (match +0.61); Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.35).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.83); Duchenne muscular dystrophy (dystrophinopathy) (match +0.60); Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.36).",
    "refs": [
     "F01",
     "F02",
@@ -1230,7 +1230,7 @@
   {
    "disease": "LAMA2",
    "name": "LAMA2-related muscular dystrophy (MDC1A / LGMDR23)",
-   "score": 0.894,
+   "score": 0.828,
    "coverage": 0.384,
    "supporting": [
     {
@@ -1591,8 +1591,8 @@
   {
    "disease": "DMD",
    "name": "Duchenne muscular dystrophy (dystrophinopathy)",
-   "score": 0.606,
-   "coverage": 0.359,
+   "score": 0.605,
+   "coverage": 0.347,
    "supporting": [
     {
      "text": "key sign: AM more affected than ST",
@@ -1900,6 +1900,7 @@
     }
    ],
    "refs": [
+    "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half",
     "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)",
     "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)",
     "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)",
@@ -1915,7 +1916,7 @@
   {
    "disease": "COL6",
    "name": "Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)",
-   "score": 0.35,
+   "score": 0.364,
    "coverage": 0.542,
    "supporting": [
     {
@@ -2180,19 +2181,6 @@
  "suggestion_note": null,
  "unlikely": [
   [
-   "TK2",
-   "Thymidine kinase 2 deficiency (mitochondrial myopathy)",
-   {
-    "text": "key sign: SA more affected than VL",
-    "refs": [
-     "F02",
-     "F05",
-     "F29",
-     "F32"
-    ]
-   }
-  ],
-  [
    "TTN",
    "Recessive / congenital titinopathy (TTN)",
    {
@@ -2202,6 +2190,19 @@
      "F09",
      "F35",
      "F36"
+    ]
+   }
+  ],
+  [
+   "TK2",
+   "Thymidine kinase 2 deficiency (mitochondrial myopathy)",
+   {
+    "text": "key sign: SA more affected than VL",
+    "refs": [
+     "F02",
+     "F05",
+     "F29",
+     "F32"
     ]
    }
   ],

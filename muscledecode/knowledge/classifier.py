@@ -30,11 +30,11 @@ import numpy as np
 from muscledecode import labels as L
 from muscledecode.knowledge.patterns import load_patterns
 
-KEY_WEIGHT = 2.0
+KEY_WEIGHT = 4.0  # tuned on half of Myo-Guide (976 expert-graded patients), validated on the other half
 DIST_WEIGHT = 2.0
 UNEXPECTED_DIST_WEIGHT = 1.0
 VOLUME_WEIGHT = 1.5
-EVIDENCE_PRIOR = 3.0  # pseudo-weight of "no evidence" added to the denominator
+EVIDENCE_PRIOR = 6.0  # pseudo-weight of "no evidence" added to the denominator (same tuning)
 GATE_MIN_ABNORMAL = 2  # muscles beyond the healthy 95th percentile needed to look for a pattern
 GATE_MARGIN = 0.03
 GATE_MIN_REFERENCED = 4  # thigh muscles with a healthy reference needed to use this gate
@@ -171,11 +171,13 @@ def _specificity() -> dict[tuple[str, str], float]:
 
 
 def score_disease(key: str, prof: dict, g: dict[str, float], dist: dict[str, list[str]],
-                  min_diff: float = MIN_DIFF, soft: bool = False, vol: dict | None = None) -> Candidate:
+                  min_diff: float = MIN_DIFF, soft: bool = False, vol: dict | None = None,
+                  grad: dict | None = None) -> Candidate:
     checks: list[Check] = []
     n_possible = 0
     spec = _specificity()
     vol = vol or {}
+    grad = grad or {}
     affected = list(dict.fromkeys(prof["early"] + prof["involved"]))
     for a in affected:
         for b in prof["spared"]:
@@ -206,6 +208,15 @@ def score_disease(key: str, prof: dict, g: dict[str, float], dist: dict[str, lis
             opposite = sum(x in ("atrophy", "hypertrophy") and x != expected for x in known)
             r = 1 if hit else -1 if opposite else 0
             checks.append(Check("volume", f"{code}: {expected} ({'/'.join(known)})", r, VOLUME_WEIGHT, [code]))
+    for code, expected in (prof.get("gradient") or {}).items():
+        n_possible += 1
+        states = [x for x in grad.get(code, []) if x not in ("unknown",)]
+        if states:
+            hit = sum(x == expected for x in states)
+            opposite = sum(x in ("proximal", "distal") and x != expected for x in states)
+            r = 1 if hit else -1 if opposite else 0
+            checks.append(Check("gradient", f"{code}: {expected} predominance ({'/'.join(states)})", r,
+                                DIST_WEIGHT, [code]))
     # rim/core signatures that other profiles predict but this one does not
     for code, expected in sorted(_signature_distributions() - set((prof.get("distribution") or {}).items())):
         if code in dist and expected in dist[code]:
@@ -244,6 +255,10 @@ def rank(measures, qc) -> tuple[list[Candidate], str | None]:
     for m, me in measures.items():
         if qc[m].assessable and hasattr(me, "volume"):
             vol.setdefault(m.code, []).append(me.volume)
-    cands = [score_disease(k, p, values, dist, min_diff, soft, vol) for k, p in load_patterns().items()]
+    grad = {}
+    for m, me in measures.items():
+        if qc[m].assessable and hasattr(me, "gradient"):
+            grad.setdefault(m.code, []).append(me.gradient)
+    cands = [score_disease(k, p, values, dist, min_diff, soft, vol, grad) for k, p in load_patterns().items()]
     cands.sort(key=lambda c: (c.score, c.coverage), reverse=True)
     return cands, None

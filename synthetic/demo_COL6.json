@@ -1164,7 +1164,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.83); Duchenne muscular dystrophy (dystrophinopathy) (match +0.69); LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.49).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.74); Duchenne muscular dystrophy (dystrophinopathy) (match +0.67); LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.50).",
    "refs": [
     "F01",
     "F02",
@@ -1210,7 +1210,7 @@
   {
    "disease": "COL6",
    "name": "Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)",
-   "score": 0.833,
+   "score": 0.741,
    "coverage": 0.542,
    "supporting": [
     {
@@ -1466,8 +1466,8 @@
   {
    "disease": "DMD",
    "name": "Duchenne muscular dystrophy (dystrophinopathy)",
-   "score": 0.691,
-   "coverage": 0.359,
+   "score": 0.669,
+   "coverage": 0.347,
    "supporting": [
     {
      "text": "key sign: AM more affected than ST",
@@ -1784,6 +1784,7 @@
     }
    ],
    "refs": [
+    "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half",
     "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)",
     "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)",
     "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)",
@@ -1799,7 +1800,7 @@
   {
    "disease": "LAMA2",
    "name": "LAMA2-related muscular dystrophy (MDC1A / LGMDR23)",
-   "score": 0.491,
+   "score": 0.503,
    "coverage": 0.384,
    "supporting": [
     {
@@ -2164,6 +2165,19 @@
    }
   ],
   [
+   "TTN",
+   "Recessive / congenital titinopathy (TTN)",
+   {
+    "text": "key sign: ST more affected than SM",
+    "refs": [
+     "F08",
+     "F09",
+     "F35",
+     "F36"
+    ]
+   }
+  ],
+  [
    "TPM3",
    "TPM3-related myopathy (nemaline myopathy / CFTD)",
    {
@@ -2173,19 +2187,6 @@
      "F10",
      "F28",
      "F37"
-    ]
-   }
-  ],
-  [
-   "LMNA",
-   "LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B)",
-   {
-    "text": "key sign: SM more affected than RF",
-    "refs": [
-     "F01",
-     "F08",
-     "F28",
-     "F35"
     ]
    }
   ]

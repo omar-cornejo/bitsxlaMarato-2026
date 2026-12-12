@@ -1150,7 +1150,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Recessive / congenital titinopathy (TTN) (match +0.88); LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.59); Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.52).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Recessive / congenital titinopathy (TTN) (match +0.83); LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.54); Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.50).",
    "refs": [
     "F01",
     "F02",
@@ -1196,7 +1196,7 @@
   {
    "disease": "TTN",
    "name": "Recessive / congenital titinopathy (TTN)",
-   "score": 0.883,
+   "score": 0.827,
    "coverage": 0.392,
    "supporting": [
     {
@@ -1498,7 +1498,7 @@
   {
    "disease": "LAMA2",
    "name": "LAMA2-related muscular dystrophy (MDC1A / LGMDR23)",
-   "score": 0.59,
+   "score": 0.54,
    "coverage": 0.384,
    "supporting": [
     {
@@ -1810,7 +1810,7 @@
   {
    "disease": "COL6",
    "name": "Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)",
-   "score": 0.523,
+   "score": 0.499,
    "coverage": 0.542,
    "supporting": [
     {

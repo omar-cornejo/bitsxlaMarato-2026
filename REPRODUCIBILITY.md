@@ -147,7 +147,11 @@ the expert also ruled out COL6 and LAMA2 using calf pseudohypertrophy, which we 
 | + pelvis and leg, fat-suppressed series excluded | 7 / 2 (+2 without any region) | 14 % | 29 % |
 | + parameters tuned on public data, volume | 7 / 2 (+2) | 0 % | 29 % |
 | + enlargement for small children, healthy-range gate | 9 / 3 | 0 % | 33 % |
+| + abstain below 10 different muscles (final) | 9 / 4 abstentions | 0 % | 33 % (**60 % on the 5 answered**) |
 
+Final version: the system gives a suggestion in 5/9 cases and abstains in 4 (too few gradable
+muscles, mostly because the region was only acquired fat-suppressed); on the 5 answered cases the
+true disease is in the top-3 in 3 (60 %, approximate 95 % CI 15-95 %), top-1 0 %.
 Chance: 10 % top-1, 30 % top-3. With 7 analysable cases one case is 14 points: none of these
 differences is meaningful. Main limits seen on these cases: leg series fat-suppressed (STIR/TIRM)
 in 4/7, 4/9 patients with too few muscles found (small children: addressed by the enlargement

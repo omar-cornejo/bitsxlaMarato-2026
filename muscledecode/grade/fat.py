@@ -42,6 +42,7 @@ class MuscleMeasure:
     ff_rim: float = float("nan")  # outer band of the muscle
     ff_core: float = float("nan")  # central part
     rel_area: float = float("nan")  # share of the muscle area of its region and side, same slice
+    gradient: str = "unknown"  # 'proximal', 'distal' or 'uniform' fat predominance along the muscle
 
     @property
     def volume(self) -> str:

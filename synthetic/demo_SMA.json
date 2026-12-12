@@ -1124,7 +1124,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Spinal muscular atrophy types 2-3 (neurogenic) (match +0.87); RYR1-related myopathy (central core / multi-minicore) (match +0.69); LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.42).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Spinal muscular atrophy types 2-3 (neurogenic) (match +0.81); RYR1-related myopathy (central core / multi-minicore) (match +0.67); LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.43).",
    "refs": [
     "F01",
     "F02",
@@ -1170,7 +1170,7 @@
   {
    "disease": "SMA",
    "name": "Spinal muscular atrophy types 2-3 (neurogenic)",
-   "score": 0.873,
+   "score": 0.809,
    "coverage": 0.322,
    "supporting": [
     {
@@ -1446,7 +1446,7 @@
   {
    "disease": "RYR1",
    "name": "RYR1-related myopathy (central core / multi-minicore)",
-   "score": 0.693,
+   "score": 0.673,
    "coverage": 0.438,
    "supporting": [
     {
@@ -1703,7 +1703,7 @@
   {
    "disease": "LAMA2",
    "name": "LAMA2-related muscular dystrophy (MDC1A / LGMDR23)",
-   "score": 0.422,
+   "score": 0.427,
    "coverage": 0.384,
    "supporting": [
     {
@@ -2038,19 +2038,6 @@
    }
   ],
   [
-   "LMNA",
-   "LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B)",
-   {
-    "text": "key sign: SM more affected than RF",
-    "refs": [
-     "F01",
-     "F08",
-     "F28",
-     "F35"
-    ]
-   }
-  ],
-  [
    "TTN",
    "Recessive / congenital titinopathy (TTN)",
    {
@@ -2060,6 +2047,19 @@
      "F09",
      "F34",
      "F36"
+    ]
+   }
+  ],
+  [
+   "TPM3",
+   "TPM3-related myopathy (nemaline myopathy / CFTD)",
+   {
+    "text": "key sign: BL more affected than RF",
+    "refs": [
+     "F01",
+     "F10",
+     "F28",
+     "F37"
     ]
    }
   ]

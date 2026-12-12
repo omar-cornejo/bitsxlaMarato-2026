@@ -1140,7 +1140,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Duchenne muscular dystrophy (dystrophinopathy) (match +0.85); Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.61); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.60).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Duchenne muscular dystrophy (dystrophinopathy) (match +0.79); LAMA2-related muscular dystrophy (MDC1A / LGMDR23) (match +0.57); Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy) (match +0.57).",
    "refs": [
     "F01",
     "F02",
@@ -1186,8 +1186,8 @@
   {
    "disease": "DMD",
    "name": "Duchenne muscular dystrophy (dystrophinopathy)",
-   "score": 0.855,
-   "coverage": 0.359,
+   "score": 0.787,
+   "coverage": 0.347,
    "supporting": [
     {
      "text": "key sign: AM more affected than ST",
@@ -1489,6 +1489,7 @@
    ],
    "against": [],
    "refs": [
+    "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half",
     "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)",
     "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)",
     "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)",
@@ -1502,9 +1503,339 @@
    ]
   },
   {
+   "disease": "LAMA2",
+   "name": "LAMA2-related muscular dystrophy (MDC1A / LGMDR23)",
+   "score": 0.574,
+   "coverage": 0.384,
+   "supporting": [
+    {
+     "text": "key sign: AM more affected than AL",
+     "refs": [
+      "F07",
+      "F12",
+      "F34",
+      "F39"
+     ]
+    },
+    {
+     "text": "key sign: BL more affected than BB",
+     "refs": [
+      "F10",
+      "F11",
+      "F37",
+      "F38"
+     ]
+    },
+    {
+     "text": "key sign: AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F33",
+      "F34"
+     ]
+    },
+    {
+     "text": "key sign: VI more affected than SA",
+     "refs": [
+      "F03",
+      "F05",
+      "F30",
+      "F32"
+     ]
+    },
+    {
+     "text": "AM more affected than AL",
+     "refs": [
+      "F07",
+      "F12",
+      "F34",
+      "F39"
+     ]
+    },
+    {
+     "text": "AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F33",
+      "F34"
+     ]
+    },
+    {
+     "text": "AM more affected than SA",
+     "refs": [
+      "F05",
+      "F07",
+      "F32",
+      "F34"
+     ]
+    },
+    {
+     "text": "AM more affected than BB",
+     "refs": [
+      "F07",
+      "F11",
+      "F34",
+      "F38"
+     ]
+    },
+    {
+     "text": "BL more affected than AL",
+     "refs": [
+      "F10",
+      "F12",
+      "F37",
+      "F39"
+     ]
+    },
+    {
+     "text": "BL more affected than GR",
+     "refs": [
+      "F06",
+      "F10",
+      "F33",
+      "F37"
+     ]
+    },
+    {
+     "text": "BL more affected than SA",
+     "refs": [
+      "F05",
+      "F10",
+      "F32",
+      "F37"
+     ]
+    },
+    {
+     "text": "BL more affected than BB",
+     "refs": [
+      "F10",
+      "F11",
+      "F37",
+      "F38"
+     ]
+    },
+    {
+     "text": "VI more affected than AL",
+     "refs": [
+      "F03",
+      "F12",
+      "F30",
+      "F39"
+     ]
+    },
+    {
+     "text": "VI more affected than GR",
+     "refs": [
+      "F03",
+      "F06",
+      "F30",
+      "F33"
+     ]
+    },
+    {
+     "text": "VI more affected than SA",
+     "refs": [
+      "F03",
+      "F05",
+      "F30",
+      "F32"
+     ]
+    },
+    {
+     "text": "VI more affected than BB",
+     "refs": [
+      "F03",
+      "F11",
+      "F30",
+      "F38"
+     ]
+    },
+    {
+     "text": "RF more affected than AL",
+     "refs": [
+      "F01",
+      "F12",
+      "F28",
+      "F39"
+     ]
+    },
+    {
+     "text": "RF more affected than GR",
+     "refs": [
+      "F01",
+      "F06",
+      "F28",
+      "F33"
+     ]
+    },
+    {
+     "text": "RF more affected than SA",
+     "refs": [
+      "F01",
+      "F05",
+      "F28",
+      "F32"
+     ]
+    },
+    {
+     "text": "RF more affected than BB",
+     "refs": [
+      "F01",
+      "F11",
+      "F28",
+      "F38"
+     ]
+    },
+    {
+     "text": "VL more affected than AL",
+     "refs": [
+      "F02",
+      "F12",
+      "F29",
+      "F39"
+     ]
+    },
+    {
+     "text": "VL more affected than GR",
+     "refs": [
+      "F02",
+      "F06",
+      "F29",
+      "F33"
+     ]
+    },
+    {
+     "text": "VL more affected than SA",
+     "refs": [
+      "F02",
+      "F05",
+      "F29",
+      "F32"
+     ]
+    },
+    {
+     "text": "VL more affected than BB",
+     "refs": [
+      "F02",
+      "F11",
+      "F29",
+      "F38"
+     ]
+    },
+    {
+     "text": "VM more affected than AL",
+     "refs": [
+      "F04",
+      "F12",
+      "F31",
+      "F39"
+     ]
+    },
+    {
+     "text": "VM more affected than GR",
+     "refs": [
+      "F04",
+      "F06",
+      "F31",
+      "F33"
+     ]
+    },
+    {
+     "text": "VM more affected than SA",
+     "refs": [
+      "F04",
+      "F05",
+      "F31",
+      "F32"
+     ]
+    },
+    {
+     "text": "VM more affected than BB",
+     "refs": [
+      "F04",
+      "F11",
+      "F31",
+      "F38"
+     ]
+    },
+    {
+     "text": "SM more affected than AL",
+     "refs": [
+      "F08",
+      "F12",
+      "F35",
+      "F39"
+     ]
+    },
+    {
+     "text": "SM more affected than GR",
+     "refs": [
+      "F06",
+      "F08",
+      "F33",
+      "F35"
+     ]
+    },
+    {
+     "text": "SM more affected than SA",
+     "refs": [
+      "F05",
+      "F08",
+      "F32",
+      "F35"
+     ]
+    },
+    {
+     "text": "SM more affected than BB",
+     "refs": [
+      "F08",
+      "F11",
+      "F35",
+      "F38"
+     ]
+    }
+   ],
+   "against": [
+    {
+     "text": "ST more affected than SA",
+     "refs": [
+      "F05",
+      "F09",
+      "F32",
+      "F36"
+     ]
+    },
+    {
+     "text": "ST more affected than BB",
+     "refs": [
+      "F09",
+      "F11",
+      "F36",
+      "F38"
+     ]
+    }
+   ],
+   "refs": [
+    "Neuromuscul Disord 2021;31:1144-1153 (thigh MRI in 17 LAMA2-MD)",
+    "J Neurol 2022;269:2414-2429 (whole-body MRI, early and late onset)",
+    "Neuromuscul Disord 2021;31:814-823 (whole-body MRI in merosin-deficient CMD)",
+    "Neuromuscul Disord 2017;27:170-174 (adult LGMD brothers)",
+    "Tan et al. Orphanet J Rare Dis 2021;16:319 (natural history, 130 patients)"
+   ],
+   "caveats": [
+    "volume: adductor magnus atrophy in 94% (Neuromuscul Disord 2021;31:1144)",
+    "pelvis: gluteus medius and minimus most affected; leg: soleus first, extensors relatively spared",
+    "LGMDR23 (milder): AM and BL selectively and first affected at mid-thigh",
+    "anterior compartment involvement homogeneous (vasti and RF similar)",
+    "late stages: the key is the negative fingerprint (GR, SA, AL preserved)"
+   ]
+  },
+  {
    "disease": "COL6",
    "name": "Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)",
-   "score": 0.611,
+   "score": 0.568,
    "coverage": 0.542,
    "supporting": [
     {
@@ -1741,256 +2072,6 @@
     "Ullrich: more diffuse involvement but still relative sparing of SA, GR, AL",
     "Bethlem: vasti most affected, rim pattern most striking",
     "requires intramuscular distribution features, not only the mean grade per muscle"
-   ]
-  },
-  {
-   "disease": "SEPN1",
-   "name": "SELENON (SEPN1)-related myopathy (rigid spine)",
-   "score": 0.598,
-   "coverage": 0.519,
-   "supporting": [
-    {
-     "text": "key sign: SM more affected than ST",
-     "refs": [
-      "F08",
-      "F09",
-      "F35",
-      "F36"
-     ]
-    },
-    {
-     "text": "key sign: AM more affected than AL",
-     "refs": [
-      "F07",
-      "F12",
-      "F34",
-      "F39"
-     ]
-    },
-    {
-     "text": "key sign: BL more affected than RF",
-     "refs": [
-      "F01",
-      "F10",
-      "F28",
-      "F37"
-     ]
-    },
-    {
-     "text": "SA more affected than AL",
-     "refs": [
-      "F05",
-      "F12",
-      "F32",
-      "F39"
-     ]
-    },
-    {
-     "text": "SA more affected than ST",
-     "refs": [
-      "F05",
-      "F09",
-      "F32",
-      "F36"
-     ]
-    },
-    {
-     "text": "SM more affected than RF",
-     "refs": [
-      "F01",
-      "F08",
-      "F28",
-      "F35"
-     ]
-    },
-    {
-     "text": "SM more affected than GR",
-     "refs": [
-      "F06",
-      "F08",
-      "F33",
-      "F35"
-     ]
-    },
-    {
-     "text": "SM more affected than AL",
-     "refs": [
-      "F08",
-      "F12",
-      "F35",
-      "F39"
-     ]
-    },
-    {
-     "text": "SM more affected than ST",
-     "refs": [
-      "F08",
-      "F09",
-      "F35",
-      "F36"
-     ]
-    },
-    {
-     "text": "AM more affected than RF",
-     "refs": [
-      "F01",
-      "F07",
-      "F28",
-      "F34"
-     ]
-    },
-    {
-     "text": "AM more affected than GR",
-     "refs": [
-      "F06",
-      "F07",
-      "F33",
-      "F34"
-     ]
-    },
-    {
-     "text": "AM more affected than AL",
-     "refs": [
-      "F07",
-      "F12",
-      "F34",
-      "F39"
-     ]
-    },
-    {
-     "text": "AM more affected than ST",
-     "refs": [
-      "F07",
-      "F09",
-      "F34",
-      "F36"
-     ]
-    },
-    {
-     "text": "BL more affected than RF",
-     "refs": [
-      "F01",
-      "F10",
-      "F28",
-      "F37"
-     ]
-    },
-    {
-     "text": "BL more affected than GR",
-     "refs": [
-      "F06",
-      "F10",
-      "F33",
-      "F37"
-     ]
-    },
-    {
-     "text": "BL more affected than AL",
-     "refs": [
-      "F10",
-      "F12",
-      "F37",
-      "F39"
-     ]
-    },
-    {
-     "text": "BL more affected than ST",
-     "refs": [
-      "F09",
-      "F10",
-      "F36",
-      "F37"
-     ]
-    },
-    {
-     "text": "BB more affected than GR",
-     "refs": [
-      "F06",
-      "F11",
-      "F33",
-      "F38"
-     ]
-    },
-    {
-     "text": "BB more affected than AL",
-     "refs": [
-      "F11",
-      "F12",
-      "F38",
-      "F39"
-     ]
-    },
-    {
-     "text": "BB more affected than ST",
-     "refs": [
-      "F09",
-      "F11",
-      "F36",
-      "F38"
-     ]
-    },
-    {
-     "text": "VL more affected than GR",
-     "refs": [
-      "F02",
-      "F06",
-      "F29",
-      "F33"
-     ]
-    },
-    {
-     "text": "VL more affected than AL",
-     "refs": [
-      "F02",
-      "F12",
-      "F29",
-      "F39"
-     ]
-    },
-    {
-     "text": "VL more affected than ST",
-     "refs": [
-      "F02",
-      "F09",
-      "F29",
-      "F36"
-     ]
-    }
-   ],
-   "against": [
-    {
-     "text": "SA more affected than RF",
-     "refs": [
-      "F01",
-      "F05",
-      "F28",
-      "F32"
-     ]
-    },
-    {
-     "text": "BB more affected than RF",
-     "refs": [
-      "F01",
-      "F11",
-      "F28",
-      "F38"
-     ]
-    }
-   ],
-   "refs": [
-    "Hankiewicz et al. Muscle Nerve 2015 (WB-MRI in SEPN1-RM)",
-    "Neuromuscul Disord 2002;12:631-638 (RSMD1, six cases)",
-    "J Neurol Sci 2011;300:107-113 (SEPN1 series)",
-    "Muscle Nerve, SELENON spatiotemporal fat replacement study",
-    "Front Genet 2022;13:825793",
-    "Front Neurol 2021;12:766942"
-   ],
-   "caveats": [
-    "volume: marked semimembranosus atrophy (Hankiewicz 2015; Front Genet 2022)",
-    "pelvis: gluteus maximus; leg mostly preserved, medial gastrocnemius (distal) the most affected",
-    "selective in early phases, more diffuse later, but SA vs GR contrast persists",
-    "thigh pattern overlaps with RYR1; BF is among the most affected in SEPN1 but relatively spared in RYR1 central core disease",
-    "atrophy (volume) matters, not only fat signal"
    ]
   }
  ],

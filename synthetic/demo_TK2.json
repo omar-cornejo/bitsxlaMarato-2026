@@ -1128,7 +1128,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Thymidine kinase 2 deficiency (mitochondrial myopathy) (match +0.90); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.29); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.07).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Thymidine kinase 2 deficiency (mitochondrial myopathy) (match +0.85); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.34); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.11).",
    "refs": [
     "F01",
     "F02",
@@ -1174,7 +1174,7 @@
   {
    "disease": "TK2",
    "name": "Thymidine kinase 2 deficiency (mitochondrial myopathy)",
-   "score": 0.904,
+   "score": 0.85,
    "coverage": 0.562,
    "supporting": [
     {
@@ -1439,7 +1439,7 @@
   {
    "disease": "SEPN1",
    "name": "SELENON (SEPN1)-related myopathy (rigid spine)",
-   "score": 0.292,
+   "score": 0.335,
    "coverage": 0.519,
    "supporting": [
     {
@@ -1671,7 +1671,7 @@
   {
    "disease": "TPM3",
    "name": "TPM3-related myopathy (nemaline myopathy / CFTD)",
-   "score": 0.074,
+   "score": 0.111,
    "coverage": 0.391,
    "supporting": [
     {
@@ -1840,19 +1840,6 @@
    }
   ],
   [
-   "DMD",
-   "Duchenne muscular dystrophy (dystrophinopathy)",
-   {
-    "text": "RF more affected than ST",
-    "refs": [
-     "F01",
-     "F09",
-     "F28",
-     "F36"
-    ]
-   }
-  ],
-  [
    "COL6",
    "Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)",
    {
@@ -1862,6 +1849,19 @@
      "F05",
      "F29",
      "F32"
+    ]
+   }
+  ],
+  [
+   "DMD",
+   "Duchenne muscular dystrophy (dystrophinopathy)",
+   {
+    "text": "key sign: BL more affected than SA",
+    "refs": [
+     "F05",
+     "F10",
+     "F32",
+     "F37"
     ]
    }
   ]

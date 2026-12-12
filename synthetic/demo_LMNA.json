@@ -1154,7 +1154,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B) (match +0.88); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.70); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.69).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B) (match +0.82); Duchenne muscular dystrophy (dystrophinopathy) (match +0.63); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.63).",
    "refs": [
     "F01",
     "F02",
@@ -1168,6 +1168,7 @@
     "F10",
     "F11",
     "F12",
+    "F13",
     "F28",
     "F29",
     "F30",
@@ -1179,7 +1180,8 @@
     "F36",
     "F37",
     "F38",
-    "F39"
+    "F39",
+    "F40"
    ]
   }
  ],
@@ -1200,8 +1202,8 @@
   {
    "disease": "LMNA",
    "name": "LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B)",
-   "score": 0.884,
-   "coverage": 0.34,
+   "score": 0.823,
+   "coverage": 0.364,
    "supporting": [
     {
      "text": "key sign: SM more affected than RF",
@@ -1237,6 +1239,33 @@
       "F07",
       "F33",
       "F34"
+     ]
+    },
+    {
+     "text": "key sign: VI more affected than AB",
+     "refs": [
+      "F03",
+      "F13",
+      "F30",
+      "F40"
+     ]
+    },
+    {
+     "text": "key sign: VI more affected than RF",
+     "refs": [
+      "F01",
+      "F03",
+      "F28",
+      "F30"
+     ]
+    },
+    {
+     "text": "key sign: VL more affected than AL",
+     "refs": [
+      "F02",
+      "F12",
+      "F29",
+      "F39"
      ]
     },
     {
@@ -1530,6 +1559,7 @@
    ],
    "against": [],
    "refs": [
+    "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half",
     "Gomez-Andres et al. Muscle Nerve 2016 (paediatric laminopathies WB-MRI fingerprint vs SEPN1)",
     "Lin et al. Chin Med J 2018;131:1472 (LMNA subtypes)",
     "Neuromuscul Disord 2016;26:33-40 (EMD vs LMNA, 42 patients)",
@@ -1544,17 +1574,44 @@
    ]
   },
   {
-   "disease": "TPM3",
-   "name": "TPM3-related myopathy (nemaline myopathy / CFTD)",
-   "score": 0.697,
-   "coverage": 0.391,
+   "disease": "DMD",
+   "name": "Duchenne muscular dystrophy (dystrophinopathy)",
+   "score": 0.634,
+   "coverage": 0.347,
    "supporting": [
     {
-     "text": "key sign: BL more affected than RF",
+     "text": "key sign: AM more affected than ST",
      "refs": [
-      "F01",
+      "F07",
+      "F09",
+      "F34",
+      "F36"
+     ]
+    },
+    {
+     "text": "key sign: BL more affected than ST",
+     "refs": [
+      "F09",
       "F10",
-      "F28",
+      "F36",
+      "F37"
+     ]
+    },
+    {
+     "text": "key sign: AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F33",
+      "F34"
+     ]
+    },
+    {
+     "text": "key sign: BL more affected than SA",
+     "refs": [
+      "F05",
+      "F10",
+      "F32",
       "F37"
      ]
     },
@@ -1568,74 +1625,20 @@
      ]
     },
     {
-     "text": "key sign: BL more affected than GR",
+     "text": "AM more affected than SA",
      "refs": [
-      "F06",
-      "F10",
-      "F33",
-      "F37"
-     ]
-    },
-    {
-     "text": "BL more affected than RF",
-     "refs": [
-      "F01",
-      "F10",
-      "F28",
-      "F37"
-     ]
-    },
-    {
-     "text": "BL more affected than AL",
-     "refs": [
-      "F10",
-      "F12",
-      "F37",
-      "F39"
-     ]
-    },
-    {
-     "text": "BL more affected than GR",
-     "refs": [
-      "F06",
-      "F10",
-      "F33",
-      "F37"
-     ]
-    },
-    {
-     "text": "BB more affected than RF",
-     "refs": [
-      "F01",
-      "F11",
-      "F28",
-      "F38"
-     ]
-    },
-    {
-     "text": "BB more affected than AL",
-     "refs": [
-      "F11",
-      "F12",
-      "F38",
-      "F39"
-     ]
-    },
-    {
-     "text": "BB more affected than GR",
-     "refs": [
-      "F06",
-      "F11",
-      "F33",
-      "F38"
-     ]
-    },
-    {
-     "text": "AM more affected than RF",
-     "refs": [
-      "F01",
+      "F05",
       "F07",
-      "F28",
+      "F32",
+      "F34"
+     ]
+    },
+    {
+     "text": "AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F33",
       "F34"
      ]
     },
@@ -1649,30 +1652,57 @@
      ]
     },
     {
-     "text": "AM more affected than GR",
+     "text": "AM more affected than ST",
+     "refs": [
+      "F07",
+      "F09",
+      "F34",
+      "F36"
+     ]
+    },
+    {
+     "text": "BL more affected than SA",
+     "refs": [
+      "F05",
+      "F10",
+      "F32",
+      "F37"
+     ]
+    },
+    {
+     "text": "BL more affected than GR",
      "refs": [
       "F06",
-      "F07",
+      "F10",
       "F33",
-      "F34"
+      "F37"
      ]
     },
     {
-     "text": "VL more affected than RF",
+     "text": "BL more affected than AL",
      "refs": [
-      "F01",
-      "F02",
-      "F28",
-      "F29"
-     ]
-    },
-    {
-     "text": "VL more affected than AL",
-     "refs": [
-      "F02",
+      "F10",
       "F12",
-      "F29",
+      "F37",
       "F39"
+     ]
+    },
+    {
+     "text": "BL more affected than ST",
+     "refs": [
+      "F09",
+      "F10",
+      "F36",
+      "F37"
+     ]
+    },
+    {
+     "text": "VL more affected than SA",
+     "refs": [
+      "F02",
+      "F05",
+      "F29",
+      "F32"
      ]
     },
     {
@@ -1685,12 +1715,57 @@
      ]
     },
     {
-     "text": "VM more affected than RF",
+     "text": "VL more affected than AL",
      "refs": [
-      "F01",
+      "F02",
+      "F12",
+      "F29",
+      "F39"
+     ]
+    },
+    {
+     "text": "VL more affected than ST",
+     "refs": [
+      "F02",
+      "F09",
+      "F29",
+      "F36"
+     ]
+    },
+    {
+     "text": "VI more affected than SA",
+     "refs": [
+      "F03",
+      "F05",
+      "F30",
+      "F32"
+     ]
+    },
+    {
+     "text": "VI more affected than GR",
+     "refs": [
+      "F03",
+      "F06",
+      "F30",
+      "F33"
+     ]
+    },
+    {
+     "text": "VI more affected than ST",
+     "refs": [
+      "F03",
+      "F09",
+      "F30",
+      "F36"
+     ]
+    },
+    {
+     "text": "VM more affected than SA",
+     "refs": [
       "F04",
-      "F28",
-      "F31"
+      "F05",
+      "F31",
+      "F32"
      ]
     },
     {
@@ -1700,6 +1775,51 @@
       "F06",
       "F31",
       "F33"
+     ]
+    },
+    {
+     "text": "VM more affected than ST",
+     "refs": [
+      "F04",
+      "F09",
+      "F31",
+      "F36"
+     ]
+    },
+    {
+     "text": "SM more affected than SA",
+     "refs": [
+      "F05",
+      "F08",
+      "F32",
+      "F35"
+     ]
+    },
+    {
+     "text": "SM more affected than GR",
+     "refs": [
+      "F06",
+      "F08",
+      "F33",
+      "F35"
+     ]
+    },
+    {
+     "text": "SM more affected than AL",
+     "refs": [
+      "F08",
+      "F12",
+      "F35",
+      "F39"
+     ]
+    },
+    {
+     "text": "SM more affected than ST",
+     "refs": [
+      "F08",
+      "F09",
+      "F35",
+      "F36"
      ]
     }
    ],
@@ -1712,23 +1832,44 @@
       "F31",
       "F39"
      ]
+    },
+    {
+     "text": "RF more affected than SA",
+     "refs": [
+      "F01",
+      "F05",
+      "F28",
+      "F32"
+     ]
+    },
+    {
+     "text": "RF more affected than AL",
+     "refs": [
+      "F01",
+      "F12",
+      "F28",
+      "F39"
+     ]
     }
    ],
    "refs": [
-    "Perry et al. Ann Clin Transl Neurol 2023;10:1219 (nemaline myopathy MRI patterns)",
-    "Neuromuscul Disord 2020;30:54-58 (TPM3 CFTD case report)",
-    "Int J Mol Sci 2022;23:11995 (Brazilian nemaline myopathy cohort)"
+    "Verdu-Diaz et al. Neurology 2020;94:e1094 (Myo-Guide; expert Mercuri grades of 976 patients, public data Zenodo 4104578, CC0): signs mined on half the data, validated on the other half",
+    "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)",
+    "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)",
+    "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)",
+    "Xie et al. Orphanet J Rare Dis 2019;14:250 (DGC-related dystrophies)"
    ],
    "caveats": [
-    "leg: soleus, tibialis anterior and (distinctively) tibialis posterior involved; gastrocnemii spared",
-    "other nemaline genotypes differ: NEB spares the thigh (distal pattern); ACTA1 vasti, SA and BF with adductor and GR sparing",
-    "few patients reported"
+    "pelvis: gluteus maximus early and more affected than iliopsoas (96%); leg: superficial posterior and peronei affected, tibialis anterior and posterior spared",
+    "AM affected first (before 2 y), then BL; quadriceps and SM from about 5-6 y",
+    "after about 7 y fatty infiltration becomes diffuse and the spared muscles are also affected",
+    "trefoil-with-single-fruit sign is rare in sarcoglycanopathies and LGMD2I (FKRP), which show a concentric pattern instead"
    ]
   },
   {
    "disease": "SEPN1",
    "name": "SELENON (SEPN1)-related myopathy (rigid spine)",
-   "score": 0.693,
+   "score": 0.634,
    "coverage": 0.519,
    "supporting": [
     {

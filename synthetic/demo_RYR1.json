@@ -1130,7 +1130,7 @@
    ]
   },
   {
-   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): RYR1-related myopathy (central core / multi-minicore) (match +0.85); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.81); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.69).",
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): RYR1-related myopathy (central core / multi-minicore) (match +0.78); SELENON (SEPN1)-related myopathy (rigid spine) (match +0.74); TPM3-related myopathy (nemaline myopathy / CFTD) (match +0.60).",
    "refs": [
     "F01",
     "F02",
@@ -1176,7 +1176,7 @@
   {
    "disease": "RYR1",
    "name": "RYR1-related myopathy (central core / multi-minicore)",
-   "score": 0.849,
+   "score": 0.784,
    "coverage": 0.438,
    "supporting": [
     {
@@ -1450,7 +1450,7 @@
   {
    "disease": "SEPN1",
    "name": "SELENON (SEPN1)-related myopathy (rigid spine)",
-   "score": 0.814,
+   "score": 0.745,
    "coverage": 0.519,
    "supporting": [
     {
@@ -1726,7 +1726,7 @@
   {
    "disease": "TPM3",
    "name": "TPM3-related myopathy (nemaline myopathy / CFTD)",
-   "score": 0.693,
+   "score": 0.597,
    "coverage": 0.391,
    "supporting": [
     {
