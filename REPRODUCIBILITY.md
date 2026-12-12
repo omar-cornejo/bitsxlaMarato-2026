@@ -174,6 +174,7 @@ retry, result pending), adult references, no expert grades to validate the gradi
 .venv/bin/python -m pytest                                    # 45 tests, incl. no-write / no-network
 .venv/bin/python scripts/demo_synthetic.py                    # synthetic figures + metrics
 .venv/bin/python scripts/validate_public_thigh.py <Folkhalsan dir> --cases 27 --slices 4 --robust-cases 10
+.venv/bin/python scripts/calibrate_dixon.py <HuashanMyo dir> --seg --dseg <mm_segment OUT_DIR>   # OUT_DIR: segment_musclemap.slurm with IN_DIR=<HuashanMyo dir>/T1
 .venv/bin/python scripts/public_learning.py extract --data <public dir> --meta MRI_metadata.csv --out feats.json
 .venv/bin/python scripts/public_learning.py evaluate --feats feats.json --area
 .venv/bin/python scripts/public_learning.py tune --feats feats.json
