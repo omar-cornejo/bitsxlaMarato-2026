@@ -1,4 +1,4 @@
-"""Public demo on synthetic phantoms only. Writes figures and reports to synthetic/.
+"""Public demo on synthetic phantoms only. Writes figures and aggregate metrics to synthetic/.
 
     .venv/bin/python scripts/demo_synthetic.py
 """
@@ -36,7 +36,6 @@ for d in DISEASES + ["crop"]:
     name = f"demo_{d}"
     title = f"Synthetic phantom with the {pattern.split(':')[1]} literature pattern" + (" — cropped field of view" if trunc else "")
     (OUT / f"{name}.png").write_bytes(overlay_png(ph.image, res, title=title))
-    (OUT / f"{name}.json").write_text(json.dumps(res.report.to_dict(), indent=1, default=str))
     top = [s.disease for s in res.report.suggestions]
     print(f"{name:12} suggestions={top}")
 

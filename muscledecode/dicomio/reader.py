@@ -37,8 +37,3 @@ def read_slice(path: str | Path) -> Slice:
         series_description=getattr(ds, "SeriesDescription", None),
     )
 
-
-def read_series(paths: list[str | Path]) -> list[Slice]:
-    """Read several slices of one series, ordered along z."""
-    slices = [read_slice(p) for p in paths]
-    return sorted(slices, key=lambda s: (s.position_z is None, s.position_z or 0.0))

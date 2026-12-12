@@ -186,3 +186,6 @@ pnpm-debug.log*
 *.csv
 *.xlsx
 *.xls
+
+# Photos / screenshots that may show case images
+imagenes/

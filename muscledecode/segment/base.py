@@ -1,16 +1,9 @@
-"""Segmenter interface. F1 plugs a public model in here."""
+"""Segmenter that returns labels given from outside (expert contours, synthetic ground truth)."""
 from __future__ import annotations
-
-from typing import Protocol
 
 import numpy as np
 
 from muscledecode import labels as L
-
-
-class Segmenter(Protocol):
-    def predict(self, image: np.ndarray, spacing: tuple[float, float]) -> tuple[np.ndarray, dict[L.MuscleId, float]]:
-        """Return (muscle label map 0-26, confidence per muscle 0-1)."""
 
 
 class GivenLabels:

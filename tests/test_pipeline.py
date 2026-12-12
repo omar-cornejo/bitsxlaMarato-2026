@@ -24,7 +24,7 @@ def test_grading_agrees_with_ground_truth():
 
 
 def test_report_is_fully_traceable():
-    ph, res = _run(seed=2, pattern="posterior_predominant")
+    ph, res = _run(seed=2, pattern="disease:LMNA")
     a = audit_report(res.report, ph.grades)
     assert a == {"omitted": 0, "unsupported": 0, "sentences": len(res.report.sentences)}
     ids = {f.id for f in res.report.findings}
@@ -36,21 +36,23 @@ def test_report_is_fully_traceable():
 
 
 def test_preserved_muscles_listed():
-    _, res = _run(seed=4, pattern="posterior_predominant")
+    _, res = _run(seed=4, pattern="disease:LMNA")
     assert any(s.text.startswith("Relatively preserved") for s in res.report.sentences)
 
 
 def test_cropped_fov_gives_unable_to_assess():
-    ph, res = _run(seed=21, pattern="posterior_predominant", truncate_px=70)
-    unable = [f for f in res.report.findings if f.status == "unable to assess"]
+    ph, res = _run(seed=21, pattern="disease:LMNA", truncate_px=70)
+    unable = [f for f in res.report.findings if f.status == "unable to assess" and f.muscle in L.THIGH_CODES]
     assert unable, "cropped muscles must be 'unable to assess'"
     assert all(f.side == "L" for f in unable)  # crop is on the patient's left
     assert any("unable to assess" in s.text for s in res.report.sentences)
 
 
 def test_uncropped_has_no_unable():
-    _, res = _run(seed=21, pattern="posterior_predominant")
-    assert all(q.assessable for q in res.qc.values())
+    _, res = _run(seed=21, pattern="disease:LMNA")
+    assert all(q.assessable for m, q in res.qc.items() if m.code in L.THIGH_CODES)
+    # pelvis and leg are not in a thigh slice: reported once per region
+    assert any(s.text.startswith("Leg: unable to assess") for s in res.report.sentences)
 
 
 def test_burned_in_text_flag():
@@ -60,3 +62,30 @@ def test_burned_in_text_flag():
     img[5:25:3, 5:60] = img.max()  # fake text lines in the top-left corner
     assert rules.burned_in_text_suspect(img)
     assert rules.burned_in_text_suspect(ph.image, "YES")
+
+
+def test_fat_suppressed_series_is_flagged_not_graded():
+    """STIR/TIRM-like image (fat dark): the region must be flagged, never graded as T1."""
+    import numpy as np
+
+    from muscledecode.case import _region_pass, _SegCache
+    from muscledecode.dicomio.reader import Slice
+    from muscledecode.dicomio.series import Volume
+
+    ph = make_phantom(seed=3, pattern="random")
+
+    class Fixed:
+        def predict(self, image, spacing, iop=None):
+            return ph.muscle_labels, {}
+
+    def run(img):
+        vol = Volume([Slice(img, ph.spacing, float(k), None, "x") for k in range(4)], (1, 0, 0, 0, 1, 0), "x")
+        warnings = []
+        return _region_pass(vol, _SegCache(Fixed()), L.THIGH_CODES, warnings), warnings
+
+    p_t1, w_t1 = run(ph.image)
+    assert not p_t1["fat_suppressed"] and not any("fat-suppressed" in w for w in w_t1)
+    stir = np.where(ph.labels > 0, 1500 - ph.image, 0).astype(np.float32)  # fat dark, muscle bright
+    stir[ph.labels == 0] = ph.image[ph.labels == 0]
+    p_fs, w_fs = run(stir)
+    assert p_fs["fat_suppressed"] and any("fat-suppressed" in w for w in w_fs)

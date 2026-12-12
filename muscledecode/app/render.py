@@ -32,6 +32,14 @@ def overlay_png(image: np.ndarray, result, title: str = "", highlight: str | Non
     gs = fig.add_gridspec(2, 3, width_ratios=[1, 1, 0.95], height_ratios=[1, 0.62])
     ax0, ax1, ax2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[:, 2])
     ax3 = fig.add_subplot(gs[1, :2])
+    labels = result.labels
+    # zoom on the muscles (small children occupy a small part of the field of view)
+    if (labels > 0).any():
+        ys, xs = np.where(labels > 0)
+        my, mx = max(10, int(0.15 * (ys.ptp() + 1))), max(10, int(0.15 * (xs.ptp() + 1)))
+        y0, y1 = max(ys.min() - my, 0), min(ys.max() + my + 1, image.shape[0])
+        x0, x1 = max(xs.min() - mx, 0), min(xs.max() + mx + 1, image.shape[1])
+        image, labels = image[y0:y1, x0:x1], labels[y0:y1, x0:x1]
     vmax = np.percentile(image, 99.5)
     for ax in (ax0, ax1):
         ax.imshow(image, cmap="gray", vmin=0, vmax=vmax)
@@ -39,7 +47,6 @@ def overlay_png(image: np.ndarray, result, title: str = "", highlight: str | Non
     ax0.set_title(image_label)
     ax1.set_title("Muscles coloured by Mercuri grade")
 
-    labels = result.labels
     for f in rep.findings:
         mask = labels == L.label_of(f.muscle, f.side)
         if not mask.any():

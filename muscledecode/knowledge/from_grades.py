@@ -26,9 +26,15 @@ NA = {"", "na", "n/a", "nan", "-", "unable", "unable to assess"}
 
 
 @dataclass
-class _Measure:  # minimal stand-in for grade.fat.MuscleMeasure
+class _Measure:  # minimal stand-in for grade.fat.MuscleMeasure (expert grade only)
     grade: int
     distribution: str = "diffuse"
+    fat_fraction: float | None = None
+    n_pixels: int = 0
+    area_mm2: float = 0.0
+    mean_intensity: float = 0.0
+    ff_rim: float = float("nan")
+    ff_core: float = float("nan")
 
 
 def columns() -> list[str]:
@@ -50,7 +56,7 @@ def _parse(row: dict) -> tuple[dict, dict]:
     return measures, qc
 
 
-def classify_csv(path: str, show_cases: bool = True) -> str:
+def classify_csv(path: str, show_cases: bool = True, explain: str | None = None) -> str:
     known = set(load_patterns())
     with open(path, newline="", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
@@ -63,6 +69,14 @@ def classify_csv(path: str, show_cases: bool = True) -> str:
         top = [c.disease for c in cands[:3]]
         if dx:
             labelled.append((dx, top))
+        if explain and show_cases:
+            from muscledecode.report.narrative import as_text, narrative
+            from muscledecode.report.structured import build_report
+
+            rep = build_report(measures, qc, 0, {"grades": "expert"}, [], cands, note)
+            out.append(f"\n--- {case}" + (f" (known: {dx})" if dx else ""))
+            out.append(as_text(narrative(rep, explain)))
+            continue
         if show_cases:
             out.append(f"\n--- {case}" + (f" (known: {dx})" if dx else ""))
             if note:

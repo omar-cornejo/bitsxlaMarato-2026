@@ -158,6 +158,7 @@ class MuscleMapSegmenter:
         self.net.load_state_dict(state)
         self.net.eval().to(device)
         self.device, self.overlap, self.torch = device, overlap, torch
+        self.scale = 1.0  # >1 enlarges the anatomy before inference (small children)
 
     def predict(self, image: np.ndarray, spacing: tuple[float, float], iop=(1, 0, 0, 0, 1, 0)):
         """image: DICOM pixel array (rows, cols); spacing: (row, col) mm."""
@@ -166,7 +167,7 @@ class MuscleMapSegmenter:
         torch = self.torch
         ras, back = to_ras(image.astype(np.float32), iop)
         sp_ras = (spacing[1], spacing[0]) if (np.argmax(np.abs(np.asarray(iop[3:5]))) == 1) else spacing
-        zoom = tuple(sp_ras[i] / self.pix[i] if self.pix[i] > 0 else 1.0 for i in range(2))
+        zoom = tuple((sp_ras[i] / self.pix[i] if self.pix[i] > 0 else 1.0) * self.scale for i in range(2))
         x = ndi.zoom(ras, zoom, order=1)
         nz = x != 0
         if nz.sum() < 10:
@@ -180,8 +181,9 @@ class MuscleMapSegmenter:
         padded = np.pad(crop, ((0, ph), (0, pw)))
         with torch.no_grad():
             t = torch.from_numpy(padded)[None, None].to(self.device)
-            logits = sliding_window_inference(t, self.roi, self.batch, self.net, overlap=self.overlap, mode="gaussian")
-            prob = torch.softmax(logits, 1)[0].cpu().numpy()
+            batch = self.batch if self.device == "cpu" else max(self.batch, 8)
+            logits = sliding_window_inference(t, self.roi, batch, self.net, overlap=self.overlap, mode="gaussian")
+            prob = torch.softmax(logits, 1)[0].float().cpu().numpy()
         prob = prob[:, : crop.shape[0], : crop.shape[1]]
         full = np.zeros((prob.shape[0], *x.shape), np.float32)
         full[0] = 1.0

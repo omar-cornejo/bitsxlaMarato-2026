@@ -10,7 +10,6 @@ from muscledecode.grade import fat
 from muscledecode.knowledge.classifier import rank
 from muscledecode.qc import rules
 from muscledecode.report.structured import Report, build_report
-from muscledecode.segment.base import Segmenter
 
 
 @dataclass
@@ -24,7 +23,7 @@ class Result:
 def analyse(
     image: np.ndarray,
     spacing: tuple[float, float],
-    segmenter: Segmenter,
+    segmenter,
     slice_index: int = 0,
     burned_in_tag: str | None = None,
 ) -> Result:

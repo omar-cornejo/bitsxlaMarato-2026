@@ -53,6 +53,7 @@ class Report:
     warnings: list[str] = field(default_factory=list)
     suggestions: list[Suggestion] = field(default_factory=list)
     suggestion_note: str | None = None
+    unlikely: list = field(default_factory=list)  # [(disease, name, Sentence with the strongest sign against)]
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -68,6 +69,7 @@ def _names(fs: list[Finding]) -> str:
 DIST_TEXT = {"rim": "peripheral (outside-in) involvement with relative central sparing",
              "core": "central involvement with relative peripheral sparing"}
 N_SUGGESTIONS = 3
+UNLIKELY_MAX_SCORE = 0.3  # patterns below this match, with an explicit sign against, are named as less likely
 
 
 def build_report(measures, qc, slice_index: int = 0, method: dict | None = None, warnings=None,
@@ -78,7 +80,9 @@ def build_report(measures, qc, slice_index: int = 0, method: dict | None = None,
         q = qc[m]
         meas = measures.get(m)
         ev = {"label": m.label, "slice": slice_index}
-        if meas is not None:
+        if meas is not None and getattr(meas, "fat_fraction", None) is None:
+            ev.update(grade_source="expert")
+        elif meas is not None:
             ev.update(
                 n_pixels=meas.n_pixels,
                 area_mm2=round(meas.area_mm2, 1),
@@ -87,6 +91,8 @@ def build_report(measures, qc, slice_index: int = 0, method: dict | None = None,
                 fat_fraction_rim=None if meas.ff_rim != meas.ff_rim else round(meas.ff_rim, 3),
                 fat_fraction_core=None if meas.ff_core != meas.ff_core else round(meas.ff_core, 3),
                 distribution=meas.distribution,
+                relative_area=None if meas.rel_area != meas.rel_area else round(meas.rel_area, 3),
+                volume=meas.volume,
             )
         if q.assessable and meas is not None:
             findings.append(Finding(f"F{i:02d}", m.code, L.NAMES[m.code], m.side, "assessed", meas.grade, None, ev))
@@ -98,10 +104,11 @@ def build_report(measures, qc, slice_index: int = 0, method: dict | None = None,
     # 1. affected muscles, most severe first
     for g in (4, 3, 2):
         for f in (f for f in assessed if f.grade == g):
-            ff = f.evidence.get("fat_fraction", 0)
+            ff = f.evidence.get("fat_fraction")
+            ff_txt = f"; estimated fat fraction {ff:.0%}" if ff is not None else ""
             S.append(Sentence(
                 f"{L.SIDE_NAME[f.side].capitalize()} {f.muscle_name}: {GRADE_WORD[g]} fatty infiltration "
-                f"(Mercuri {g}; estimated fat fraction {ff:.0%}).",
+                f"(Mercuri {g}{ff_txt}).",
                 [f.id],
             ))
     mild = [f for f in assessed if f.grade == 1]
@@ -123,7 +130,7 @@ def build_report(measures, qc, slice_index: int = 0, method: dict | None = None,
         if means[worst] >= 1.5:
             fs = by_comp[worst]
             S.append(Sentence(
-                f"{L.SIDE_NAME[side].capitalize()} thigh: involvement predominates in the {worst} compartment "
+                f"{L.SIDE_NAME[side].capitalize()} side: involvement predominates in the {worst} compartment "
                 f"(mean Mercuri {means[worst]:.1f}).",
                 [f.id for f in fs],
             ))
@@ -153,9 +160,15 @@ def build_report(measures, qc, slice_index: int = 0, method: dict | None = None,
                 f"(fat fraction rim {f.evidence['fat_fraction_rim']:.0%} vs centre {f.evidence['fat_fraction_core']:.0%}).",
                 [f.id],
             ))
-    # 4. unable to assess
+    # 4. unable to assess (a whole region missing -> one sentence)
+    grouped = set()
+    for region, codes in L.REGIONS.items():
+        fr = [f for f in findings if f.muscle in codes]
+        if fr and all(f.status == UNABLE for f in fr):
+            grouped |= {f.id for f in fr}
+            S.append(Sentence(f"{region.capitalize()}: {UNABLE} ({fr[0].reason}).", [f.id for f in fr]))
     for f in findings:
-        if f.status == UNABLE:
+        if f.status == UNABLE and f.id not in grouped:
             S.append(Sentence(f"{L.SIDE_NAME[f.side].capitalize()} {f.muscle_name}: {UNABLE} ({f.reason}).", [f.id]))
 
     suggestions = []
@@ -177,4 +190,13 @@ def build_report(measures, qc, slice_index: int = 0, method: dict | None = None,
             + "; ".join(f"{x.name} (match {x.score:+.2f})" for x in suggestions) + ".",
             sorted({i for x in suggestions for s_ in x.supporting for i in s_.refs}),
         ))
-    return Report(findings, S, method or {}, list(warnings or []), suggestions, candidates_note)
+    unlikely = []
+    for c in reversed(candidates or []):
+        strong = [x for x in c.against if x.weight * abs(x.result) > 0]
+        if c.score < UNLIKELY_MAX_SCORE and strong:
+            chk = max(strong, key=lambda x: x.weight * abs(x.result))
+            ids = sorted({i for code in chk.muscles for i in by_code.get(code, [])})
+            unlikely.append((c.disease, c.name, Sentence(chk.text, ids)))
+        if len(unlikely) >= 3:
+            break
+    return Report(findings, S, method or {}, list(warnings or []), suggestions, candidates_note, unlikely)

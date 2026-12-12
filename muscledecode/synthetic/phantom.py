@@ -43,14 +43,6 @@ _I = {"air": 0.02, "fat": 1.0, "muscle": 0.30, "cortex": 0.05, "marrow": 0.85}
 
 PATTERNS = {
     "normal": {c: 0 for c in L.CODES},
-    "posterior_predominant": {
-        "RF": 0, "VL": 1, "VI": 1, "VM": 1, "SA": 0, "GR": 0, "AL": 0, "AB": 1,
-        "AM": 4, "SM": 3, "ST": 1, "BL": 3, "BB": 2,
-    },
-    "anterior_predominant": {
-        "RF": 1, "VL": 3, "VI": 4, "VM": 3, "SA": 0, "GR": 0, "AL": 0, "AB": 1,
-        "AM": 1, "SM": 0, "ST": 0, "BL": 1, "BB": 0,
-    },
 }
 
 
@@ -114,7 +106,7 @@ def _grades_for(pattern: str, rng: np.random.Generator) -> dict[L.MuscleId, int]
         return grades
     base = PATTERNS[pattern]
     for m in L.ALL_MUSCLES:
-        g = base[m.code]
+        g = base.get(m.code, 0)
         if pattern != "normal" and rng.random() < 0.2:  # mild asymmetry
             g = int(np.clip(g + rng.choice([-1, 1]), 0, 4))
         grades[m] = g

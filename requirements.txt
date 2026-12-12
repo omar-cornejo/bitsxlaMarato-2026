@@ -12,3 +12,6 @@ monai==1.4.0
 pylibjpeg==2.0.1
 pylibjpeg-libjpeg==2.2.0
 pylibjpeg-openjpeg==2.3.0
+# public-data experiments only (scripts/public_learning.py, validate_*.py)
+scikit-learn==1.5.2
+nibabel==5.2.1

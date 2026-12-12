@@ -77,7 +77,7 @@ def audit_report(report, expert_grades: dict[L.MuscleId, int]) -> dict:
             continue
         for r in s.refs:
             f = by_id[r]
-            if f.status == "assessed" and "fat_fraction" not in f.evidence:
+            if f.status == "assessed" and "fat_fraction" not in f.evidence and "grade_source" not in f.evidence:
                 unsupported += 1
                 break
     return {"omitted": omitted, "unsupported": unsupported, "sentences": len(report.sentences)}
