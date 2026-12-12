@@ -64,5 +64,5 @@ def build_payload(entry: dict, source: str = "hybrid") -> dict:
     }
 
 
-def render_case_report(entry: dict, source: str = "hybrid") -> str:
-    return render_report(build_payload(entry, source), public=True)
+def render_case_report(entry: dict, source: str = "hybrid", lang: str = "ca") -> str:
+    return render_report(build_payload(entry, source), public=True, lang=lang)

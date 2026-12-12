@@ -216,7 +216,9 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 /* Case report iframe */
 #reportDialog { width: min(1100px, 94vw); height: min(88vh, 900px); padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #fff; }
 .report-dialog { width: 100%; height: 100%; margin: 0; }
-.report-dialog header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #eef2f6; border-bottom: 1px solid #d9e0e7; }
+.report-dialog header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.report-dialog header h3 { margin-right: auto; }
+.report-dialog select { background: var(--page); color: var(--ink); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; }
 .report-dialog h3 { margin: 0; font-size: 16px; }
 .report-dialog iframe { width: 100%; height: calc(100% - 48px); border: 0; background: #fff; }
 #openReport { margin-left: 6px; }
@@ -238,16 +240,3 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 .external-dialog input[type=text] { width: 100%; padding: 8px 9px; border: 1px solid #d9e0e7; border-radius: 6px; font: inherit; }
 .external-dialog .err { color: #b3261e; min-height: 1.2em; }
 .external-dialog footer { display: flex; justify-content: flex-end; }
-
-
-/* mini-muscle */
-.btn.icon { padding: 3px 5px; display: inline-flex; align-items: center; justify-content: center; }
-.btn.icon .logo { width: 20px; height: 20px; display: block; }
-.mini-dialog { width: min(760px, 94vw); max-height: 86vh; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: auto; background: var(--surface); color: var(--ink); }
-.mini-dialog header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); position: sticky; top: 0; }
-.mini-dialog h3 { margin: 0; font-size: 16px; }
-.mini-dialog > p, .mini-dialog > div, .mini-dialog > footer { margin: 12px 16px; }
-.mini-dialog .muted { color: var(--ink-2); }
-.mini-body { white-space: pre-wrap; font: 15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-height: 80px; color: var(--ink); }
-.mini-dialog footer { display: flex; justify-content: flex-end; }
-.mini-dialog .err { color: var(--serious); }

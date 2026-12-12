@@ -7,6 +7,7 @@ from html import escape
 
 from muscledecode import labels as L
 from muscledecode.report.narrative import DISEASE_SHORT, NAMES
+from narrative_rules import TITLE, explanation_from_payload
 
 REGION_CA = {"thigh": "Cuixes", "pelvis": "Pelvis", "leg": "Cames"}
 SIDE_CA = {"R": "Dret", "L": "Esquerre"}
@@ -220,12 +221,14 @@ def _nearest_section(nearest: list[dict]) -> str:
     )
 
 
-def render_report(payload: dict, public: bool = False, generated: str | None = None) -> str:
+def render_report(payload: dict, public: bool = False, generated: str | None = None, lang: str = "ca") -> str:
     result = payload["result"]
     match = payload["match"]
     nearest = payload.get("nearest") or []
     case_id = result.get("case_id", "H_?")
     generated = generated or datetime.now().strftime("%Y-%m-%d %H:%M")
+    explanation = payload.get("explanation") or explanation_from_payload(payload, lang)
+    explanation_title = TITLE.get(lang, TITLE["ca"])
 
     summary, table = _findings(result)
     warnings = result.get("warnings") or []
@@ -291,6 +294,7 @@ table.small {{ font-size:14px; }}
 .checks ul {{ margin:4px 0 0 18px; padding:0; }}
 .checks li {{ margin:2px 0; }}
 .alert {{ background:#fff4e5; border:1px solid #f0c27a; color:#6b4300; padding:10px 12px; border-radius:8px; margin:12px 0; }}
+.explanation {{ background:#f7f9fb; border:1px solid var(--line); border-radius:8px; padding:12px 14px; white-space:pre-wrap; font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; }}
 .warnings {{ background:#fff8f7; border:1px solid #e7b4af; padding:10px 12px 10px 28px; border-radius:8px; }}
 details {{ margin-top:10px; }}
 summary {{ cursor:pointer; color:var(--accent); font-weight:600; }}
@@ -321,6 +325,9 @@ footer {{ margin-top:36px; border-top:1px solid var(--line); padding-top:12px; c
 
 <h2>Patró suggestiu</h2>
 {_pattern_section(match)}
+
+<h2>{escape(explanation_title)}</h2>
+<pre class="explanation">{escape(explanation)}</pre>
 
 {normality_html}
 

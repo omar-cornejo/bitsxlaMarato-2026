@@ -35,8 +35,7 @@ También acepta un par NIfTI + DSEG externo.
 | **Case** | Mesa de luz: esquema de músculos (R/L, color = grado), RM con la segmentación (deslizador de cortes, ← →), hipótesis de la Tabla B con signos a favor (✓) y en contra (✗), Tabla A abajo. Pasar el ratón por un músculo o un signo lo resalta en todas partes. |
 | **Reveal diagnosis** | El análisis es ciego: el diagnóstico (sugerido por el nombre de la carpeta) se destapa al final y se puede corregir. |
 | **Overview** | Aciertos top-1/top-3 y sanos (solo casos revelados), tabla de cobertura por caso (muslo/pelvis/pierna, filas UNet vs MuscleMap), matriz de confusión, heatmap de grados y PCA exploratorio. |
-| **Report** | Abre el informe HTML del caso en un iframe (misma Table A/B y normalidad). |
-| **mini-muscle** | Genera una explicación divulgativa opcional con Gemma 2B local (Ollama). Nunca sustituye al informe determinista. |
+| **Report** | Abre el informe HTML del caso en un iframe: Table A/B, normalidad y explicación determinista (reglas + plantillas) en CA/ES/EN. |
 | **Save CSV to docs/** | Guarda la Tabla A del caso en `docs/visualizer_exports/` (no va a git). |
 
 Teclado: ← → cortes, ↑ ↓ casos.
@@ -95,23 +94,18 @@ Opciones para ir más rápido: `--stride 2` y `--no-tta` (UNet v1).
 | `analysis.py` | Ejecuta UNet v1 + MuscleMap, monta Hybrid, Tabla B y los cortes para el visor |
 | `static/` | La página: HTML, CSS y JS sin librerías externas (funciona sin internet) |
 
-## mini-muscle (opcional)
+## Explicación determinista
 
-La explicación divulgativa usa **Gemma 2B** vía Ollama, en local y por CPU:
+El botón **Report** incluye una sección generada con reglas + plantillas sobre
+`muscledecode/report/narrative.py`, sin LLM:
 
-```bash
-ollama pull gemma2:2b
-ollama serve
-MUSCLEDECODE_LLM=gemma2:2b python scratch/visualizer/server.py --device cuda
-```
+- Troballes por región.
+- Patrón proximal/distal y simetría.
+- Conclusión con checks a favor/en contra.
+- Limitaciones.
 
-En el caso, pulsa **mini-muscle**. El texto:
-
-- se genera solo a partir de un JSON cerrado de hechos;
-- se valida contra músculos, cifras, enfermedades y coverage;
-- si `coverage < 0.5`, no puede concluir;
-- si falla la validación o Ollama no está, se descarta;
-- se muestra como “no validado clínicamente”.
+El selector CA/ES/EN cambia el idioma de la explicación. Si la cobertura es
+inferior al 50 %, no se genera conclusión: se marca como no interpretable.
 
 ## PCA y normalidad
 

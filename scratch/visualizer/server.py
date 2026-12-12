@@ -33,7 +33,6 @@ DOCS = ROOT / "docs"  # ignored by git: the only place the visualizer writes (Ta
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml"}
 
-from explain import explain_entry
 from report import render_case_report
 REGION_CODES = {
     "thigh": ["RF", "VL", "VI", "VM", "SA", "GR", "AM", "SM", "ST", "BL", "BB", "AL", "AB"],
@@ -51,7 +50,6 @@ class State:
         self.lock = threading.RLock()
         self.cases: dict[str, dict] = {}  # key -> {"id", "case", "final", "known", "revealed"}
         self.slices: dict[str, dict] = {}
-        self.explanations: dict[str, dict] = {}
         self.jobs: dict[str, dict] = {}
         self.order: list[str] = []
         self.worker_info: dict | None = None
@@ -358,26 +356,12 @@ def make_handler(state: State):
                         return self._json([{"key": k, "id": state.cases[k]["id"], "final": state.cases[k]["final"],
                                             "known": state.cases[k]["known"], "revealed": state.cases[k]["revealed"],
                                             "case": state.cases[k]["case"]} for k in state.order])
-                if len(parts) == 4 and parts[:2] == ["api", "cases"] and parts[3] == "explain":
-                    with state.lock:
-                        entry = state.cases.get(parts[2])
-                    if entry is None:
-                        return self._json({"error": "no such case"}, HTTPStatus.NOT_FOUND)
-                    source = q.get("source", "hybrid")
-                    cache_key = parts[2] + "|" + source
-                    with state.lock:
-                        cached = state.explanations.get(cache_key)
-                    if cached is None:
-                        cached = explain_entry(entry, source)
-                        with state.lock:
-                            state.explanations[cache_key] = cached
-                    return self._json(cached)
                 if len(parts) == 4 and parts[:2] == ["api", "cases"] and parts[3] == "report":
                     with state.lock:
                         entry = state.cases.get(parts[2])
                     if entry is None:
                         return self._json({"error": "no such case"}, HTTPStatus.NOT_FOUND)
-                    return self._html(render_case_report(entry, q.get("source", "hybrid")))
+                    return self._html(render_case_report(entry, q.get("source", "hybrid"), q.get("lang", "ca")))
                 if len(parts) == 4 and parts[:2] == ["api", "cases"] and parts[3] == "slices":
                     with state.lock:
                         sl = (state.slices.get(parts[2]) or {}).get(q.get("source", "unet"), {})
