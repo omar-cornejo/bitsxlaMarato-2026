@@ -1,0 +1,14 @@
+# Python 3.10 — CPU only. Pinned for reproducibility.
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+scipy==1.15.3
+scikit-image==0.25.2
+pydicom==3.0.2
+matplotlib==3.10.9
+pytest==9.2.0
+pyyaml==6.0.2
+torch==2.4.1+cpu
+monai==1.4.0
+pylibjpeg==2.0.1
+pylibjpeg-libjpeg==2.2.0
+pylibjpeg-openjpeg==2.3.0

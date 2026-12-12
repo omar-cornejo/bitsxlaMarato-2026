@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Block patient data, model weights and large binaries from ever being committed.
+# Install once per clone:  git config core.hooksPath scripts/hooks
+set -euo pipefail
+fail=0
+while IFS= read -r -d '' f; do
+  lower=$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')
+  case "$lower" in
+    docs/*|data/*|*/data/*)
+      echo "BLOCKED (data folder): $f"; fail=1; continue ;;
+    *.dcm|*.dicom|*.ima|*dicomdir|*.nii|*.nii.gz|*.nrrd|*.mha|*.mhd|*.npy|*.npz|*.h5|*.hdf5|*.mat)
+      echo "BLOCKED (medical image / array): $f"; fail=1; continue ;;
+    *.pt|*.pth|*.ckpt|*.safetensors|*.onnx|*.pkl|*.pickle|*.joblib|*.bin|*.gguf)
+      echo "BLOCKED (model weights): $f"; fail=1; continue ;;
+    *.csv|*.xlsx|*.xls)
+      echo "BLOCKED (table, may contain per-patient data): $f"; fail=1; continue ;;
+    *.png|*.jpg|*.jpeg|*.tif|*.tiff|*.bmp|*.gif)
+      case "$lower" in synthetic/*|docs_public/*) ;; *) echo "BLOCKED (image outside synthetic/): $f"; fail=1; continue ;; esac ;;
+    *.ipynb)
+      if git show ":$f" | grep -q '"output_type"'; then echo "BLOCKED (notebook with outputs, run nbstripout): $f"; fail=1; continue; fi ;;
+  esac
+  # DICOM magic bytes regardless of extension
+  if [ "$(git show ":$f" 2>/dev/null | head -c 132 | tail -c 4)" = "DICM" ]; then
+    echo "BLOCKED (DICOM content): $f"; fail=1; continue
+  fi
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  if [ "$size" -gt 5242880 ]; then echo "BLOCKED (>5 MB): $f"; fail=1; fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if [ "$fail" -ne 0 ]; then
+  echo "Commit aborted: patient data, weights or large binaries must not enter the repo."
+  exit 1
+fi

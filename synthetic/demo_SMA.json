@@ -1,0 +1,1498 @@
+{
+ "findings": [
+  {
+   "id": "F01",
+   "muscle": "RF",
+   "muscle_name": "rectus femoris",
+   "side": "R",
+   "status": "assessed",
+   "grade": 3,
+   "reason": null,
+   "evidence": {
+    "label": 1,
+    "slice": 0,
+    "n_pixels": 1404,
+    "area_mm2": 505.4,
+    "mean_intensity": 917.5,
+    "fat_fraction": 0.43,
+    "fat_fraction_rim": 0.484,
+    "fat_fraction_core": 0.39,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F02",
+   "muscle": "VL",
+   "muscle_name": "vastus lateralis",
+   "side": "R",
+   "status": "assessed",
+   "grade": 4,
+   "reason": null,
+   "evidence": {
+    "label": 2,
+    "slice": 0,
+    "n_pixels": 3765,
+    "area_mm2": 1355.4,
+    "mean_intensity": 1147.6,
+    "fat_fraction": 0.638,
+    "fat_fraction_rim": 0.696,
+    "fat_fraction_core": 0.587,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F03",
+   "muscle": "VI",
+   "muscle_name": "vastus intermedius",
+   "side": "R",
+   "status": "assessed",
+   "grade": 4,
+   "reason": null,
+   "evidence": {
+    "label": 3,
+    "slice": 0,
+    "n_pixels": 1321,
+    "area_mm2": 475.6,
+    "mean_intensity": 1152.9,
+    "fat_fraction": 0.643,
+    "fat_fraction_rim": 0.74,
+    "fat_fraction_core": 0.575,
+    "distribution": "rim"
+   }
+  },
+  {
+   "id": "F04",
+   "muscle": "VM",
+   "muscle_name": "vastus medialis",
+   "side": "R",
+   "status": "assessed",
+   "grade": 4,
+   "reason": null,
+   "evidence": {
+    "label": 4,
+    "slice": 0,
+    "n_pixels": 2670,
+    "area_mm2": 961.2,
+    "mean_intensity": 1264.8,
+    "fat_fraction": 0.745,
+    "fat_fraction_rim": 0.802,
+    "fat_fraction_core": 0.688,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F05",
+   "muscle": "SA",
+   "muscle_name": "sartorius",
+   "side": "R",
+   "status": "assessed",
+   "grade": 4,
+   "reason": null,
+   "evidence": {
+    "label": 5,
+    "slice": 0,
+    "n_pixels": 374,
+    "area_mm2": 134.6,
+    "mean_intensity": 1121.8,
+    "fat_fraction": 0.613,
+    "fat_fraction_rim": 0.57,
+    "fat_fraction_core": 0.777,
+    "distribution": "core"
+   }
+  },
+  {
+   "id": "F06",
+   "muscle": "GR",
+   "muscle_name": "gracilis",
+   "side": "R",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 6,
+    "slice": 0,
+    "n_pixels": 321,
+    "area_mm2": 115.6,
+    "mean_intensity": 459.3,
+    "fat_fraction": 0.016,
+    "fat_fraction_rim": 0.017,
+    "fat_fraction_core": 0.016,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F07",
+   "muscle": "AM",
+   "muscle_name": "adductor magnus",
+   "side": "R",
+   "status": "assessed",
+   "grade": 3,
+   "reason": null,
+   "evidence": {
+    "label": 7,
+    "slice": 0,
+    "n_pixels": 2064,
+    "area_mm2": 743.0,
+    "mean_intensity": 912.6,
+    "fat_fraction": 0.422,
+    "fat_fraction_rim": 0.437,
+    "fat_fraction_core": 0.437,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F08",
+   "muscle": "SM",
+   "muscle_name": "semimembranosus",
+   "side": "R",
+   "status": "assessed",
+   "grade": 1,
+   "reason": null,
+   "evidence": {
+    "label": 8,
+    "slice": 0,
+    "n_pixels": 879,
+    "area_mm2": 316.4,
+    "mean_intensity": 557.9,
+    "fat_fraction": 0.1,
+    "fat_fraction_rim": 0.117,
+    "fat_fraction_core": 0.074,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F09",
+   "muscle": "ST",
+   "muscle_name": "semitendinosus",
+   "side": "R",
+   "status": "assessed",
+   "grade": 1,
+   "reason": null,
+   "evidence": {
+    "label": 9,
+    "slice": 0,
+    "n_pixels": 634,
+    "area_mm2": 228.2,
+    "mean_intensity": 553.3,
+    "fat_fraction": 0.094,
+    "fat_fraction_rim": 0.066,
+    "fat_fraction_core": 0.151,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F10",
+   "muscle": "BL",
+   "muscle_name": "biceps femoris long head",
+   "side": "R",
+   "status": "assessed",
+   "grade": 1,
+   "reason": null,
+   "evidence": {
+    "label": 10,
+    "slice": 0,
+    "n_pixels": 1444,
+    "area_mm2": 519.8,
+    "mean_intensity": 537.8,
+    "fat_fraction": 0.082,
+    "fat_fraction_rim": 0.087,
+    "fat_fraction_core": 0.079,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F11",
+   "muscle": "BB",
+   "muscle_name": "biceps femoris short head",
+   "side": "R",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 11,
+    "slice": 0,
+    "n_pixels": 692,
+    "area_mm2": 249.1,
+    "mean_intensity": 481.3,
+    "fat_fraction": 0.034,
+    "fat_fraction_rim": 0.032,
+    "fat_fraction_core": 0.042,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F12",
+   "muscle": "AL",
+   "muscle_name": "adductor longus",
+   "side": "R",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 12,
+    "slice": 0,
+    "n_pixels": 483,
+    "area_mm2": 173.9,
+    "mean_intensity": 481.0,
+    "fat_fraction": 0.034,
+    "fat_fraction_rim": 0.05,
+    "fat_fraction_core": 0.014,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F13",
+   "muscle": "AB",
+   "muscle_name": "adductor brevis",
+   "side": "R",
+   "status": "assessed",
+   "grade": 1,
+   "reason": null,
+   "evidence": {
+    "label": 13,
+    "slice": 0,
+    "n_pixels": 185,
+    "area_mm2": 66.6,
+    "mean_intensity": 579.6,
+    "fat_fraction": 0.12,
+    "fat_fraction_rim": 0.051,
+    "fat_fraction_core": 0.275,
+    "distribution": "core"
+   }
+  },
+  {
+   "id": "F14",
+   "muscle": "RF",
+   "muscle_name": "rectus femoris",
+   "side": "L",
+   "status": "assessed",
+   "grade": 3,
+   "reason": null,
+   "evidence": {
+    "label": 14,
+    "slice": 0,
+    "n_pixels": 1301,
+    "area_mm2": 468.4,
+    "mean_intensity": 865.0,
+    "fat_fraction": 0.382,
+    "fat_fraction_rim": 0.36,
+    "fat_fraction_core": 0.425,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F15",
+   "muscle": "VL",
+   "muscle_name": "vastus lateralis",
+   "side": "L",
+   "status": "assessed",
+   "grade": 3,
+   "reason": null,
+   "evidence": {
+    "label": 15,
+    "slice": 0,
+    "n_pixels": 3356,
+    "area_mm2": 1208.2,
+    "mean_intensity": 819.0,
+    "fat_fraction": 0.338,
+    "fat_fraction_rim": 0.294,
+    "fat_fraction_core": 0.414,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F16",
+   "muscle": "VI",
+   "muscle_name": "vastus intermedius",
+   "side": "L",
+   "status": "assessed",
+   "grade": 4,
+   "reason": null,
+   "evidence": {
+    "label": 16,
+    "slice": 0,
+    "n_pixels": 1514,
+    "area_mm2": 545.0,
+    "mean_intensity": 1269.2,
+    "fat_fraction": 0.746,
+    "fat_fraction_rim": 0.803,
+    "fat_fraction_core": 0.714,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F17",
+   "muscle": "VM",
+   "muscle_name": "vastus medialis",
+   "side": "L",
+   "status": "assessed",
+   "grade": 4,
+   "reason": null,
+   "evidence": {
+    "label": 17,
+    "slice": 0,
+    "n_pixels": 2665,
+    "area_mm2": 959.4,
+    "mean_intensity": 1327.4,
+    "fat_fraction": 0.799,
+    "fat_fraction_rim": 0.855,
+    "fat_fraction_core": 0.751,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F18",
+   "muscle": "SA",
+   "muscle_name": "sartorius",
+   "side": "L",
+   "status": "assessed",
+   "grade": 3,
+   "reason": null,
+   "evidence": {
+    "label": 18,
+    "slice": 0,
+    "n_pixels": 429,
+    "area_mm2": 154.4,
+    "mean_intensity": 845.5,
+    "fat_fraction": 0.361,
+    "fat_fraction_rim": 0.387,
+    "fat_fraction_core": 0.361,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F19",
+   "muscle": "GR",
+   "muscle_name": "gracilis",
+   "side": "L",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 19,
+    "slice": 0,
+    "n_pixels": 495,
+    "area_mm2": 178.2,
+    "mean_intensity": 468.7,
+    "fat_fraction": 0.024,
+    "fat_fraction_rim": 0.015,
+    "fat_fraction_core": 0.037,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F20",
+   "muscle": "AM",
+   "muscle_name": "adductor magnus",
+   "side": "L",
+   "status": "assessed",
+   "grade": 3,
+   "reason": null,
+   "evidence": {
+    "label": 20,
+    "slice": 0,
+    "n_pixels": 1992,
+    "area_mm2": 717.1,
+    "mean_intensity": 843.5,
+    "fat_fraction": 0.358,
+    "fat_fraction_rim": 0.391,
+    "fat_fraction_core": 0.32,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F21",
+   "muscle": "SM",
+   "muscle_name": "semimembranosus",
+   "side": "L",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 21,
+    "slice": 0,
+    "n_pixels": 810,
+    "area_mm2": 291.6,
+    "mean_intensity": 465.7,
+    "fat_fraction": 0.017,
+    "fat_fraction_rim": 0.018,
+    "fat_fraction_core": 0.015,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F22",
+   "muscle": "ST",
+   "muscle_name": "semitendinosus",
+   "side": "L",
+   "status": "assessed",
+   "grade": 1,
+   "reason": null,
+   "evidence": {
+    "label": 22,
+    "slice": 0,
+    "n_pixels": 679,
+    "area_mm2": 244.4,
+    "mean_intensity": 572.1,
+    "fat_fraction": 0.111,
+    "fat_fraction_rim": 0.134,
+    "fat_fraction_core": 0.053,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F23",
+   "muscle": "BL",
+   "muscle_name": "biceps femoris long head",
+   "side": "L",
+   "status": "assessed",
+   "grade": 1,
+   "reason": null,
+   "evidence": {
+    "label": 23,
+    "slice": 0,
+    "n_pixels": 1419,
+    "area_mm2": 510.8,
+    "mean_intensity": 563.7,
+    "fat_fraction": 0.105,
+    "fat_fraction_rim": 0.083,
+    "fat_fraction_core": 0.135,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F24",
+   "muscle": "BB",
+   "muscle_name": "biceps femoris short head",
+   "side": "L",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 24,
+    "slice": 0,
+    "n_pixels": 811,
+    "area_mm2": 292.0,
+    "mean_intensity": 460.3,
+    "fat_fraction": 0.016,
+    "fat_fraction_rim": 0.018,
+    "fat_fraction_core": 0.015,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F25",
+   "muscle": "AL",
+   "muscle_name": "adductor longus",
+   "side": "L",
+   "status": "assessed",
+   "grade": 0,
+   "reason": null,
+   "evidence": {
+    "label": 25,
+    "slice": 0,
+    "n_pixels": 398,
+    "area_mm2": 143.3,
+    "mean_intensity": 464.1,
+    "fat_fraction": 0.018,
+    "fat_fraction_rim": 0.024,
+    "fat_fraction_core": 0.013,
+    "distribution": "diffuse"
+   }
+  },
+  {
+   "id": "F26",
+   "muscle": "AB",
+   "muscle_name": "adductor brevis",
+   "side": "L",
+   "status": "assessed",
+   "grade": 2,
+   "reason": null,
+   "evidence": {
+    "label": 26,
+    "slice": 0,
+    "n_pixels": 310,
+    "area_mm2": 111.6,
+    "mean_intensity": 615.7,
+    "fat_fraction": 0.152,
+    "fat_fraction_rim": 0.174,
+    "fat_fraction_core": 0.102,
+    "distribution": "diffuse"
+   }
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Right vastus lateralis: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 64%).",
+   "refs": [
+    "F02"
+   ]
+  },
+  {
+   "text": "Right vastus intermedius: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 64%).",
+   "refs": [
+    "F03"
+   ]
+  },
+  {
+   "text": "Right vastus medialis: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 74%).",
+   "refs": [
+    "F04"
+   ]
+  },
+  {
+   "text": "Right sartorius: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 61%).",
+   "refs": [
+    "F05"
+   ]
+  },
+  {
+   "text": "Left vastus intermedius: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 75%).",
+   "refs": [
+    "F16"
+   ]
+  },
+  {
+   "text": "Left vastus medialis: end-stage fatty infiltration (Mercuri 4; estimated fat fraction 80%).",
+   "refs": [
+    "F17"
+   ]
+  },
+  {
+   "text": "Right rectus femoris: severe fatty infiltration (Mercuri 3; estimated fat fraction 43%).",
+   "refs": [
+    "F01"
+   ]
+  },
+  {
+   "text": "Right adductor magnus: severe fatty infiltration (Mercuri 3; estimated fat fraction 42%).",
+   "refs": [
+    "F07"
+   ]
+  },
+  {
+   "text": "Left rectus femoris: severe fatty infiltration (Mercuri 3; estimated fat fraction 38%).",
+   "refs": [
+    "F14"
+   ]
+  },
+  {
+   "text": "Left vastus lateralis: severe fatty infiltration (Mercuri 3; estimated fat fraction 34%).",
+   "refs": [
+    "F15"
+   ]
+  },
+  {
+   "text": "Left sartorius: severe fatty infiltration (Mercuri 3; estimated fat fraction 36%).",
+   "refs": [
+    "F18"
+   ]
+  },
+  {
+   "text": "Left adductor magnus: severe fatty infiltration (Mercuri 3; estimated fat fraction 36%).",
+   "refs": [
+    "F20"
+   ]
+  },
+  {
+   "text": "Left adductor brevis: moderate fatty infiltration (Mercuri 2; estimated fat fraction 15%).",
+   "refs": [
+    "F26"
+   ]
+  },
+  {
+   "text": "Mild changes (Mercuri 1): right semimembranosus, right semitendinosus, right biceps femoris long head, right adductor brevis, left semitendinosus, left biceps femoris long head.",
+   "refs": [
+    "F08",
+    "F09",
+    "F10",
+    "F13",
+    "F22",
+    "F23"
+   ]
+  },
+  {
+   "text": "Relatively preserved (Mercuri 0): right gracilis, right biceps femoris short head, right adductor longus, left gracilis, left semimembranosus, left biceps femoris short head, left adductor longus.",
+   "refs": [
+    "F06",
+    "F11",
+    "F12",
+    "F19",
+    "F21",
+    "F24",
+    "F25"
+   ]
+  },
+  {
+   "text": "Right thigh: involvement predominates in the anterior compartment (mean Mercuri 3.8).",
+   "refs": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05"
+   ]
+  },
+  {
+   "text": "Left thigh: involvement predominates in the anterior compartment (mean Mercuri 3.4).",
+   "refs": [
+    "F14",
+    "F15",
+    "F16",
+    "F17",
+    "F18"
+   ]
+  },
+  {
+   "text": "No marked left-right asymmetry (no muscle differs by 2 or more grades).",
+   "refs": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F19",
+    "F20",
+    "F21",
+    "F22",
+    "F23",
+    "F24",
+    "F25",
+    "F26"
+   ]
+  },
+  {
+   "text": "Right vastus intermedius: peripheral (outside-in) involvement with relative central sparing (fat fraction rim 74% vs centre 57%).",
+   "refs": [
+    "F03"
+   ]
+  },
+  {
+   "text": "Right sartorius: central involvement with relative peripheral sparing (fat fraction rim 57% vs centre 78%).",
+   "refs": [
+    "F05"
+   ]
+  },
+  {
+   "text": "Right adductor brevis: central involvement with relative peripheral sparing (fat fraction rim 5% vs centre 28%).",
+   "refs": [
+    "F13"
+   ]
+  },
+  {
+   "text": "Pattern most consistent with (suggestion for the specialist, not a diagnosis): Spinal muscular atrophy types 2-3 (neurogenic) (match +1.00); RYR1-related myopathy (central core / multi-minicore) (match +0.81); Duchenne muscular dystrophy (dystrophinopathy) (match +0.45).",
+   "refs": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F14",
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F19",
+    "F20",
+    "F21",
+    "F22",
+    "F23",
+    "F24",
+    "F25"
+   ]
+  }
+ ],
+ "method": {
+  "segmentation": "GivenLabels",
+  "grading": "T1 pseudo fat fraction, per-thigh references",
+  "thresholds": [
+   0.04,
+   0.13,
+   0.3,
+   0.6
+  ],
+  "scale": "modified Mercuri 0-4",
+  "pattern_matching": "rule-based contrasts from knowledge/patterns.yaml (literature)"
+ },
+ "warnings": [],
+ "suggestions": [
+  {
+   "disease": "SMA",
+   "name": "Spinal muscular atrophy types 2-3 (neurogenic)",
+   "score": 1.0,
+   "coverage": 1.0,
+   "supporting": [
+    {
+     "text": "key sign: VL more affected than SM",
+     "refs": [
+      "F02",
+      "F08",
+      "F15",
+      "F21"
+     ]
+    },
+    {
+     "text": "key sign: VI more affected than BB",
+     "refs": [
+      "F03",
+      "F11",
+      "F16",
+      "F24"
+     ]
+    },
+    {
+     "text": "key sign: VM more affected than AL",
+     "refs": [
+      "F04",
+      "F12",
+      "F17",
+      "F25"
+     ]
+    },
+    {
+     "text": "key sign: VL more affected than GR",
+     "refs": [
+      "F02",
+      "F06",
+      "F15",
+      "F19"
+     ]
+    },
+    {
+     "text": "VL more affected than AL",
+     "refs": [
+      "F02",
+      "F12",
+      "F15",
+      "F25"
+     ]
+    },
+    {
+     "text": "VL more affected than GR",
+     "refs": [
+      "F02",
+      "F06",
+      "F15",
+      "F19"
+     ]
+    },
+    {
+     "text": "VL more affected than BB",
+     "refs": [
+      "F02",
+      "F11",
+      "F15",
+      "F24"
+     ]
+    },
+    {
+     "text": "VL more affected than SM",
+     "refs": [
+      "F02",
+      "F08",
+      "F15",
+      "F21"
+     ]
+    },
+    {
+     "text": "VI more affected than AL",
+     "refs": [
+      "F03",
+      "F12",
+      "F16",
+      "F25"
+     ]
+    },
+    {
+     "text": "VI more affected than GR",
+     "refs": [
+      "F03",
+      "F06",
+      "F16",
+      "F19"
+     ]
+    },
+    {
+     "text": "VI more affected than BB",
+     "refs": [
+      "F03",
+      "F11",
+      "F16",
+      "F24"
+     ]
+    },
+    {
+     "text": "VI more affected than SM",
+     "refs": [
+      "F03",
+      "F08",
+      "F16",
+      "F21"
+     ]
+    },
+    {
+     "text": "VM more affected than AL",
+     "refs": [
+      "F04",
+      "F12",
+      "F17",
+      "F25"
+     ]
+    },
+    {
+     "text": "VM more affected than GR",
+     "refs": [
+      "F04",
+      "F06",
+      "F17",
+      "F19"
+     ]
+    },
+    {
+     "text": "VM more affected than BB",
+     "refs": [
+      "F04",
+      "F11",
+      "F17",
+      "F24"
+     ]
+    },
+    {
+     "text": "VM more affected than SM",
+     "refs": [
+      "F04",
+      "F08",
+      "F17",
+      "F21"
+     ]
+    },
+    {
+     "text": "RF more affected than AL",
+     "refs": [
+      "F01",
+      "F12",
+      "F14",
+      "F25"
+     ]
+    },
+    {
+     "text": "RF more affected than GR",
+     "refs": [
+      "F01",
+      "F06",
+      "F14",
+      "F19"
+     ]
+    },
+    {
+     "text": "RF more affected than BB",
+     "refs": [
+      "F01",
+      "F11",
+      "F14",
+      "F24"
+     ]
+    },
+    {
+     "text": "RF more affected than SM",
+     "refs": [
+      "F01",
+      "F08",
+      "F14",
+      "F21"
+     ]
+    },
+    {
+     "text": "AM more affected than AL",
+     "refs": [
+      "F07",
+      "F12",
+      "F20",
+      "F25"
+     ]
+    },
+    {
+     "text": "AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F19",
+      "F20"
+     ]
+    },
+    {
+     "text": "AM more affected than BB",
+     "refs": [
+      "F07",
+      "F11",
+      "F20",
+      "F24"
+     ]
+    },
+    {
+     "text": "AM more affected than SM",
+     "refs": [
+      "F07",
+      "F08",
+      "F20",
+      "F21"
+     ]
+    },
+    {
+     "text": "SA more affected than AL",
+     "refs": [
+      "F05",
+      "F12",
+      "F18",
+      "F25"
+     ]
+    },
+    {
+     "text": "SA more affected than GR",
+     "refs": [
+      "F05",
+      "F06",
+      "F18",
+      "F19"
+     ]
+    },
+    {
+     "text": "SA more affected than BB",
+     "refs": [
+      "F05",
+      "F11",
+      "F18",
+      "F24"
+     ]
+    },
+    {
+     "text": "SA more affected than SM",
+     "refs": [
+      "F05",
+      "F08",
+      "F18",
+      "F21"
+     ]
+    }
+   ],
+   "against": [],
+   "refs": [
+    "Durmus et al. Muscle Nerve 2017;55:651-656 (SMA3b)",
+    "J Neurol 2020;267:898-912 (type 2 and 3 patterns, 2-45 y)",
+    "Otto et al. NMR Biomed 2020;33:e4357 (quantitative MRI)",
+    "J Neuromuscul Dis 2024;11:91-101 (nusinersen, children)",
+    "J Neurol 2025;272:271 (whole-body MRI adults)",
+    "Eur J Neurol 2026;33:e70579 (quantitative WB-MRI adults)"
+   ],
+   "caveats": [
+    "RF variable: identifiable when vasti are gone in some cohorts, among the most affected in others",
+    "SA often involved in children (score >= 2.5 in 13/18 in one cohort)",
+    "type 2 more severe than type 3; treatment cohorts (nusinersen) may differ"
+   ]
+  },
+  {
+   "disease": "RYR1",
+   "name": "RYR1-related myopathy (central core / multi-minicore)",
+   "score": 0.812,
+   "coverage": 1.0,
+   "supporting": [
+    {
+     "text": "key sign: VL more affected than RF",
+     "refs": [
+      "F01",
+      "F02",
+      "F14",
+      "F15"
+     ]
+    },
+    {
+     "text": "key sign: AM more affected than AL",
+     "refs": [
+      "F07",
+      "F12",
+      "F20",
+      "F25"
+     ]
+    },
+    {
+     "text": "key sign: VL more affected than BL",
+     "refs": [
+      "F02",
+      "F10",
+      "F15",
+      "F23"
+     ]
+    },
+    {
+     "text": "key sign: VI more affected than ST",
+     "refs": [
+      "F03",
+      "F09",
+      "F16",
+      "F22"
+     ]
+    },
+    {
+     "text": "SA more affected than RF",
+     "refs": [
+      "F01",
+      "F05",
+      "F14",
+      "F18"
+     ]
+    },
+    {
+     "text": "SA more affected than GR",
+     "refs": [
+      "F05",
+      "F06",
+      "F18",
+      "F19"
+     ]
+    },
+    {
+     "text": "SA more affected than AL",
+     "refs": [
+      "F05",
+      "F12",
+      "F18",
+      "F25"
+     ]
+    },
+    {
+     "text": "SA more affected than ST",
+     "refs": [
+      "F05",
+      "F09",
+      "F18",
+      "F22"
+     ]
+    },
+    {
+     "text": "AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F19",
+      "F20"
+     ]
+    },
+    {
+     "text": "AM more affected than AL",
+     "refs": [
+      "F07",
+      "F12",
+      "F20",
+      "F25"
+     ]
+    },
+    {
+     "text": "AM more affected than ST",
+     "refs": [
+      "F07",
+      "F09",
+      "F20",
+      "F22"
+     ]
+    },
+    {
+     "text": "VL more affected than RF",
+     "refs": [
+      "F01",
+      "F02",
+      "F14",
+      "F15"
+     ]
+    },
+    {
+     "text": "VL more affected than GR",
+     "refs": [
+      "F02",
+      "F06",
+      "F15",
+      "F19"
+     ]
+    },
+    {
+     "text": "VL more affected than AL",
+     "refs": [
+      "F02",
+      "F12",
+      "F15",
+      "F25"
+     ]
+    },
+    {
+     "text": "VL more affected than ST",
+     "refs": [
+      "F02",
+      "F09",
+      "F15",
+      "F22"
+     ]
+    },
+    {
+     "text": "VI more affected than RF",
+     "refs": [
+      "F01",
+      "F03",
+      "F14",
+      "F16"
+     ]
+    },
+    {
+     "text": "VI more affected than GR",
+     "refs": [
+      "F03",
+      "F06",
+      "F16",
+      "F19"
+     ]
+    },
+    {
+     "text": "VI more affected than AL",
+     "refs": [
+      "F03",
+      "F12",
+      "F16",
+      "F25"
+     ]
+    },
+    {
+     "text": "VI more affected than ST",
+     "refs": [
+      "F03",
+      "F09",
+      "F16",
+      "F22"
+     ]
+    },
+    {
+     "text": "VM more affected than RF",
+     "refs": [
+      "F01",
+      "F04",
+      "F14",
+      "F17"
+     ]
+    },
+    {
+     "text": "VM more affected than GR",
+     "refs": [
+      "F04",
+      "F06",
+      "F17",
+      "F19"
+     ]
+    },
+    {
+     "text": "VM more affected than AL",
+     "refs": [
+      "F04",
+      "F12",
+      "F17",
+      "F25"
+     ]
+    },
+    {
+     "text": "VM more affected than ST",
+     "refs": [
+      "F04",
+      "F09",
+      "F17",
+      "F22"
+     ]
+    }
+   ],
+   "against": [
+    {
+     "text": "SM more affected than RF",
+     "refs": [
+      "F01",
+      "F08",
+      "F14",
+      "F21"
+     ]
+    }
+   ],
+   "refs": [
+    "Jungbluth et al. Neuromuscul Disord 2004;14:785-790 (RYR1 congenital myopathies)",
+    "Klein et al. Arch Neurol, pp. 1171-1179 (muscle MRI in 37 RYR1 patients)",
+    "J Neuromuscul Dis 2021;8:657-668 (automated IMFI quantification)",
+    "Neuromuscul Disord 2025;56-57:106275 (RYR1 imaging vs clinical features)"
+   ],
+   "caveats": [
+    "dominant cases: typical selective pattern; recessive cases: more widespread",
+    "ophthalmoparesis subgroup: RF less clearly spared",
+    "overlap with SEPN1 when SA is markedly involved"
+   ]
+  },
+  {
+   "disease": "DMD",
+   "name": "Duchenne muscular dystrophy (dystrophinopathy)",
+   "score": 0.447,
+   "coverage": 1.0,
+   "supporting": [
+    {
+     "text": "key sign: AM more affected than ST",
+     "refs": [
+      "F07",
+      "F09",
+      "F20",
+      "F22"
+     ]
+    },
+    {
+     "text": "key sign: AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F19",
+      "F20"
+     ]
+    },
+    {
+     "text": "key sign: AM more affected than AL",
+     "refs": [
+      "F07",
+      "F12",
+      "F20",
+      "F25"
+     ]
+    },
+    {
+     "text": "AM more affected than GR",
+     "refs": [
+      "F06",
+      "F07",
+      "F19",
+      "F20"
+     ]
+    },
+    {
+     "text": "AM more affected than AL",
+     "refs": [
+      "F07",
+      "F12",
+      "F20",
+      "F25"
+     ]
+    },
+    {
+     "text": "AM more affected than ST",
+     "refs": [
+      "F07",
+      "F09",
+      "F20",
+      "F22"
+     ]
+    },
+    {
+     "text": "VL more affected than GR",
+     "refs": [
+      "F02",
+      "F06",
+      "F15",
+      "F19"
+     ]
+    },
+    {
+     "text": "VL more affected than AL",
+     "refs": [
+      "F02",
+      "F12",
+      "F15",
+      "F25"
+     ]
+    },
+    {
+     "text": "VL more affected than ST",
+     "refs": [
+      "F02",
+      "F09",
+      "F15",
+      "F22"
+     ]
+    },
+    {
+     "text": "VI more affected than SA",
+     "refs": [
+      "F03",
+      "F05",
+      "F16",
+      "F18"
+     ]
+    },
+    {
+     "text": "VI more affected than GR",
+     "refs": [
+      "F03",
+      "F06",
+      "F16",
+      "F19"
+     ]
+    },
+    {
+     "text": "VI more affected than AL",
+     "refs": [
+      "F03",
+      "F12",
+      "F16",
+      "F25"
+     ]
+    },
+    {
+     "text": "VI more affected than ST",
+     "refs": [
+      "F03",
+      "F09",
+      "F16",
+      "F22"
+     ]
+    },
+    {
+     "text": "VM more affected than SA",
+     "refs": [
+      "F04",
+      "F05",
+      "F17",
+      "F18"
+     ]
+    },
+    {
+     "text": "VM more affected than GR",
+     "refs": [
+      "F04",
+      "F06",
+      "F17",
+      "F19"
+     ]
+    },
+    {
+     "text": "VM more affected than AL",
+     "refs": [
+      "F04",
+      "F12",
+      "F17",
+      "F25"
+     ]
+    },
+    {
+     "text": "VM more affected than ST",
+     "refs": [
+      "F04",
+      "F09",
+      "F17",
+      "F22"
+     ]
+    },
+    {
+     "text": "RF more affected than GR",
+     "refs": [
+      "F01",
+      "F06",
+      "F14",
+      "F19"
+     ]
+    },
+    {
+     "text": "RF more affected than AL",
+     "refs": [
+      "F01",
+      "F12",
+      "F14",
+      "F25"
+     ]
+    },
+    {
+     "text": "RF more affected than ST",
+     "refs": [
+      "F01",
+      "F09",
+      "F14",
+      "F22"
+     ]
+    }
+   ],
+   "against": [
+    {
+     "text": "AM more affected than SA",
+     "refs": [
+      "F05",
+      "F07",
+      "F18",
+      "F20"
+     ]
+    },
+    {
+     "text": "BL more affected than SA",
+     "refs": [
+      "F05",
+      "F10",
+      "F18",
+      "F23"
+     ]
+    },
+    {
+     "text": "RF more affected than SA",
+     "refs": [
+      "F01",
+      "F05",
+      "F14",
+      "F18"
+     ]
+    },
+    {
+     "text": "SM more affected than SA",
+     "refs": [
+      "F05",
+      "F08",
+      "F18",
+      "F21"
+     ]
+    },
+    {
+     "text": "key sign: BL more affected than SA",
+     "refs": [
+      "F05",
+      "F10",
+      "F18",
+      "F23"
+     ]
+    }
+   ],
+   "refs": [
+    "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)",
+    "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)",
+    "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)",
+    "Xie et al. Orphanet J Rare Dis 2019;14:250 (DGC-related dystrophies)"
+   ],
+   "caveats": [
+    "AM affected first (before 2 y), then BL; quadriceps and SM from about 5-6 y",
+    "after about 7 y fatty infiltration becomes diffuse and the spared muscles are also affected",
+    "trefoil-with-single-fruit sign is rare in sarcoglycanopathies and LGMD2I (FKRP), which show a concentric pattern instead"
+   ]
+  }
+ ],
+ "suggestion_note": null
+}

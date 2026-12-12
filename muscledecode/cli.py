@@ -1,0 +1,137 @@
+"""Command line entry point. Every command seals the process first.
+
+    python -m muscledecode.cli inspect --dir CASES_FOLDER [--check-pixels]
+    python -m muscledecode.cli template > grades.csv
+    python -m muscledecode.cli classify --csv grades.csv
+    python -m muscledecode.cli evaluate --dir CASES_ROOT [--summary-only]
+    python -m muscledecode.cli diagnose --dir CASES_ROOT [--show]
+    python -m muscledecode.cli view --dir FOLDER     (windows only, nothing saved)
+    python -m muscledecode.cli run --dicom SLICE.dcm --synthetic-seed 3
+
+Seals the process first (no disk writes, no network), reads the DICOM
+read-only, and prints the JSON report to stdout. Nothing is written to disk.
+
+Until the F1 segmentation model exists, labels come from the synthetic
+phantom with the given seed (only valid for synthetic DICOMs).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="muscledecode")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    run = sub.add_parser("run", help="analyse one DICOM slice (sealed)")
+    run.add_argument("--dicom", required=True)
+    run.add_argument("--synthetic-seed", type=int, required=True)
+    run.add_argument("--synthetic-pattern", default="random")
+    run.add_argument("--synthetic-truncate", type=int, default=0)
+    run.add_argument("--text", action="store_true", help="print text report instead of JSON")
+    ins = sub.add_parser("inspect", help="aggregate description of a cases folder (no identifiers)")
+    ins.add_argument("--dir", required=True)
+    ins.add_argument("--check-pixels", action="store_true", help="also look for burned-in text (slower)")
+    ins.add_argument("--list-flagged", action="store_true", help="print paths of flagged files (local use only)")
+    sub.add_parser("template", help="print an empty grades CSV header")
+    cls = sub.add_parser("classify", help="pattern suggestions from expert Mercuri grades (CSV)")
+    cls.add_argument("--csv", required=True)
+    cls.add_argument("--summary-only", action="store_true", help="only aggregate agreement, no per-case lines")
+    ev = sub.add_parser("evaluate", help="segment + grade + classify every case in ROOT/<disease>/...")
+    ev.add_argument("--dir", required=True)
+    ev.add_argument("--models", default=None, help="folder with the MuscleMap thigh model (.pth + .json)")
+    ev.add_argument("--summary-only", action="store_true")
+    dg = sub.add_parser("diagnose", help="technical description of each case (debug segmentation)")
+    dg.add_argument("--dir", required=True)
+    dg.add_argument("--models", default=None)
+    dg.add_argument("--show", action="store_true", help="show the segmentation in a window (nothing saved)")
+    vw = sub.add_parser("view", help="look at each series (coronal reconstruction + axial slices), nothing saved")
+    vw.add_argument("--dir", required=True)
+    args = ap.parse_args(argv)
+
+    if args.cmd == "view":
+        import matplotlib
+
+        matplotlib.use("TkAgg")
+        import matplotlib.pyplot  # noqa: F401  (load fonts before sealing)
+    if args.cmd == "diagnose" and args.show:
+        import matplotlib
+
+        matplotlib.use("TkAgg")
+        import matplotlib.pyplot  # noqa: F401  (load fonts before sealing)
+        import torch  # noqa: F401
+        import monai  # noqa: F401
+    elif args.cmd in ("evaluate", "diagnose"):
+        # MONAI imports matplotlib, which writes a config dir and a font cache
+        # in HOME. Plotting is not needed here, so make matplotlib unavailable.
+        sys.modules["matplotlib"] = None
+        import torch  # noqa: F401  (import before sealing: torch probes the system at import time)
+        import monai  # noqa: F401
+
+    from muscledecode.security import guard
+
+    guard.install()
+
+    if args.cmd == "view":
+        from muscledecode.app.viewer import show
+
+        show(args.dir)
+        return 0
+    if args.cmd == "inspect":
+        from muscledecode.inspect_cases import inspect
+
+        sys.stdout.write(inspect(args.dir, args.check_pixels, args.list_flagged) + "\n")
+        return 0
+    if args.cmd == "template":
+        from muscledecode.knowledge.from_grades import columns
+
+        sys.stdout.write(",".join(["case", "diagnosis"] + columns()) + "\n")
+        return 0
+    if args.cmd in ("evaluate", "diagnose"):
+        from muscledecode.case import diagnose_folder, evaluate_folder
+        from muscledecode.segment.musclemap import MuscleMapSegmenter, model_dir, weights_available
+
+        if args.models:
+            import os
+            os.environ["MUSCLEDECODE_MODELS"] = args.models
+        from muscledecode.segment.musclemap import model_problems
+
+        for msg in model_problems():
+            sys.stderr.write(f"WARNING: {msg}\n")
+        if not weights_available():
+            sys.stderr.write(f"MuscleMap weights not found in {model_dir()}.\n"
+                             "Download contrast_agnostic_wholebody_model.pth and .json from "
+                             "https://zenodo.org/records/21929873 (whole body, preferred) or "
+                             "contrast_agnostic_thigh_model.* from https://zenodo.org/records/19633000 "
+                             "into that folder.\n")
+            return 2
+        seg = MuscleMapSegmenter()
+        sys.stdout.write(f"segmentation model: {seg.name}\n")
+        if args.cmd == "diagnose":
+            diagnose_folder(args.dir, seg, show=args.show, log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
+            return 0
+        evaluate_folder(args.dir, seg, show_cases=not args.summary_only,
+                        log=lambda t: sys.stdout.write(t + "\n") and sys.stdout.flush())
+        return 0
+    if args.cmd == "classify":
+        from muscledecode.knowledge.from_grades import classify_csv
+
+        sys.stdout.write(classify_csv(args.csv, show_cases=not args.summary_only) + "\n")
+        return 0
+
+    from muscledecode.dicomio.reader import read_slice
+    from muscledecode.pipeline import analyse
+    from muscledecode.segment.base import GivenLabels
+    from muscledecode.synthetic.phantom import make_phantom
+
+    sl = read_slice(args.dicom)
+    ph = make_phantom(args.synthetic_seed, args.synthetic_pattern, truncate_px=args.synthetic_truncate)
+    res = analyse(sl.image, sl.spacing, GivenLabels(ph.muscle_labels), burned_in_tag=sl.burned_in_annotation)
+    out = res.report.text() if args.text else json.dumps(res.report.to_dict(), indent=1)
+    sys.stdout.write(out + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

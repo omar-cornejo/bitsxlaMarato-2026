@@ -1,0 +1,62 @@
+import json
+
+from muscledecode import labels as L
+from muscledecode.eval.metrics import audit_report, grade_agreement
+from muscledecode.pipeline import analyse
+from muscledecode.qc import rules
+from muscledecode.segment.base import GivenLabels
+from muscledecode.synthetic.phantom import make_phantom
+
+
+def _run(**kw):
+    ph = make_phantom(**kw)
+    return ph, analyse(ph.image, ph.spacing, GivenLabels(ph.muscle_labels))
+
+
+def test_grading_agrees_with_ground_truth():
+    ref, pred = [], []
+    for seed in range(10):
+        ph, res = _run(seed=seed, pattern="random")
+        for m, me in res.measures.items():
+            ref.append(ph.grades[m]); pred.append(me.grade)
+    ag = grade_agreement(ref, pred)
+    assert ag["kappa_quadratic"] > 0.95 and ag["within_1"] > 0.98
+
+
+def test_report_is_fully_traceable():
+    ph, res = _run(seed=2, pattern="posterior_predominant")
+    a = audit_report(res.report, ph.grades)
+    assert a == {"omitted": 0, "unsupported": 0, "sentences": len(res.report.sentences)}
+    ids = {f.id for f in res.report.findings}
+    for s in res.report.sentences:
+        assert s.refs and set(s.refs) <= ids
+    # every muscle is reported: graded or unable to assess, with its label
+    assert len(res.report.findings) == len(L.ALL_MUSCLES)
+    json.dumps(res.report.to_dict())
+
+
+def test_preserved_muscles_listed():
+    _, res = _run(seed=4, pattern="posterior_predominant")
+    assert any(s.text.startswith("Relatively preserved") for s in res.report.sentences)
+
+
+def test_cropped_fov_gives_unable_to_assess():
+    ph, res = _run(seed=21, pattern="posterior_predominant", truncate_px=70)
+    unable = [f for f in res.report.findings if f.status == "unable to assess"]
+    assert unable, "cropped muscles must be 'unable to assess'"
+    assert all(f.side == "L" for f in unable)  # crop is on the patient's left
+    assert any("unable to assess" in s.text for s in res.report.sentences)
+
+
+def test_uncropped_has_no_unable():
+    _, res = _run(seed=21, pattern="posterior_predominant")
+    assert all(q.assessable for q in res.qc.values())
+
+
+def test_burned_in_text_flag():
+    ph = make_phantom(1)
+    assert not rules.burned_in_text_suspect(ph.image)
+    img = ph.image.copy()
+    img[5:25:3, 5:60] = img.max()  # fake text lines in the top-left corner
+    assert rules.burned_in_text_suspect(img)
+    assert rules.burned_in_text_suspect(ph.image, "YES")

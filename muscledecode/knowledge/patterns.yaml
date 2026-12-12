@@ -1,0 +1,227 @@
+# Thigh muscle involvement patterns described in the literature (mid-thigh, T1 MRI).
+# Built from the reference articles provided by the organisers. Each entry
+# summarises (paraphrases) what the cited papers report; it is a SUGGESTION
+# aid for the specialist, never a diagnosis.
+#
+# Muscle codes: RF VL VI VM SA GR AM SM ST BL BB (see muscledecode/labels.py)
+# plus AL = adductor longus, AB = adductor brevis (NOT yet in the label set,
+# but a key discriminator in many patterns).
+#
+# Fields:
+#   involved: muscles typically affected (most characteristic first)
+#   spared:   muscles typically relatively preserved
+#   early:    muscles affected first / in mild cases
+#   key_contrasts: [A, B] pairs where A is expected clearly more affected than B
+#   distribution:  intramuscular pattern per muscle: rim (peripheral) or core (central)
+#   signs:    named signs or intramuscular distributions
+#   caveats:  stage, age or subtype effects that change the pattern
+
+DMD:
+  name: Duchenne muscular dystrophy (dystrophinopathy)
+  involved: [AM, BL, VL, VI, VM, RF, SM]
+  spared: [SA, GR, AL, ST]
+  early: [AM, BL]
+  key_contrasts: [[AM, ST], [BL, ST], [AM, GR], [BL, SA], [AM, AL]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "trefoil with single fruit: SA, GR and AL (trefoil) and ST (single fruit) relatively spared; AM and BL most severe; quadriceps intermediate"
+  caveats:
+    - "AM affected first (before 2 y), then BL; quadriceps and SM from about 5-6 y"
+    - "after about 7 y fatty infiltration becomes diffuse and the spared muscles are also affected"
+    - "trefoil-with-single-fruit sign is rare in sarcoglycanopathies and LGMD2I (FKRP), which show a concentric pattern instead"
+  refs:
+    - "Eur J Radiol 2015;84:1992-1998 (trefoil with single fruit sign, 166 dystrophinopathies)"
+    - "Neuromuscul Disord 2015;25:375-380 (progression in 171 DMD boys)"
+    - "Neuromuscul Disord 2016;26:768-774 (pattern in 50 DMD children)"
+    - "Xie et al. Orphanet J Rare Dis 2019;14:250 (DGC-related dystrophies)"
+
+COL6:
+  name: Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)
+  involved: [VL, VI, VM, RF, BL, SM, AM]
+  spared: [SA, GR, AL]
+  early: [VL, RF]
+  key_contrasts: [[VL, SA], [VL, GR], [VI, AL]]  # first more affected than second
+  distribution: {VL: rim, RF: core}
+  signs:
+    - "outside-in / sandwich / rolled cake: peripheral rim of fat in VL (and other vasti, hamstrings) with central sparing"
+    - "central shadow / target / central cloud: abnormal signal around the central fascia of RF"
+    - "tiger-like striped signal on whole-body MRI is very specific"
+  caveats:
+    - "Ullrich: more diffuse involvement but still relative sparing of SA, GR, AL"
+    - "Bethlem: vasti most affected, rim pattern most striking"
+    - "requires intramuscular distribution features, not only the mean grade per muscle"
+  refs:
+    - "Neuromuscul Disord 2005;15:303-310 (UCMD and Bethlem)"
+    - "Neuromuscul Disord 2003;13:554-558 (Ullrich phenotype)"
+    - "Mercuri et al. Eur J Paediatr Neurol 2002;6:309-314 (Bethlem family)"
+    - "Fu et al. Chin Med J 2016;129:1811 (target and sandwich signs)"
+    - "Neuromuscul Disord 2023;33:371-381"
+    - "Brain 2025;148:3215-3227 (COL6A1 c.930+189C>T)"
+    - "J Neuromuscul Dis, NIH manuscript 1751398 (COL6-RD vs DMD, quantitative MRI)"
+    - "BMJ Case Rep 2013 (Bethlem MRI)"
+    - "Neuromuscul Disord 2012;22:S68-S84 (whole-body MRI, Garches protocol)"
+
+LAMA2:
+  name: LAMA2-related muscular dystrophy (MDC1A / LGMDR23)
+  involved: [AM, BL, VI, RF, VL, VM, ST, SM]
+  spared: [AL, GR, SA, BB]
+  early: [AM, BL]
+  key_contrasts: [[AM, AL], [BL, BB], [AM, GR], [VI, SA]]  # first more affected than second
+  distribution: {VL: core, BL: core}
+  signs:
+    - "MDC1A: diffuse severe infiltration, often central with peripheral sparing (opposite to COL6)"
+    - "mild / adult cases: peripheral involvement with central sparing, collagen VI-like"
+  caveats:
+    - "LGMDR23 (milder): AM and BL selectively and first affected at mid-thigh"
+    - "anterior compartment involvement homogeneous (vasti and RF similar)"
+    - "late stages: the key is the negative fingerprint (GR, SA, AL preserved)"
+  refs:
+    - "Neuromuscul Disord 2021;31:1144-1153 (thigh MRI in 17 LAMA2-MD)"
+    - "J Neurol 2022;269:2414-2429 (whole-body MRI, early and late onset)"
+    - "Neuromuscul Disord 2021;31:814-823 (whole-body MRI in merosin-deficient CMD)"
+    - "Neuromuscul Disord 2017;27:170-174 (adult LGMD brothers)"
+    - "Tan et al. Orphanet J Rare Dis 2021;16:319 (natural history, 130 patients)"
+
+LMNA:
+  name: LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B)
+  involved: [SM, BL, AM, VL, VI, VM, BB, AL]
+  spared: [RF, GR, SA, ST]
+  early: [SM, BL, AM]
+  key_contrasts: [[SM, RF], [BL, BB], [VL, RF], [AM, GR]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "posterior thigh more affected than anterior"
+    - "vasti affected with relative sparing of RF (RF often hypertrophic)"
+    - "BL more infiltrated than BB; VL infiltrated medially first"
+    - "SA and GR may be atrophic but keep normal signal"
+  caveats:
+    - "early L-CMD: vasti not yet prominent"
+    - "EDMD2 young ambulant patients: thighs may be near normal (calf: medial gastrocnemius)"
+    - "EMD (X-linked EDMD) gives a similar pattern"
+  refs:
+    - "Gomez-Andres et al. Muscle Nerve 2016 (paediatric laminopathies WB-MRI fingerprint vs SEPN1)"
+    - "Lin et al. Chin Med J 2018;131:1472 (LMNA subtypes)"
+    - "Neuromuscul Disord 2016;26:33-40 (EMD vs LMNA, 42 patients)"
+    - "Mercuri et al. Neuropediatrics 2002;33:10-14 (EDMD2)"
+
+SEPN1:
+  name: SELENON (SEPN1)-related myopathy (rigid spine)
+  involved: [SA, SM, AM, BL, BB, VL]
+  spared: [RF, GR, AL, ST]
+  early: [SA, SM]
+  key_contrasts: [[SA, GR], [SM, ST], [AM, AL], [BL, RF]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "selective sartorius involvement with gracilis sparing (SA vs GR contrast)"
+    - "marked semimembranosus atrophy (may be hard to distinguish from fat)"
+  caveats:
+    - "selective in early phases, more diffuse later, but SA vs GR contrast persists"
+    - "thigh pattern overlaps with RYR1; BF is among the most affected in SEPN1 but relatively spared in RYR1 central core disease"
+    - "atrophy (volume) matters, not only fat signal"
+  refs:
+    - "Hankiewicz et al. Muscle Nerve 2015 (WB-MRI in SEPN1-RM)"
+    - "Neuromuscul Disord 2002;12:631-638 (RSMD1, six cases)"
+    - "J Neurol Sci 2011;300:107-113 (SEPN1 series)"
+    - "Muscle Nerve, SELENON spatiotemporal fat replacement study"
+    - "Front Genet 2022;13:825793"
+    - "Front Neurol 2021;12:766942"
+
+RYR1:
+  name: RYR1-related myopathy (central core / multi-minicore)
+  involved: [VL, VI, VM, SA, AM, SM]
+  spared: [RF, GR, AL, ST]
+  early: [SA, AM]
+  key_contrasts: [[VL, RF], [AM, AL], [VL, BL], [VI, ST]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "vasti more affected than RF (anterior accentuation)"
+    - "AL spared or mildly involved vs AM more involved"
+    - "GR and RF may be hypertrophic"
+  caveats:
+    - "dominant cases: typical selective pattern; recessive cases: more widespread"
+    - "ophthalmoparesis subgroup: RF less clearly spared"
+    - "overlap with SEPN1 when SA is markedly involved"
+  refs:
+    - "Jungbluth et al. Neuromuscul Disord 2004;14:785-790 (RYR1 congenital myopathies)"
+    - "Klein et al. Arch Neurol, pp. 1171-1179 (muscle MRI in 37 RYR1 patients)"
+    - "J Neuromuscul Dis 2021;8:657-668 (automated IMFI quantification)"
+    - "Neuromuscul Disord 2025;56-57:106275 (RYR1 imaging vs clinical features)"
+
+TPM3:
+  name: TPM3-related myopathy (nemaline myopathy / CFTD)
+  involved: [BL, BB, AM, VL, VM]
+  spared: [RF, AL, GR]
+  early: [BL]
+  key_contrasts: [[BL, RF], [AM, AL], [BL, GR]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "diffuse thigh involvement with BF and AM most affected"
+  caveats:
+    - "other nemaline genotypes differ: NEB spares the thigh (distal pattern); ACTA1 vasti, SA and BF with adductor and GR sparing"
+    - "few patients reported"
+  refs:
+    - "Perry et al. Ann Clin Transl Neurol 2023;10:1219 (nemaline myopathy MRI patterns)"
+    - "Neuromuscul Disord 2020;30:54-58 (TPM3 CFTD case report)"
+    - "Int J Mol Sci 2022;23:11995 (Brazilian nemaline myopathy cohort)"
+
+TTN:
+  name: Recessive / congenital titinopathy (TTN)
+  involved: [ST, SM, BL, VL, VI, VM, RF]
+  spared: [AM, AL, SA, GR]
+  early: [ST]
+  key_contrasts: [[ST, SM], [ST, BL], [ST, AM]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "semitendinosus sign: ST more involved than SM and BF (especially its upper portion)"
+  caveats:
+    - "present early and in mild phenotypes; also visible on ultrasound"
+    - "adductors, SA and GR spared or hypertrophied"
+  refs:
+    - "Hayes et al. J Neuromuscul Dis 2024;11:1211-1220 (semitendinosus sign)"
+    - "Yu et al. Ann Clin Transl Neurol 2019;6:1311 (congenital titinopathy MRI)"
+    - "Oates et al. Ann Neurol 2018;83:1105 (congenital titinopathy)"
+    - "Acta Neuropathol 2021;141:431-453 (TTN missense variants)"
+    - "Thieme 2022, article a-1859-0800 (TTN c.39974-11T>G arthrogryposis)"
+    - "Int J Mol Sci 2024;25:12994 (metatranscript-only exons)"
+
+SMA:
+  name: Spinal muscular atrophy types 2-3 (neurogenic)
+  involved: [VL, VI, VM, RF, AM, SA]
+  spared: [AL, GR, BB, SM]
+  early: [VL, VI, VM]
+  key_contrasts: [[VL, SM], [VI, BB], [VM, AL], [VL, GR]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "quadriceps (vasti) predominantly involved; hamstrings and adductors relatively preserved"
+    - "marked atrophy (neurogenic), not only fat replacement"
+  caveats:
+    - "RF variable: identifiable when vasti are gone in some cohorts, among the most affected in others"
+    - "SA often involved in children (score >= 2.5 in 13/18 in one cohort)"
+    - "type 2 more severe than type 3; treatment cohorts (nusinersen) may differ"
+  refs:
+    - "Durmus et al. Muscle Nerve 2017;55:651-656 (SMA3b)"
+    - "J Neurol 2020;267:898-912 (type 2 and 3 patterns, 2-45 y)"
+    - "Otto et al. NMR Biomed 2020;33:e4357 (quantitative MRI)"
+    - "J Neuromuscul Dis 2024;11:91-101 (nusinersen, children)"
+    - "J Neurol 2025;272:271 (whole-body MRI adults)"
+    - "Eur J Neurol 2026;33:e70579 (quantitative WB-MRI adults)"
+
+TK2:
+  name: Thymidine kinase 2 deficiency (mitochondrial myopathy)
+  involved: [SA, GR, AM, ST, SM, BL]
+  spared: [VL, VI, VM, RF]
+  early: [SA, GR]
+  key_contrasts: [[SA, VL], [GR, VM], [ST, VI]]  # first more affected than second
+  distribution: {}
+  signs:
+    - "antero-medial thigh (SA, GR) with gluteus maximus; quadriceps relatively spared"
+  caveats:
+    - "evidence mostly in adult / late-onset TK2d; childhood-onset data scarce (AM among most affected)"
+    - "one childhood case reported SA, GR and ST spared: pattern not fully consistent in children"
+  refs:
+    - "J Neurol 2022;269:3550-3562 (late-onset TK2d pattern)"
+    - "J Inherit Metab Dis 2026;49 (late-onset TK2d natural history)"
+    - "J Cachexia Sarcopenia Muscle 2026;17:e70380 (quantitative fat fraction, mitochondrial myopathies)"
+    - "Congresso Brasileiro de Neurologia 2026 abstract, doi 10.65034/ANPAbstract_CBN260311 (whole-body MRI childhood-onset TK2d)"
+    - "Neuromuscul Disord 2016;26:S178 (abstract, late-onset TK2)"
+    - "J Neurol Sci, NIH manuscript 1880064 (TK2 depletion case, 10-y follow-up)"

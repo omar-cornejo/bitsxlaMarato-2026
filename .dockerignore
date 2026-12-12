@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!pyproject.toml
+!muscledecode/**
+!models/musclemap/**
+muscledecode/**/__pycache__
