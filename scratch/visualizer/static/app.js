@@ -686,10 +686,16 @@ function init() {
   $("onlyAssessed").onchange = function () { var c = current(); if (c) renderTableA(c); };
   $("miniBtn").onclick = function (e) {
     e.preventDefault(); var c = current(); if (!c) return;
-    $("miniBody").textContent = "Generant amb mini-muscle…";
+    var t0 = Date.now();
+    $("miniBody").textContent = "Generant amb mini-muscle… 0 s (pot trigar 1–2 min en CPU)";
     $("miniError").textContent = "";
     $("miniDialog").showModal();
+    var timer = setInterval(function () {
+      if (!$("miniDialog").open) { clearInterval(timer); return; }
+      $("miniBody").textContent = "Generant amb mini-muscle… " + Math.round((Date.now() - t0) / 1000) + " s (pot trigar 1–2 min en CPU)";
+    }, 1000);
     api("/api/cases/" + encodeURIComponent(c.key) + "/explain?source=" + encodeURIComponent(S.source)).then(function (r) {
+      clearInterval(timer);
       if (!r || !r.ok) {
         $("miniBody").textContent = "";
         var msg = (r && (r.error || "Error")) + (r && r.details ? " · " + r.details.join("; ") : "");
@@ -698,6 +704,7 @@ function init() {
       }
       $("miniBody").textContent = r.text;
     }).catch(function (err) {
+      clearInterval(timer);
       $("miniBody").textContent = "";
       $("miniError").textContent = String(err);
     });

@@ -176,7 +176,7 @@ def _call_ollama(prompt: str, model: str = MODEL, host: str = HOST) -> str:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=180) as r:
         data = json.loads(r.read().decode("utf-8"))
     return str(data.get("response", "")).strip()
 
