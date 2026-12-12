@@ -89,3 +89,29 @@ def test_fat_suppressed_series_is_flagged_not_graded():
     stir[ph.labels == 0] = ph.image[ph.labels == 0]
     p_fs, w_fs = run(stir)
     assert p_fs["fat_suppressed"] and any("fat-suppressed" in w for w in w_fs)
+
+
+def test_low_fat_muscle_contrast_is_detected():
+    """Infant-like T1 (fat barely brighter than muscle): the region contrast falls below the grading
+    minimum, so the region is reported 'unable to assess' instead of producing inflated fat fractions."""
+    import numpy as np
+
+    from muscledecode.case import MIN_GRADING_CONTRAST, _region_pass, _SegCache
+    from muscledecode.dicomio.reader import Slice
+    from muscledecode.dicomio.series import Volume
+
+    ph = make_phantom(seed=3, pattern="normal")
+
+    class Fixed:
+        def predict(self, image, spacing, iop=None):
+            return ph.muscle_labels, {}
+
+    def contrast(img):
+        vol = Volume([Slice(img, ph.spacing, float(k), None, "x") for k in range(4)], (1, 0, 0, 0, 1, 0), "x")
+        p = _region_pass(vol, _SegCache(Fixed()), L.THIGH_CODES, [])
+        return float(np.median(p["contrasts"]))
+
+    assert contrast(ph.image) >= MIN_GRADING_CONTRAST
+    lean = float(np.median(ph.image[ph.muscle_labels > 0]))
+    flat = np.where(ph.labels > 0, lean + (ph.image - lean) * 0.15, ph.image).astype(np.float32)
+    assert 1.0 < contrast(flat) < MIN_GRADING_CONTRAST

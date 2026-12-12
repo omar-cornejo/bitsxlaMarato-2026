@@ -29,6 +29,10 @@ QUICK_SLICES = 6  # per candidate series, to pick the one that shows the thigh
 MAX_CANDIDATES = 5
 FEMUR_MIN_PX = 50
 FAT_MUSCLE_MIN_RATIO = 1.3  # on T1, subcutaneous fat is much brighter than muscle
+# pseudo fat fraction = (I - muscle) / (fat - muscle): a 10 % error in muscle signal (coil, partial volume)
+# becomes 0.1 / (contrast - 1) in fat fraction. Below 1.8 that is > 0.125, about one Mercuri grade:
+# the region is "unable to assess" (seen in a 1-year-old healthy child; public T1 subjects are all >= 1.88)
+MIN_GRADING_CONTRAST = 1.8
 MIN_REGION_MUSCLES = {"thigh": 4, "pelvis": 2, "leg": 3}  # quick scan: below this -> region not in series
 MIN_DISTINCT_MUSCLES_FOR_SUGGESTION = 10  # sides merged. Public simulation: with <= 8 muscles the
 # rules are at chance (TTN top-3 15% in TTN patients vs 14% others); with 10: 35% vs 10%; all: 58% vs 5%
@@ -322,6 +326,16 @@ def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict
                     qc[m] = QCResult(False, "only a fat-suppressed series shows this region: fat cannot be graded")
             regions_info[r] = {"series": info.description, "slices": 0, "assessed": 0, "fat_suppressed": True}
             continue
+        contrast = float(np.median(p["contrasts"])) if p["contrasts"] else float("nan")
+        if contrast == contrast and contrast < MIN_GRADING_CONTRAST:
+            why = (f"fat/muscle contrast too low for reliable T1 grading ({contrast:.2f} < {MIN_GRADING_CONTRAST}; "
+                   "young child, coil edge or partial volume)")
+            for m in L.ALL_MUSCLES:
+                if m.code in codes:
+                    qc[m] = QCResult(False, why)
+            warnings.append(f"{r}: {why}: region not graded.")
+            regions_info[r] = {"series": info.description, "slices": 0, "assessed": 0, "low_contrast": True}
+            continue
         _aggregate(p["ffs"], codes, measures, qc, f"not reliably segmented ({r})",
                    z_of=lambda i, v=vol: v.slices[i].position_z, mreasons=p["mreasons"])
         reasons.update(p["reasons"]); contrasts += p["contrasts"]
@@ -340,15 +354,20 @@ def _analyse_case_once(series: dict, segmenter) -> tuple[CaseResult | None, dict
     return res, regions_info
 
 
+CONTROL_FOLDERS = {"HEALTHY", "CONTROL", "CONTROLS", "NORMAL", "SANO", "SANOS", "SANS", "SA"}
+
+
 def evaluate_folder(root: str | Path, segmenter, show_cases: bool = True, log=print, explain: str | None = None,
                     only: str | None = None) -> dict:
-    """root/<disease>/... : every study below a disease folder is one case."""
+    """root/<disease>/... : every study below a disease folder is one case.
+    A folder named healthy/control/sano/sans holds healthy children: there the right answer is no suggestion."""
     from muscledecode.dicomio.series import scan
 
     known = set(load_patterns())
     D = sorted(known)
     cm = np.zeros((len(D), len(D) + 1), int)  # last column: no suggestion
     rows = []
+    controls = []  # (suggestion given?, abstained for too few muscles?, gate note) for healthy children
     skipped = Counter()
     for sub in sorted(Path(root).iterdir()):
         if not sub.is_dir():
@@ -356,7 +375,7 @@ def evaluate_folder(root: str | Path, segmenter, show_cases: bool = True, log=pr
         dx = sub.name.upper()
         if only and dx not in {x.strip().upper() for x in only.split(",")}:
             continue
-        if dx not in known:
+        if dx not in known and dx not in CONTROL_FOLDERS:
             skipped[f"folder not in knowledge base"] += 1
             continue
         studies = scan(sub)
@@ -378,10 +397,14 @@ def evaluate_folder(root: str | Path, segmenter, show_cases: bool = True, log=pr
                 continue
             res.regions_info = regions_info
             top = [c.disease for c in res.candidates[:3]]
-            if not top:
-                skipped["abstained: too few muscles assessed"] += 1
-            rows.append((dx, top, res))
-            cm[D.index(dx), D.index(top[0]) if top else len(D)] += 1
+            if dx in CONTROL_FOLDERS:
+                too_few = (res.note or "").startswith("Only ")
+                controls.append((bool(top), too_few))
+            else:
+                if not top:
+                    skipped["abstained: too few muscles assessed"] += 1
+                rows.append((dx, top, res))
+                cm[D.index(dx), D.index(top[0]) if top else len(D)] += 1
             if show_cases:
                 g = {f"{m.code}{m.side}": me.grade for m, me in res.measures.items()}
                 n_ok = sum(q.assessable for q in res.qc.values())
@@ -417,6 +440,7 @@ def evaluate_folder(root: str | Path, segmenter, show_cases: bool = True, log=pr
         f"x2.2: {sum(1 for r in q if getattr(r, 'scale', 1.0) == 2.2)})",
         f"  cases with a fat-suppression warning: {sum(any('fat-suppressed' in w for w in r.warnings) for r in q)}",
         *[f"  {rg} excluded as fat-suppressed in {sum(1 for r in q if (getattr(r, 'regions_info', {}).get(rg) or {}).get('fat_suppressed'))} cases"
+          f", for low fat/muscle contrast in {sum(1 for r in q if (getattr(r, 'regions_info', {}).get(rg) or {}).get('low_contrast'))}"
           for rg in L.REGIONS],
     ]
     t1 = np.mean([t[:1] == [d] for d, t, _ in rows]) if n else float("nan")
@@ -439,8 +463,16 @@ def evaluate_folder(root: str | Path, segmenter, show_cases: bool = True, log=pr
     if small:
         lines.append(f"(rows hidden for {len(small)} disease(s) with fewer than {MIN_CASES_PER_ROW} cases: "
                      "a row would describe individual patients)")
+    if controls:
+        fp = sum(g for g, _ in controls)
+        few = sum(f for g, f in controls if not g)
+        lines += [f"healthy children (control folder): {len(controls)}; no disease suggested in "
+                  f"{len(controls) - fp}/{len(controls)} (correct), a disease suggested in {fp} (false positive)",
+                  f"  of the 'no suggestion': {few} only because too few muscles could be assessed (not a real test), "
+                  f"{len(controls) - fp - few} after a full assessment"]
     log("\n".join(lines))
-    return {"n": n, "top1": t1, "top3": t3, "confusion": cm.tolist(), "labels": D}
+    return {"n": n, "top1": t1, "top3": t3, "confusion": cm.tolist(), "labels": D,
+            "controls": len(controls), "controls_false_positive": sum(g for g, _ in controls)}
 
 
 TABLE_A_COLUMNS = ["case_id", "muscle", "side", "ff", "grade", "distribution", "csa_mm2", "csa_rel", "asym_ff",
@@ -511,7 +543,7 @@ def case_json(res, info, k: int, tta_sd: dict | None = None) -> dict:
     return {
         "case_id": f"C{k:03d}", "pipeline": "musclemap_wholebody_in_memory",
         "scale": getattr(res, "scale", 1.0),
-        "coverage": {r: bool(v) and not v.get("fat_suppressed") for r, v in info.items()},
+        "coverage": {r: bool(v) and not v.get("fat_suppressed") and not v.get("low_contrast") for r, v in info.items()},
         "muscles": muscles,
         "pattern": {"affected": aff, "preserved": pres,
                     "symmetry": "asymmetric" if any("Asymmetry" in x.text for x in rep.sentences) else "symmetric"},
@@ -601,6 +633,8 @@ def diagnose_folder(root: str | Path, segmenter, show: bool = False, log=print, 
                     log(f"    {r:6}: not found in any series")
                 elif v.get("fat_suppressed"):
                     log(f"    {r:6}: only fat-suppressed series ('{v['series'][:28]}'): not graded")
+                elif v.get("low_contrast"):
+                    log(f"    {r:6}: series '{v['series'][:28]}': fat/muscle contrast too low, not graded")
                 else:
                     prof = " ".join(f"{int(round(pos * 100))}%:{nv}" for pos, nv, _ in v["scan"])
                     log(f"    {r:6}: series '{v['series'][:28]}', {v['slices']} slices used, "
