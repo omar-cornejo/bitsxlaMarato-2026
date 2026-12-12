@@ -54,12 +54,14 @@ def main(argv=None) -> int:
     ev.add_argument("--device", default="cpu", help="cpu (default) or cuda (GPU, e.g. MareNostrum 5 ACC)")
     ev.add_argument("--explain", choices=["ca", "es", "en"], help="print the narrative report of each case (screen only)")
     ev.add_argument("--only", help="only these disease folders, comma separated, e.g. dmd,lmna")
+    ev.add_argument("--no-second", action="store_true", help="do not use the team UNet2D as second opinion")
     dg = sub.add_parser("diagnose", help="technical description of each case (debug segmentation)")
     dg.add_argument("--dir", required=True)
     dg.add_argument("--models", default=None)
     dg.add_argument("--show", action="store_true", help="show the segmentation in a window (nothing saved)")
     dg.add_argument("--device", default="cpu")
     dg.add_argument("--only", help="analyse only this disease folder, e.g. sma (all its series together)")
+    dg.add_argument("--no-second", action="store_true", help="do not use the team UNet2D as second opinion")
     dg.add_argument("--table", action="store_true", help="print the per-muscle table of each case (screen only)")
     dg.add_argument("--json", action="store_true", help="print each case's features as JSON (team schema, blind)")
     dg.add_argument("--tta", action="store_true", help="test-time augmentation: stability of each feature (3x slower)")
@@ -178,6 +180,13 @@ def main(argv=None) -> int:
             return 2
         seg = MuscleMapSegmenter(device=args.device)
         sys.stdout.write(f"segmentation model: {seg.name} on {args.device} ({torch.get_num_threads()} CPU threads)\n")
+        from muscledecode.segment.scratch_unet import ScratchThighSegmenter, find_weights
+
+        seg.second = None
+        if not getattr(args, "no_second", False) and find_weights():
+            seg.second = ScratchThighSegmenter()
+            sys.stdout.write("second opinion on the thigh: team UNet2D (public data); muscles where the two "
+                             "models disagree are not graded\n")
         if args.cmd == "diagnose":
             diagnose_folder(args.dir, seg, show=args.show, only=args.only, table=args.table, as_json=args.json, tta=args.tta, pca=args.pca, blind=args.blind,
                             log=log)

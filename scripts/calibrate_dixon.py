@@ -7,8 +7,10 @@ Reference: Dixon FF = F / (F + W) per muscle. Ours: muscledecode.grade.fat on th
 Settings: (a) manual masks for both (tests the grading method only), (b) our MuscleMap
 segmentation for ours (tests the whole pipeline), (c) the masks written by MuscleMap's own
 `mm_segment` (<T1 name>_dseg.nii.gz, e.g. from scripts/marenostrum/segment_musclemap.slurm with
-IN_DIR=<HuashanMyo dir>/T1). Reports R^2, correlations, bias, the within-patient muscle ranking
-agreement (what the pattern rules use) and, for (b) and (c), the Dice against the manual labels.
+IN_DIR=<HuashanMyo dir>/T1). Reports R^2 of the calibrated line (= Pearson r^2), R^2 without
+calibration (identity line), R^2 within patient (patient means removed: only differences between
+muscles of the same patient, what the pattern rules use), bias, MAE, within-patient ranking and,
+for (b) and (c), the Dice against the manual labels.
 
     .venv/bin/python scripts/calibrate_dixon.py <HuashanMyo dir> [--cases 61] [--slices 3] [--seg] [--dseg OUT_DIR]
 """
@@ -112,7 +114,7 @@ for f in sorted(glob.glob(os.path.join(a.root, "T1", "*.nii.gz")))[: a.cases]:
     for kind in per:
         if per[kind]:
             pairs = [(np.median([x for x, _ in v]), np.median([y for _, y in v])) for v in per[kind].values()]
-            res[kind] += pairs
+            res[kind] += [(x, y, cid) for x, y in pairs]
             if len(pairs) >= 6:
                 rank_corr[kind].append(stats.spearmanr([x for x, _ in pairs], [y for _, y in pairs]).correlation)
 
@@ -120,8 +122,19 @@ for kind, pairs in res.items():
     if not pairs:
         continue
     x, y = np.array([p[0] for p in pairs]), np.array([p[1] for p in pairs])
+    pid = np.array([p[2] for p in pairs])
     slope, icpt = np.polyfit(x, y, 1)
     r2 = 1 - np.sum((y - (slope * x + icpt)) ** 2) / np.sum((y - y.mean()) ** 2)
+    # (1) uncalibrated agreement: how well ours matches Dixon as is (identity line y = x)
+    r2_id = 1 - np.sum((y - x) ** 2) / np.sum((y - y.mean()) ** 2)
+    # (2) within-patient: remove each patient's mean, so only differences between muscles of the
+    #     same patient count (what the pattern rules use)
+    xc, yc = x.copy(), y.copy()
+    for q in set(pid):
+        xc[pid == q] -= x[pid == q].mean(); yc[pid == q] -= y[pid == q].mean()
+    s_w, _ = np.polyfit(xc, yc, 1)
+    r2_w = 1 - np.sum((yc - s_w * xc) ** 2) / np.sum(yc ** 2)
+    r2_w_id = 1 - np.sum((yc - xc) ** 2) / np.sum(yc ** 2)
     print(f"\n[{KIND[kind]}]  {len(pairs)} muscles from {len(rank_corr[kind])} patients")
     if dices[kind]:
         d = np.array(dices[kind])
@@ -131,6 +144,9 @@ for kind, pairs in res.items():
           f"Spearman {stats.spearmanr(x, y).correlation:.2f}")
     print(f"  calibration: PDFF ~ {slope:.2f} x ours + {icpt:.3f}; mean bias (ours - PDFF) {np.mean(x - y):+.3f}, "
           f"MAE {np.mean(np.abs(x - y)):.3f}")
+    print(f"  R^2 uncalibrated (identity y = x): {r2_id:.2f}")
+    print(f"  R^2 within patient (patient means removed): {r2_w:.2f} with fitted slope {s_w:.2f}; "
+          f"{r2_w_id:.2f} uncalibrated")
     rc = np.array(rank_corr[kind])
     print(f"  within-patient muscle ranking vs Dixon (Spearman): median {np.median(rc):.2f} "
           f"[p25 {np.percentile(rc, 25):.2f} - p75 {np.percentile(rc, 75):.2f}]")

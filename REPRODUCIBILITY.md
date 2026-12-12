@@ -76,13 +76,20 @@ slices mix neighbouring muscles.
 HuashanMyo: T1 and IDEAL fat/water images of the same patient on the same grid, with manual
 labels (61 patients, 3 mid-thigh slices each). Reference = Dixon F/(F+W) per muscle.
 
-| Masks | Muscles | R^2 | Pearson | Spearman | Calibration | Within-patient ranking |
+| Masks | Muscles | R^2 calibrated line | R^2 uncalibrated (y = x) | R^2 within patient (calibrated / uncalibrated) | Calibration | Within-patient ranking |
 |---|---|---|---|---|---|---|
-| manual (grading method only) | 1340 | **0.73** | 0.85 | 0.80 | PDFF = 0.97 x ours + 0.07 (we underestimate by ~0.06) | Spearman median 0.56 |
-| our segmentation (whole pipeline) | 1340 | **0.76** | 0.87 | 0.80 | PDFF = 0.97 x ours + 0.095 (we underestimate by ~0.09) | Spearman median 0.59 (p25 0.05) |
+| manual (grading method only) | 1340 | **0.73** | 0.65 | 0.58 / 0.44 (slope 0.67) | PDFF = 0.97 x ours + 0.07 (bias -0.06, MAE 0.095) | Spearman median 0.56 |
+| our segmentation (whole pipeline) | 1340 | **0.76** | 0.60 | **0.62** / 0.48 (slope 0.68) | PDFF = 0.97 x ours + 0.095 (bias -0.09, MAE 0.107) | Spearman median 0.59 (p25 0.05) |
 
-R^2 > 0.5: Mercuri-like grades from T1 are reported. The near 1:1 slope with a constant offset
-means relative comparisons between muscles (what the rules use) are not biased by it.
+How R^2 is defined: one point per muscle, side and patient (median of 3 mid-thigh slices); Dixon
+reference = mean F/(F+W) in the manual mask eroded by 1 pixel. *Calibrated line*: least-squares fit
+y = a x + b, R^2 = 1 - SS_res/SS_tot (= Pearson r^2). *Uncalibrated*: residuals from y = x.
+*Within patient*: each patient's mean removed from x and y, so only differences between muscles of
+the same patient count (what the pattern rules use); it is the demanding figure. The 1340 points are
+not independent (about 22 per patient), so the global R^2 is partly driven by between-patient
+severity. Reading: R^2 0.76 between patients and 0.62 within patient vs Dixon; we compress
+differences between muscles (slope ~0.68), which the rule thresholds (tuned on our own measurements)
+already absorb. R^2 > 0.5 in every setting: Mercuri-like grades from T1 are reported.
 
 ### Public data: grading across Becker muscular dystrophy stages (thigh + pelvis)
 | Stage | median muscle fat fraction | mean grade | suggestion |
@@ -159,19 +166,75 @@ the expert also ruled out COL6 and LAMA2 using calf pseudohypertrophy, which we 
 | + pelvis and leg, fat-suppressed series excluded | 7 / 2 (+2 without any region) | 14 % | 29 % |
 | + parameters tuned on public data, volume | 7 / 2 (+2) | 0 % | 29 % |
 | + enlargement for small children, healthy-range gate | 9 / 3 | 0 % | 33 % |
-| + abstain below 10 different muscles (final) | 9 / 4 abstentions | 0 % | 33 % (**60 % on the 5 answered**) |
+| + abstain below 10 different muscles | 9 / 4 abstentions | 0 % | 33 % (60 % on the 5 answered) |
+| + Myo-Guide key signs, intramuscular gradient (final) | 9 / 4 abstentions | 11 % (**20 % on the 5 answered**) | 33 % (**60 % on the 5 answered**) |
 
-Final version: the system gives a suggestion in 5/9 cases and abstains in 4 (too few gradable
-muscles, mostly because the region was only acquired fat-suppressed); on the 5 answered cases the
-true disease is in the top-3 in 3 (60 %, approximate 95 % CI 15-95 %), top-1 0 %.
+Final version: the system gives a suggestion in 5/9 cases and abstains in 4 (2 with too few
+gradable muscles, mostly because the region was only acquired fat-suppressed; 2 stopped by the
+healthy-range gate: fewer than 2 thigh muscles beyond the healthy adult range). On the 5 answered
+cases the true disease is first in 1 (20 %) and in the top-3 in 3 (60 %, approximate 95 % CI 15-95 %).
 Chance: 10 % top-1, 30 % top-3. With 7 analysable cases one case is 14 points: none of these
 differences is meaningful. Main limits seen on these cases: leg series fat-suppressed (STIR/TIRM)
 in 4/7, 4/9 patients with too few muscles found (small children: addressed by the enlargement
 retry, result pending), adult references, no expert grades to validate the grading.
 
+### Healthy children
+The no-pattern gate was validated on 17 healthy **adults** (leave-one-out: 17/17 without suggestion);
+no public muscle MRI of healthy children could be found (largest cohort, 208 typically developing
+children 0-15 y with lower-leg T1/Dixon, Chow et al. J Anat 2024 / Bolsterlee et al. PNAS 2025, is
+available only on request). Published values: Dixon fat fraction of thigh muscles in 20 healthy boys
+4-17 % (Neuromuscul Disord 2016, IDEAL-CPMG vs Dixon), soleus 4.9 % (IQR 4.1-6.2) in 19 healthy boys;
+28/31 healthy boys show Mercuri grade 1 in gluteus maximus on T1 (AJR 2015, considered normal).
+With our Dixon calibration (PDFF ~ 0.97 x ours + 0.095) a 17 % PDFF is ~0.08 on our scale: below
+the gate threshold (adult P95 + 0.03) of 11/13 thigh muscles, at the limit for rectus femoris (0.07)
+and sartorius (0.08). Expected behaviour on a healthy child: no suggestion (the gate is
+conservative), at the cost of missing very mild involvement (2 of the 9 hackathon patients were
+stopped by the gate). `evaluate` treats a folder named healthy/control/sanos as healthy controls,
+where the right answer is no suggestion, and reports them apart from the confusion matrix.
+
+**Result on the hackathon healthy children** (2 children, run by the team, aggregate only): 3 studies, 1 without any thigh, pelvis or leg series; of the 2 analysed, **1 without
+suggestion after a full assessment (correct) and 1 false positive**. The no-pattern gate, validated
+on adults (17/17), does not fully transfer to young children: this is the domain shift expected
+from adult references. Cause, reviewed by the team in the approved environment: the false positive combined image enlargement
+(small child), thigh only at the edge of the field of view and fat barely
+brighter than muscle on T1 (infant fat holds more water). Since pseudo FF = (I - muscle) /
+(fat - muscle), a 10 % error in muscle signal becomes 0.1 / (contrast - 1) in fat fraction.
+**Fix (principled, not tuned on the case):** a region whose fat/muscle contrast is below 1.8
+(error > 0.125, about one Mercuri grade) is "unable to assess". Public check: contrast of all 88
+public T1 subjects >= 1.81 (median 3.24, P5 2.60, 17 healthy adults >= 2.66): none is excluded;
+hackathon disease cases (aggregate) >= 1.95.
+**After the fix** (low-contrast rule + second opinion): healthy children **2/2 without suggestion, both after a full assessment**. This is the case that motivated the fix, not an independent test: it shows the error is understood and corrected, not that the false-positive rate in healthy children is 0.
+
+### Second opinion on the thigh (team UNet2D, public data only)
+UNet2D trained from scratch by the team on HuashanMyo + Folkhälsan T1 (60 train / 14 val / 14 test
+cases, 11 thigh muscles, no side; `muscledecode/segment/scratch_unet.py`, weights `runs/unet2d_v1`).
+On its 14 held-out test cases (3 mid-thigh slices each), with our in-memory preprocessing:
+
+| | Mean Dice vs manual (sides merged) |
+|---|---|
+| team UNet2D | 0.836 (in-domain: same datasets as its training) |
+| MuscleMap | 0.816 (generic, never trained on these datasets) |
+
+Label check: each manual label overlaps the UNet class with the same index, so the classes follow
+the dataset ids (1 SA, 2 RF, 3 VL, 4 VI, 5 VM, 6 AM, 7 GR, 8 BL, 9 ST, 10 SM, 11 BB), not the
+CLASS_NAMES order written in the notebook.
+
+Disagreement as quality control (816 muscle-slices, Dixon available for 10 cases):
+
+| Dice between the 2 models below | flagged | MuscleMap Dice vs manual (flagged / kept) | abs. FF error vs Dixon (flagged / kept) | MuscleMap failures (Dice < 0.5) caught |
+|---|---|---|---|---|
+| **0.5 (used)** | 6 % | 0.63 / 0.83 | 0.144 / 0.094 | 16 / 38 |
+| 0.6 | 9 % | 0.63 / 0.83 | 0.120 / 0.094 | 21 / 38 |
+| 0.7 | 14 % | 0.64 / 0.84 | 0.102 / 0.096 | 28 / 38 |
+
+Where the two models disagree (Dice < 0.5) the muscle is not graded in that slice ("unable to
+assess", status low_conf). The gain on average accuracy is small (it removes 6 % of measurements,
+50 % worse than the rest); its value is to stop the worst segmentations from reaching the report.
+Used automatically when the weights are present; `--no-second` disables it.
+
 ## Commands
 ```bash
-.venv/bin/python -m pytest                                    # 45 tests, incl. no-write / no-network
+.venv/bin/python -m pytest                                    # 48 tests, incl. no-write / no-network
 .venv/bin/python scripts/demo_synthetic.py                    # synthetic figures + metrics
 .venv/bin/python scripts/validate_public_thigh.py <Folkhalsan dir> --cases 27 --slices 4 --robust-cases 10
 .venv/bin/python scripts/calibrate_dixon.py <HuashanMyo dir> --seg --dseg <mm_segment OUT_DIR>   # OUT_DIR: segment_musclemap.slurm with IN_DIR=<HuashanMyo dir>/T1
