@@ -203,7 +203,8 @@ def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
         if second is not None:  # second opinion: muscles the two models segment differently are not graded
             from muscledecode.segment.scratch_unet import DISAGREE_DICE, agreement
 
-            disagree = {m for m, d in agreement(labels, second.predict_codes(sl.image)).items()
+            sc = getattr(cache.seg, "scale", 1.0) or 1.0  # same enlargement as MuscleMap (small children)
+            disagree = {m for m, d in agreement(labels, second.predict_codes(sl.image, scale=sc)).items()
                         if d < DISAGREE_DICE and m in ms}
         out["contrasts"] += [f_ / max(m_, 1e-6) for m_, f_ in refs.values()]
         tot: dict = {}

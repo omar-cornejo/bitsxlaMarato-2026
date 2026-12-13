@@ -14,6 +14,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage as ndi
 
 from muscledecode import labels as L
 
@@ -109,8 +110,16 @@ class ScratchThighSegmenter:
         self.net.load_state_dict(ck["model"] if "model" in ck else ck)
         self.net.eval()
 
-    def predict_codes(self, image: np.ndarray) -> np.ndarray:
-        """image: DICOM-like slice (rows = P, cols = L). Returns class index map (0 = none, see CLASS_CODES)."""
+    def predict_codes(self, image: np.ndarray, scale: float = 1.0) -> np.ndarray:
+        """image: DICOM-like slice (rows = P, cols = L). Returns class index map (0 = none, see CLASS_CODES).
+        scale > 1: enlarge the anatomy as MuscleMap does for small children (pipeline image enlargement):
+        a window 1/scale of the field of view, same proportions, centred on the body. Without it a small
+        child's thighs are tiny in the 256x256 input and the two models disagree on almost every muscle."""
+        if scale > 1.0:
+            (y0, y1), (x0, x1) = _window(image, scale)
+            out = np.zeros(image.shape, np.int16)
+            out[y0:y1, x0:x1] = self.predict_codes(image[y0:y1, x0:x1])
+            return out
         torch, F = self.torch, self.torch.nn.functional
         ras = np.ascontiguousarray(image.T[::-1, ::-1], dtype=np.float32)  # training orientation (RAS array slice)
         lo, hi = np.percentile(ras, [0.5, 99.5])
@@ -123,6 +132,20 @@ class ScratchThighSegmenter:
             logits = F.interpolate(logits, size=ras.shape, mode="bilinear", align_corners=False)
         cls = logits[0].argmax(0).numpy().astype(np.int16)
         return np.ascontiguousarray(cls[::-1, ::-1].T)
+
+
+def _window(image: np.ndarray, scale: float):
+    """Rows and columns of a window 1/scale of the image, centred on the body, inside the image."""
+    from skimage.filters import threshold_otsu
+
+    body = image > 0.5 * threshold_otsu(image)
+    cy, cx = ndi.center_of_mass(body) if body.any() else (image.shape[0] / 2, image.shape[1] / 2)
+    out = []
+    for c, n in ((cy, image.shape[0]), (cx, image.shape[1])):
+        w = max(int(round(n / scale)), 1)
+        a = int(np.clip(round(c - w / 2), 0, n - w))
+        out.append((a, a + w))
+    return out
 
 
 def agreement(mm_labels: np.ndarray, scratch_cls: np.ndarray) -> dict:

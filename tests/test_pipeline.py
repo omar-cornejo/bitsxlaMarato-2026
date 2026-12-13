@@ -139,7 +139,7 @@ def test_second_opinion_drops_disagreeing_muscles():
             return ph.muscle_labels, {}
 
     class Second:  # agrees everywhere except VL, which it misses
-        def predict_codes(self, image):
+        def predict_codes(self, image, scale=1.0):
             out = np.zeros(ph.muscle_labels.shape, np.int16)
             for m in L.ALL_MUSCLES:
                 if m.code in S.CLASS_CODES and m.code != "VL":
@@ -257,6 +257,21 @@ def test_one_limb_level_per_slice(monkeypatch):
         assert sum(cache.level_fixes.values()) == 1
     out, conf, _ = case._SegCache(Seg(0, 0)).get(vol, 0)
     assert (out == thigh.label).any() and (out == leg.label).any()
+
+def test_second_opinion_window_follows_the_enlargement():
+    """A small child (anatomy at half size, same field of view) enlarged x2 fills the window like the adult."""
+    import numpy as np
+
+    from muscledecode.segment.scratch_unet import _window
+
+    img = np.zeros((200, 300), np.float32)
+    img[80:120, 110:190] = 1.0  # body, off-centre rows
+    (y0, y1), (x0, x1) = _window(img, 2.0)
+    assert (y1 - y0, x1 - x0) == (100, 150)  # same proportions as the field of view
+    assert y0 <= 80 and y1 >= 120 and x0 <= 110 and x1 >= 190  # body inside
+    (y0, y1), (x0, x1) = _window(img, 1.0)
+    assert (y0, y1, x0, x1) == (0, 200, 0, 300)
+
 
 def test_enlargement_retried_when_the_thigh_is_missing_between_pelvis_and_leg(monkeypatch):
     """One series shows pelvis and leg but no thigh in between: the thigh was missed, not absent."""
