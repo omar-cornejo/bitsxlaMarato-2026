@@ -4,10 +4,13 @@ HuashanMyo (github.com/Hirriririir/Multimodal-Multiethnic-Thigh-Muscle-MRI-analy
 water images of the same patient on the same grid, with manual labels of 11 thigh muscles.
 Reference: Dixon FF = F / (F + W) per muscle. Ours: muscledecode.grade.fat on the T1 image.
 
-Two settings: (a) manual masks for both (tests the grading method only), (b) our MuscleMap
-segmentation for ours (tests the whole pipeline). Reports R^2 of the calibrated line (= Pearson r^2),
-R^2 without calibration (identity line), R^2 within patient (patient means removed: only differences
-between muscles of the same patient, what the pattern rules use), bias, MAE and within-patient ranking.
+Settings: (a) manual masks for both (tests the grading method only), (b) our MuscleMap
+segmentation for ours (tests the whole pipeline), (c) the masks written by MuscleMap's own
+`mm_segment` (<T1 name>_dseg.nii.gz, e.g. from scripts/marenostrum/segment_musclemap.slurm with
+IN_DIR=<HuashanMyo dir>/T1). Reports R^2 of the calibrated line (= Pearson r^2), R^2 without
+calibration (identity line), R^2 within patient (patient means removed: only differences between
+muscles of the same patient, what the pattern rules use), bias, MAE, within-patient ranking and,
+for (b) and (c), the Dice against the manual labels.
 
     .venv/bin/python scripts/calibrate_dixon.py <HuashanMyo dir> [--cases 61] [--slices 3] [--seg] [--dseg OUT_DIR]
 """
@@ -132,8 +135,11 @@ for kind, pairs in res.items():
     s_w, _ = np.polyfit(xc, yc, 1)
     r2_w = 1 - np.sum((yc - s_w * xc) ** 2) / np.sum(yc ** 2)
     r2_w_id = 1 - np.sum((yc - xc) ** 2) / np.sum(yc ** 2)
-    print(f"\n[{'manual masks: grading method only' if kind == 'manual' else 'our segmentation: whole pipeline'}]"
-          f"  {len(pairs)} muscles from {len(rank_corr[kind])} patients")
+    print(f"\n[{KIND[kind]}]  {len(pairs)} muscles from {len(rank_corr[kind])} patients")
+    if dices[kind]:
+        d = np.array(dices[kind])
+        print(f"  Dice vs manual labels (muscle-slices): median {np.median(d):.2f} "
+              f"[p25 {np.percentile(d, 25):.2f} - p75 {np.percentile(d, 75):.2f}], Dice >= 0.5 in {np.mean(d >= 0.5):.0%}")
     print(f"  T1 pseudo-FF vs Dixon PDFF: R^2 {r2:.2f}, Pearson {stats.pearsonr(x, y)[0]:.2f}, "
           f"Spearman {stats.spearmanr(x, y).correlation:.2f}")
     print(f"  calibration: PDFF ~ {slope:.2f} x ours + {icpt:.3f}; mean bias (ours - PDFF) {np.mean(x - y):+.3f}, "

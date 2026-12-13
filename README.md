@@ -76,33 +76,56 @@ docker build -t muscledecode .
 scripts/run_sealed.sh path/to/slice.dcm <seed> --text
 ```
 
+## Tres modelos
+
+| | Segmentación | Dónde | Cómo se ejecuta |
+|---|---|---|---|
+| 1. UNet del equipo, desde cero | UNet2D entrenado solo con datos públicos (11 músculos del muslo, sin lado) | `scratch/tableA` (`model.py`, `run_tableA.py`) | `cd scratch/tableA && python run_tableA.py --all` |
+| 2. Preentrenado (MuscleMap) | MuscleMap whole-body, 27 músculos por lado (muslo, pelvis, pierna) | `scratch/tableA/pretrained_table_a.py`, `run_heldout.py` (informes HTML) | `cd scratch/tableA && python run_heldout.py --input <carpeta>` |
+| 3. Pipeline `muscledecode` con control de calidad | MuscleMap + UNet del equipo como **segunda opinión** en el muslo | `muscledecode/` (CLI) | `.venv/bin/python -m muscledecode.cli diagnose --dir <carpeta>` |
+
+El 3 añade, sobre el mismo MuscleMap: detección de series con supresión grasa a partir del tejido
+del cuerpo; «unable to assess» por poco contraste grasa/músculo, contornos finos o fragmentados y
+desacuerdo entre los dos modelos; reintento con la imagen ampliada en niños pequeños (también
+cuando falta el muslo entre pelvis y pierna); perfiles de patrón re-minados con datos públicos y
+claves pediátricas (por defecto si la cabecera no trae la edad); y, cuando se abstiene, una
+clasificación **provisional** marcada como tal. El 2 llama a `muscledecode.case.analyse_case`,
+así que comparte estas mejoras de calidad. Validación de cada cambio: [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
+
 ## Uso con los casos reales
 
 Solo la persona del equipo autorizada, en su terminal, **nunca dentro de un asistente de IA en la nube**.
-Pesos de MuscleMap (MIT) descargados a mano en `models/musclemap/` (git los ignora): cuerpo entero v1.4,
-https://zenodo.org/records/21929873 (`contrast_agnostic_wholebody_model.pth` y `.json`).
+Pesos de los modelos en `models/` (git los ignora): ver [models/README.md](models/README.md).
+MuscleMap es obligatorio; el UNet del equipo es opcional (segunda opinión en el muslo).
 
 ```bash
 M=".venv/bin/python -m muscledecode.cli"
+$M weights                                           # qué pesos encuentra
 $M structure --dir docs/casos                        # cómo están organizados (solo recuentos)
+$M diagnose  --dir docs/casos --blind --table --out docs/tabla_a.txt   # Tabla A a ciegas (TABLA_A.md)
+$M diagnose  --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --table # Tabla A desde mm_segment (MareNostrum)
 $M evaluate  --dir docs/casos --summary-only         # resultado agregado (compartible)
 $M diagnose  --dir docs/casos --only sma --show      # segmentación de un caso en ventana
-$M diagnose  --dir docs/casos --blind --table        # Tabla A a ciegas (ver TABLA_A.md)
 $M diagnose  --dir docs/casos --blind --json --pca   # mismo contenido en JSON + espacio de patrones
 $M view      --dir docs/casos/dmd                    # qué zona cubre cada serie
 $M classify  --csv grados.csv --explain es           # patrones a partir de grados de un experto
 ```
 
-Opciones útiles: `--only dmd,lmna`, `--explain ca|es|en`, `--tta` (estabilidad), `--device cuda`.
-Reglas: lo que es por paciente (tablas, figuras, informes) solo por pantalla, nunca a disco ni a git;
-fuera del entorno aprobado solo resultados agregados; texto incrustado en una imagen → avisar a los mentores.
+`evaluate` y `diagnose` aceptan los casos como DICOM (`--dir`) o como resultados de `mm_segment`
+(`--nifti` + `--dseg`), con el mismo análisis. Opciones útiles: `--only dmd,lmna`, `--explain ca|es|en`,
+`--tta` (estabilidad), `--device cuda`, `--no-second`, `--out docs/<archivo>.txt`.
+MareNostrum 5 (GPU): [scripts/marenostrum/README.md](scripts/marenostrum/README.md).
+
+Reglas: lo que es por paciente (tablas, figuras, informes) nunca va a git; a disco solo dentro de
+`docs/` con `--out`; fuera del entorno aprobado solo resultados agregados; texto incrustado en una
+imagen → avisar a los mentores.
 
 ## Layout
 
 ```
 muscledecode/
   dicomio/    read-only DICOM -> numpy in memory
-  segment/    segmenter interface (F1 model goes here)
+  segment/    MuscleMap in memory + team UNet2D (second opinion)
   grade/      fat infiltration per muscle -> Mercuri
   qc/         unable-to-assess rules, burned-in text check
   report/     deterministic traceable report
@@ -110,8 +133,12 @@ muscledecode/
   synthetic/  procedural phantoms + synthetic DICOM
   security/   runtime guard: blocks disk writes and network
   app/        in-memory rendering (viewer in F3)
+  case.py     analysis of a case (shared by every source), evaluate, Table A
+  dseg.py     cases from mm_segment results (*_dseg.nii.gz)
+  cli.py      command line
+models/       model weights (not in git, see models/README.md)
 tests/        pytest suite
-scripts/      demo, sealed run, git hooks
+scripts/      demo, sealed run, git hooks, public-data validation, MareNostrum (scripts/marenostrum/)
 ```
 
 See [SECURITY.md](SECURITY.md) and [REPRODUCIBILITY.md](REPRODUCIBILITY.md).

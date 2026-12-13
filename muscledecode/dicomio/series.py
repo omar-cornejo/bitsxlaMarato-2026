@@ -31,6 +31,7 @@ class SeriesInfo:
     axial: bool = True
     rows: int = 0
     sop: str = ""
+    patient_age: str = ""  # DICOM PatientAge, e.g. "12Y" (all series of a study share it)
 
     def score(self) -> float:
         d = (self.description + " " + self.image_type).upper()
@@ -72,6 +73,7 @@ def scan(root: str | Path) -> dict[str, dict[str, SeriesInfo]]:
             info.files.append(p)
             if not info.description:
                 info.description = str(getattr(ds, "SeriesDescription", ""))
+                info.patient_age = str(getattr(ds, "PatientAge", "") or "")
                 it = getattr(ds, "ImageType", None)
                 info.image_type = "\\".join(str(x) for x in it) if it else ""
                 info.sop = str(getattr(ds, "SOPClassUID", ""))

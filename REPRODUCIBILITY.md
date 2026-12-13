@@ -39,6 +39,9 @@ commands, compute, and the results obtained on synthetic and public data.
 | Synthetic phantoms (`muscledecode/synthetic/`) | tests, public demo, end-to-end checks |
 | BMD thigh MRI, 4 stages (control, early, intermediate, end), IDEAL in-phase, github.com/LHuysmans/3d-muscle-segmentation (`data/BMD`) | orientation check, grading progression |
 | Folkhälsan subset (27 T1 thigh MRI with manual labels of 11 muscles) of github.com/Hirriririir/Multimodal-Multiethnic-Thigh-Muscle-MRI-analysis, release 1.0 | segmentation Dice, robustness to image quality |
+| Same release, full set (88 T1 thigh MRI with phenotype; MRI_metadata.csv in the repo root) | learning experiments, tuning, healthy references, predictor validation |
+| Myo-Guide, expert Mercuri grades of 976 patients with 10 MDs (Verdu-Diaz et al. Neurology 2020; Zenodo 4104578, `Dryad data.xlsx`, md5 3b3a337a4904046842a67c0f2a113917, CC0) | sign mining and validation (deterministic half/half split), predictor validation |
+| Lin et al. Chin Med J 2018;131:1472, table 2 (25 paediatric LMNA profiles; PDF in `docs/Información/lmna/`) | paediatric LMNA key validation |
 | pydicom test file `JPEG-LL.dcm` (github.com/pydicom/pydicom-data) | JPEG Lossless decoding |
 
 ## Results
@@ -135,17 +138,98 @@ tuned **on public data only** (`scripts/public_learning.py tune`):
 - References: `muscledecode/knowledge/normative_t1.json`, `normative_area_t1.json` (aggregates only).
 - The healthy references are **adults**; no public paediatric T1 muscle MRI was found.
 
+### Public data: implausible contours -> unable to assess (`muscledecode/qc/rules.py`)
+Folkhälsan, 27 cases x 4 mid-thigh slices, 2319 MuscleMap contours compared with the manual labels
+(`scripts/qc_contours_public.py`; precision = share of the contour on the right manual muscle; grade measured on our contour vs on
+the manual contour, same image and method).
+
+| Rule | Contours flagged (beyond the 20 mm² area rule) | Flagged: mostly on another muscle | Flagged: grade differs from manual contour | Rest: same two figures |
+|---|---|---|---|---|
+| interior after 1-px erosion < 40 % (thin, partial volume) | 27 / 2297 (1.2 %) | 44 % | 75 % (mean error 0.94 grades) | 4.4 % / 25 % (0.26) |
+| largest piece < 60 % (fragmented) | 2 / 2319 | - | - | too rare to validate; safety net |
+
+Only 16 of the thin contours had a manual reference: the effect is large but the sample is small.
+Thigh only; the rules are geometric and apply unchanged to pelvis and lower leg (no public labels there).
+The report and the overlay now keep the specific reason (e.g. `?2M` = the two segmentation models
+disagree, `?PV` = thin contour); Table A status codes are unchanged (`low_conf`).
+
+### Public data: second opinion in small children (`scripts/second_opinion_child_public.py`)
+Folkhälsan, 10 mid-thigh slices; "child" = adult anatomy shrunk inside the same field of view.
+Thigh muscles not graded because MuscleMap and the team UNet disagree (Dice < 0.5):
+
+| | adult | child 0.5x | child 0.65x |
+|---|---|---|---|
+| UNet on the whole field of view (before) | 7 % | 84 % | 33 % |
+| UNet with the same enlargement as MuscleMap (after) | 7 % | 10 % | 11 % |
+
+Before, in small children the second opinion blocked most thigh muscles (seen on a real case: few
+thigh muscles assessed although many were visible).
+
 ### Public data: what did NOT work, and how much evidence the rules need
 - **STIR instead of T1** (regions only acquired fat-suppressed): on 23 public patients with
   aligned T1 + STIR and manual labels, a STIR signal-drop index does not track T1 fat fraction
   (within-patient Spearman median -0.13; diseased muscle is often bright on STIR from oedema).
   Fat-suppressed series stay excluded.
 - **Subtracting a healthy baseline per muscle**: no gain (removed).
+- **Empirical sign-rarity weights (Stage B)**: weighing each contrast by 1 - (its
+  measured prevalence across the 975 public Myo-Guide patients, `scripts/mine_signs.py
+  weights`) instead of by the profile count was tested in two forms. Applied to all
+  contrasts: LMNA 1st-place overflow 15.6 -> 12.0 % and SEPN1 13.3 -> 12.4 % but LAMA2
+  0.8 -> 2.6 % (its AL-anchored keys are the rarest signs in the corpus and became ~3x
+  heavier than the other profiles' keys) and Lin 2018 top-3 64 -> 60 % (paediatric key
+  BL>BB halved in weight). Applied to the affected-vs-spared grid only, keeping the
+  profile count for the curated keys: LAMA2 0.8 -> 1.1 %, TK2 5.2 -> 5.6 %, COL6
+  9.8 -> 11.0 %, TPM3 12.3 -> 13.3 %, SEPN1 13.3 -> 12.2 %, LMNA 15.6 -> 15.1 % - a
+  reshuffle of first places (total 758 -> 759), no net gain. Dropped; the profile-count
+  weights stay. The Stage A re-mining of the key signs is what removed the generic
+  first places, so there was little left for frequency weighting to fix.
 - **Minimum evidence**: removing muscles at random from public patients, the rules are at chance
   with <= 8 different muscles (TTN top-3: 15 % of TTN patients vs 14 % of others), 35 % vs 10 %
   with 10, 58 % vs 5 % with all. A suggestion now requires >= 10 different muscles (sides merged);
   otherwise the system abstains ("evidence insufficient"). Results report coverage and accuracy
   on answered cases separately.
+
+### Public data: making the 10-disease predictor specific (2026-12)
+The LAMA2, LMNA and TK2 profiles ranked first for 17-22 % of patients WITHOUT those diseases.
+Diagnosis (`scripts/mine_signs.py why`, on the 975 Myo-Guide patients): their key signs were the
+generic posterior-thigh contrasts shared by most dystrophies - e.g. AM>GR holds in 67-89 % of the
+other public MDs, SOL>TA in 76-88 % (CAPN/FKRP/OPMD), ST>VI in 31-58 %, GMX>IL in 78 % of
+dystrophinopathy. Fixes, each backed by the cited paper and by sign frequencies in the public data
+(never on the hackathon cases):
+
+- **LAMA2** (Tan 2021, 17 patients: AM/GMX/BB/BL/RF/VI/VL grade 4, VM/ST 3, SM/SA 2, GR 1,
+  **AL 0**; central in VL/RF/BL): keys now the anterior-thigh-vs-adductor-longus contrasts
+  VL/VI/VM/RF/AM > AL (2-52 % in the other public MDs), LGMDR23 early = AM + long head of biceps,
+  core distribution VL/RF/BL; the generic SOL>TA and BL>BB keys were dropped.
+- **TK2** (J Neurol 2022: SA + GR with GMX, quadriceps spared; CBN 2026: AM in childhood onset):
+  keys now SA>AL (0-19 % elsewhere), GR>AL (0-18 %), GR>VI (0-16 %), SA>VM (0-17 %); the generic
+  ST>VI and GMX>IL keys were dropped.
+- **LMNA**: keys re-mined on Myo-Guide with a deterministic half/half split; every kept sign holds
+  in BOTH halves (Lamina 19/19 per half vs <= 31 % of the 936 others). Dropped: SM>RF (53-55 % of
+  others), AM>GR (67-89 %), BL>BB (35-74 %), GMN/GMD>GMX (57 % in Sarco), MG>LG (56 % in FKRP).
+
+**Age-conditional keys.** The adult AL-anchored LMNA contrasts vote against LMNA in children, where
+AL is infiltrated early (Lin 2018; Gomez-Andres 2016). `patterns.yaml` may now define
+`pediatric_key_contrasts` (LMNA: SM>RF, BL>BB, VL>RF, VI>RF, AM>GR, validated on the 25 paediatric
+Lin 2018 profiles: top-3 64 % vs 60 % with the adult keys); the engine reads the age from the DICOM
+`PatientAge` (`rank(age=...)`, threshold 18 y).
+
+Before/after on the same subjects (old = profile in git before this change):
+
+| Public set | Metric | Before | After |
+|---|---|---|---|
+| Myo-Guide 975 (adults, grades) | LAMA2 / TK2 / LMNA 1st for patients without it | 19.1 / 13.3 / 17.8 % | **0.8 / 5.2 / 15.6 %** |
+| Myo-Guide | LMNA top-1 / top-3 (answered) | 35 / 91 % | **97 / 100 %** |
+| Myo-Guide | DMD top-1 / top-3 (answered) | 78 / 93 % | **85 / 96 %** |
+| Lin 2018, 25 paediatric LMNA profiles | top-1 / top-3 | 44 / 60 % | 44 / **64 %** |
+| 88 public T1 (fat fraction) | healthy controls without a suggestion | 17/17 | 17/17 |
+| 88 public T1 | TTN top-1 (TTN patients) | 17 % | **50 %** |
+
+`scripts/predictor_eval.py` reproduces all of it (`myoguide` / `lin` / `feats` / `all`); data are
+the public sets listed above. Note: patients without any of the 10 diseases (LGMDR1/R2 in the 88)
+always get some KB disease first once the gate passes; the generic limb-girdle profiles (TPM3,
+COL6, SEPN1) pick up that overflow, as the generic LAMA2/LMNA profiles did before - the overflow
+is unavoidable for non-KB diseases and the per-disease first-place shares above are the metric.
 
 ### Small children: image enlargement before segmentation
 MuscleMap was trained on adults. Public T1 slice shrunk to simulate a small child: 22 muscles
@@ -167,16 +251,21 @@ the expert also ruled out COL6 and LAMA2 using calf pseudohypertrophy, which we 
 | + parameters tuned on public data, volume | 7 / 2 (+2) | 0 % | 29 % |
 | + enlargement for small children, healthy-range gate | 9 / 3 | 0 % | 33 % |
 | + abstain below 10 different muscles | 9 / 4 abstentions | 0 % | 33 % (60 % on the 5 answered) |
-| + Myo-Guide key signs, intramuscular gradient (final) | 9 / 4 abstentions | 11 % (**20 % on the 5 answered**) | 33 % (**60 % on the 5 answered**) |
+| + Myo-Guide key signs, intramuscular gradient | 9 / 4 abstentions | 11 % (**20 % on the 5 answered**) | 33 % (**60 % on the 5 answered**) |
+| + key signs re-mined on public data, age-conditional keys (`predictor-hibrido`) | 9 / 4 abstentions | 11 % (25 % on the 4 answered) | 22 % (**50 % on the 4 answered**) |
+| + fat suppression detected from body tissue (`integration-qc` merged, final) | 9 / 4 abstentions | 0 % (0 % on the 5 answered) | 22 % (**40 % on the 5 answered**) |
 
-Final version: the system gives a suggestion in 5/9 cases and abstains in 4 (2 with too few
-gradable muscles, mostly because the region was only acquired fat-suppressed; 2 stopped by the
-healthy-range gate: fewer than 2 thigh muscles beyond the healthy adult range). On the 5 answered
-cases the true disease is first in 1 (20 %) and in the top-3 in 3 (60 %, approximate 95 % CI 15-95 %).
-Chance: 10 % top-1, 30 % top-3. With 7 analysable cases one case is 14 points: none of these
-differences is meaningful. Main limits seen on these cases: leg series fat-suppressed (STIR/TIRM)
-in 4/7, 4/9 patients with too few muscles found (small children: addressed by the enlargement
-retry, result pending), adult references, no expert grades to validate the grading.
+Final version: the system gives a suggestion in 5/9 cases and abstains in 4 (2 for image quality
+or too few different muscles, 2 stopped by the healthy-range gate, i.e. mild involvement). On the
+5 answered cases the true disease is in the top-3 in 2 (40 %, approximate 95 % CI 10-78 %).
+Per-disease outcomes are not reported: with one patient per disease they would describe
+individual patients. What was learned: the re-mined profiles, isolated on the same
+segmentations, raised answered top-3 from 25 % to 50 %; the merged fat-suppression detection
+added one answered case; a deep muscle (adductor longus) that is hard to segment in small children
+carries several of the re-mined keys, so when it is missed those keys cannot fire. Healthy
+children: 2/2 without suggestion. Chance: 10 % top-1, 30 % top-3; with 9 cases one case is 11
+points: none of these differences is meaningful. Main limits: small children (deep muscles and
+leg series hard to segment), adult references, no expert grades to validate the grading.
 
 ### Healthy children
 The no-pattern gate was validated on 17 healthy **adults** (leave-one-out: 17/17 without suggestion);
@@ -192,20 +281,103 @@ conservative), at the cost of missing very mild involvement (2 of the 9 hackatho
 stopped by the gate). `evaluate` treats a folder named healthy/control/sanos as healthy controls,
 where the right answer is no suggestion, and reports them apart from the confusion matrix.
 
-**Result on the hackathon healthy children** (2 children aged 1 and 5, run by the team, aggregate
-only): 3 studies, 1 without any thigh, pelvis or leg series; of the 2 analysed, **1 without
+**Result on the hackathon healthy children** (2 children, run by the team, aggregate only): 3 studies, 1 without any thigh, pelvis or leg series; of the 2 analysed, **1 without
 suggestion after a full assessment (correct) and 1 false positive**. The no-pattern gate, validated
 on adults (17/17), does not fully transfer to young children: this is the domain shift expected
-from adult references. Cause under review by the team in the approved environment.
+from adult references. Cause, reviewed by the team in the approved environment: the false positive combined image enlargement
+(small child), thigh only at the edge of the field of view and fat barely
+brighter than muscle on T1 (infant fat holds more water). Since pseudo FF = (I - muscle) /
+(fat - muscle), a 10 % error in muscle signal becomes 0.1 / (contrast - 1) in fat fraction.
+**Fix (principled, not tuned on the case):** a region whose fat/muscle contrast is below 1.8
+(error > 0.125, about one Mercuri grade) is "unable to assess". Public check: contrast of all 88
+public T1 subjects >= 1.81 (median 3.24, P5 2.60, 17 healthy adults >= 2.66): none is excluded;
+hackathon disease cases (aggregate) >= 1.95.
+**After the fix** (low-contrast rule + second opinion): healthy children **2/2 without suggestion, both after a full assessment**. This is the case that motivated the fix, not an independent test: it shows the error is understood and corrected, not that the false-positive rate in healthy children is 0.
+
+### Enlargement retry driven by the thigh
+The enlargement for small children was only retried when the TOTAL of assessed muscles was low.
+Observed on the hackathon cases (technical output only): pelvis and leg can add up to enough
+muscles while the thigh has failed at x1.0 and is recovered at x1.6. Fix: also retry when the thigh is found and gradable but
+fewer than 7 muscles (half of ONE thigh: one-leg scans give 13) are assessed. Public test trees
+(adult, adult in two blocks, simulated child) are unchanged; unit test added.
+
+### Second opinion on the thigh (team UNet2D, public data only)
+UNet2D trained from scratch by the team on HuashanMyo + Folkhälsan T1 (60 train / 14 val / 14 test
+cases, 11 thigh muscles, no side; `muscledecode/segment/scratch_unet.py`, weights `models/unet2d_v1` or `runs/unet2d_v1`).
+On its 14 held-out test cases (3 mid-thigh slices each), with our in-memory preprocessing:
+
+| | Mean Dice vs manual (sides merged) |
+|---|---|
+| team UNet2D | 0.836 (in-domain: same datasets as its training) |
+| MuscleMap | 0.816 (generic, never trained on these datasets) |
+
+Label check: each manual label overlaps the UNet class with the same index, so the classes follow
+the dataset ids (1 SA, 2 RF, 3 VL, 4 VI, 5 VM, 6 AM, 7 GR, 8 BL, 9 ST, 10 SM, 11 BB), not the
+CLASS_NAMES order written in the notebook.
+
+Disagreement as quality control (816 muscle-slices, Dixon available for 10 cases):
+
+| Dice between the 2 models below | flagged | MuscleMap Dice vs manual (flagged / kept) | abs. FF error vs Dixon (flagged / kept) | MuscleMap failures (Dice < 0.5) caught |
+|---|---|---|---|---|
+| **0.5 (used)** | 6 % | 0.63 / 0.83 | 0.144 / 0.094 | 16 / 38 |
+| 0.6 | 9 % | 0.63 / 0.83 | 0.120 / 0.094 | 21 / 38 |
+| 0.7 | 14 % | 0.64 / 0.84 | 0.102 / 0.096 | 28 / 38 |
+
+Where the two models disagree (Dice < 0.5) the muscle is not graded in that slice ("unable to
+assess", status low_conf). The gain on average accuracy is small (it removes 6 % of measurements,
+50 % worse than the rest); its value is to stop the worst segmentations from reaching the report.
+Used automatically when the weights are present; `--no-second` disables it.
+
+### Fat-suppression check: body tissue, not background
+
+A region is excluded as fat-suppressed when the bright non-muscle tissue is not clearly brighter
+than muscle. The former check counted every non-muscle pixel above the image median, background
+included, and discarded valid T1 thighs. Now: 90th percentile of non-muscle tissue inside the body
+over median muscle, threshold 1.25 (public mid-thigh slices, HuashanMyo):
+
+| series | old check: flagged | new check: ratio | new check: flagged |
+|---|---|---|---|
+| T1, adults (27) | 19 % | min 1.33 | 0 % |
+| T1, simulated small child (26) | 100 % | min 1.13 | 4 % (1) |
+| STIR (20) | 100 % | max 1.22 | 100 % |
+
+### Every case through the predictor: tentative ranking on abstention
+
+When the pipeline abstains (fewer than 10 different muscles, or fewer than 2 thigh muscles beyond
+the healthy range), the patterns are still scored without the gates and the ranking is kept apart
+as **tentative (low evidence)**: shown with the note that explains the abstention, never counted
+as a suggestion. `evaluate` reports both: coverage and accuracy of the suggestions, and accuracy
+when every abstention is replaced by its tentative ranking.
+
+How good is a tentative ranking? Myo-Guide expert grades, the 61 + 23 patients whose disease is in
+the knowledge base (DMD, LMNA; adults; chance top-3 = 30 %):
+
+| situation | tentative top-1 | tentative top-3 |
+|---|---|---|
+| stopped by the low-involvement gate (23) | 39 % | 61 % |
+| answered cases (61), only 4 random muscles kept | 25 % | 44 % |
+| only 6 random muscles | 33 % | 56 % |
+| only 8 random muscles | 39 % | 72 % |
+| only 13 random muscles | 49 % | 85 % |
+| one region only: thigh / pelvis / leg | 38 / 51 / 64 % | 89 / 74 / 75 % |
+
+Well above chance for these two distinctive patterns, but the earlier simulation on TTN was at
+chance with 8 muscles or fewer: hence tentative, not a suggestion. A relative healthy-range gate
+(each muscle against the patient's own median excess over healthy) did not beat the current gate
+on the 88 public subjects: 0/17 controls either way, 48 vs 56 of 71 patients pass; with the fat
+scale shifted down by 0.05 to mimic children 48 vs 45, shrunk x0.6 34 vs 41. No consistent gain, so
+the gate is unchanged.
 
 ## Commands
 ```bash
-.venv/bin/python -m pytest                                    # 59 tests, incl. no-write / no-network
+.venv/bin/python -m pytest                                    # all tests, incl. no-write / no-network
 .venv/bin/python scripts/demo_synthetic.py                    # synthetic figures + metrics
 .venv/bin/python scripts/validate_public_thigh.py <Folkhalsan dir> --cases 27 --slices 4 --robust-cases 10
 .venv/bin/python scripts/calibrate_dixon.py <HuashanMyo dir> --seg --dseg <mm_segment OUT_DIR>   # OUT_DIR: segment_musclemap.slurm with IN_DIR=<HuashanMyo dir>/T1
 .venv/bin/python scripts/public_learning.py extract --data <public dir> --meta MRI_metadata.csv --out feats.json
 .venv/bin/python scripts/public_learning.py evaluate --feats feats.json --area
+.venv/bin/python scripts/predictor_eval.py all --xlsx myoguide_dryad_data.xlsx --txt lin2018.txt --feats feats.json --meta MRI_metadata.csv
+.venv/bin/python scripts/mine_signs.py pairs --xlsx myoguide_dryad_data.xlsx --target Lamina
 .venv/bin/python scripts/public_learning.py tune --feats feats.json
 .venv/bin/python scripts/public_learning.py normative-area --feats feats.json --out muscledecode/knowledge/normative_area_t1.json
 .venv/bin/python -m muscledecode.cli evaluate --dir <cases root> --summary-only   # team only, case data

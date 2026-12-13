@@ -96,9 +96,11 @@ def load_pair(img_path: Path, seg_path: Path, segmenter: PrecomputedLabels) -> V
     return Volume(slices, AXIAL_IOP, _stem(img_path))
 
 
-def analyse_pairs(pairs: list[tuple[Path, Path]], second=None, trace: dict | None = None):
+def analyse_pairs(pairs: list[tuple[Path, Path]], second=None, trace: dict | None = None,
+                  age: float | None = None):
     """One case: each region from the segmented series that shows it best (like case.choose_series:
-    enough muscles of the region, not fat-suppressed, most muscles, header-style name score)."""
+    enough muscles of the region, not fat-suppressed, most muscles, header-style name score).
+    age is unknown for mm_segment results (no patient headers)."""
     seg = PrecomputedLabels(second)
     cache = _SegCache(seg)
     vols = []
@@ -125,7 +127,7 @@ def analyse_pairs(pairs: list[tuple[Path, Path]], second=None, trace: dict | Non
         vol = max(ranked, key=lambda x: x[:4])[4]
         return vol.description, vol
 
-    res, info = analyse_regions(pick, cache, PrecomputedLabels.name, trace)
+    res, info = analyse_regions(pick, cache, PrecomputedLabels.name, trace, age)
     if res is not None:
         res.scale = 1.0
     return res, info

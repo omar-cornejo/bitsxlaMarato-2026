@@ -43,6 +43,7 @@ MIN_FF_DIFF = 0.04  # fat fraction: same idea on the continuous measure (within 
 # tuned on 87 public patients/controls (scripts/public_learning.py tune), not on hackathon cases
 LOW_INVOLVEMENT_MAX_GRADE = 1  # below this everywhere: no pattern to match
 LOW_INVOLVEMENT_MAX_FF = 0.20  # same on the measured fat fraction (a healthy control reached 0.15)
+PEDIATRIC_AGE = 18  # below this, a profile's paediatric_key_contrasts are used when defined
 
 
 @dataclass
@@ -146,6 +147,25 @@ def _compare(a: str, b: str, g: dict[str, float], min_diff: float = MIN_DIFF, so
     return 1 if d >= min_diff else -1 if d <= -min_diff else 0
 
 
+def effective_profile(prof: dict, age: float | None, pediatric_if_unknown: bool = False) -> dict:
+    """Profile whose key contrasts apply at the patient's age.
+
+    Some signs flip with age: in adult laminopathies the adductor longus is
+    relatively spared, while in paediatric laminopathies it is infiltrated
+    early (Lin 2018; Gomez-Andres 2016), so the adult AL-anchored contrasts
+    would vote against LMNA in children. A profile may define
+    `pediatric_key_contrasts` (validated on the paediatric public profiles);
+    without a known age the base (adult) keys are used, unless pediatric_if_unknown
+    (the hackathon pipeline: a paediatric cohort, and anonymised headers often lack the age).
+    """
+    child = age < PEDIATRIC_AGE if age is not None else pediatric_if_unknown
+    if child and prof.get("pediatric_key_contrasts") is not None:
+        p = dict(prof)
+        p["key_contrasts"] = prof["pediatric_key_contrasts"]
+        return p
+    return prof
+
+
 def _pairs(prof: dict) -> set[tuple[str, str]]:
     affected = list(dict.fromkeys(prof["early"] + prof["involved"]))
     out = {(a, b) for a in affected for b in prof["spared"] if L.REGION.get(a) == L.REGION.get(b)}
@@ -158,6 +178,12 @@ def _specificity() -> dict[tuple[str, str], float]:
 
     log(1 + N / n_diseases_with_this_sign), normalised so the most specific
     sign weighs 1. A sign shared by most patterns tells little apart.
+
+    An alternative was tested and dropped (REPRODUCIBILITY.md, "what did NOT
+    work"): weighing by the sign's measured prevalence across the 975 public
+    Myo-Guide patients (scripts/mine_signs.py weights) - it reshuffled first
+    places between the generic profiles without a net gain and slightly hurt
+    the sharp LAMA2/TK2 specificity.
     """
     pats = load_patterns()
     count: dict[tuple[str, str], int] = {}
@@ -234,8 +260,12 @@ def _signature_distributions() -> set[tuple[str, str]]:
     return {(c, d) for p in load_patterns().values() for c, d in (p.get("distribution") or {}).items()}
 
 
-def rank(measures, qc) -> tuple[list[Candidate], str | None]:
-    """Return candidates sorted by score, and a note if no pattern can be matched."""
+def rank(measures, qc, age: float | None = None, pediatric_if_unknown: bool = False
+         ) -> tuple[list[Candidate], str | None]:
+    """Return candidates sorted by score, and a note if no pattern can be matched.
+
+    age in years, when known: profiles with a paediatric variant use it for
+    patients below PEDIATRIC_AGE."""
     g = bilateral_grades(measures, qc)
     if not g:
         return [], "No assessable muscle: pattern matching not possible."
@@ -247,6 +277,16 @@ def rank(measures, qc) -> tuple[list[Candidate], str | None]:
                         "no selective pattern to match (normal or very early).")
     elif max(g.values()) <= LOW_INVOLVEMENT_MAX_GRADE or (ff and max(ff.values()) < LOW_INVOLVEMENT_MAX_FF):
         return [], "No muscle clearly affected: no selective pattern to match (normal or very early)."
+    return score_all(measures, qc, age, pediatric_if_unknown), None
+
+
+def score_all(measures, qc, age: float | None = None, pediatric_if_unknown: bool = False) -> list[Candidate]:
+    """Every pattern scored, best first, WITHOUT the abstention gates of rank().
+    Used for the tentative ranking shown when rank() abstains: low evidence, labelled as such."""
+    g = bilateral_grades(measures, qc)
+    if not g:
+        return []
+    ff = bilateral_ff(measures, qc)
     dist = bilateral_distribution(measures, qc)
     # relative comparisons on the continuous fat fraction when measured
     # (independent of grade thresholds); expert grades otherwise
@@ -259,6 +299,7 @@ def rank(measures, qc) -> tuple[list[Candidate], str | None]:
     for m, me in measures.items():
         if qc[m].assessable and hasattr(me, "gradient"):
             grad.setdefault(m.code, []).append(me.gradient)
-    cands = [score_disease(k, p, values, dist, min_diff, soft, vol, grad) for k, p in load_patterns().items()]
+    cands = [score_disease(k, effective_profile(p, age, pediatric_if_unknown), values, dist, min_diff, soft, vol, grad)
+             for k, p in load_patterns().items()]
     cands.sort(key=lambda c: (c.score, c.coverage), reverse=True)
-    return cands, None
+    return cands

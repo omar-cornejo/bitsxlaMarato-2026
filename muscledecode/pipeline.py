@@ -26,6 +26,7 @@ def analyse(
     segmenter,
     slice_index: int = 0,
     burned_in_tag: str | None = None,
+    age: float | None = None,
 ) -> Result:
     warnings = []
     if rules.burned_in_text_suspect(image, burned_in_tag):
@@ -40,6 +41,6 @@ def analyse(
         "scale": "modified Mercuri 0-4",
     }
     method["pattern_matching"] = "rule-based contrasts from knowledge/patterns.yaml (literature)"
-    candidates, note = rank(measures, qc)
+    candidates, note = rank(measures, qc, age=age)
     report = build_report(measures, qc, slice_index, method, warnings, candidates, note)
     return Result(labels, measures, qc, report)

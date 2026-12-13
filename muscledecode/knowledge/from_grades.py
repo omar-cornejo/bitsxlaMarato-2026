@@ -5,6 +5,8 @@ CSV, one row per case, wide format:
     case,diagnosis,RF_R,RF_L,VL_R,VL_L,...,AB_R,AB_L
 
 - `case`: any local identifier (only shown on screen, never needed elsewhere)
+- `age` (optional): age in years; profiles with a paediatric variant use it
+  (knowledge/classifier.py). Leave empty if unknown.
 - `diagnosis` (optional): one of the knowledge-base keys (DMD, COL6, ...) to
   compute agreement; leave empty if unknown
 - one column per muscle and side, integer Mercuri 0-4; empty or NA =
@@ -41,6 +43,11 @@ def columns() -> list[str]:
     return [f"{c}_{s}" for c in L.CODES for s in L.SIDES]
 
 
+def _age(row: dict) -> float | None:
+    raw = (row.get("age") or "").strip()
+    return float(raw) if raw else None
+
+
 def _parse(row: dict) -> tuple[dict, dict]:
     measures, qc = {}, {}
     for m in L.ALL_MUSCLES:
@@ -64,7 +71,7 @@ def classify_csv(path: str, show_cases: bool = True, explain: str | None = None)
     for i, row in enumerate(rows, 1):
         case = row.get("case") or f"row {i}"
         measures, qc = _parse(row)
-        cands, note = rank(measures, qc)
+        cands, note = rank(measures, qc, age=_age(row))
         dx = (row.get("diagnosis") or "").strip().upper() or None
         top = [c.disease for c in cands[:3]]
         if dx:
