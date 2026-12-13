@@ -149,7 +149,10 @@ class MuscleMapSegmenter:
                               if ("femur" in str(e.get("anatomy", e.get("name", ""))).lower()
                                   or int(e["value"]) // 10 == 617)]
         self.femur_classes = [c for c in self.femur_classes if c < n_out]
-        self.last_femur_px = 0
+        # tibia and fibula: tell a leg slice from a thigh slice (one bone vs two)
+        self.leg_bone_classes = [c for c in (_cls(int(e["value"])) for e in entries
+                                 if str(e.get("anatomy", e.get("name", ""))).lower() in ("tibia", "fibula")) if c < n_out]
+        self.last_femur_px = self.last_leg_bone_px = 0
         with open(d / f"{name}.pth", "rb") as f:
             state = torch.load(f, map_location="cpu", weights_only=True)
         self.net = UNet(spatial_dims=2, in_channels=m["in_channels"], out_channels=m["out_channels"],
@@ -194,6 +197,7 @@ class MuscleMapSegmenter:
         cls = inv.argmax(0)
         conf_map = inv.max(0)
         self.last_femur_px = int(np.isin(cls, self.femur_classes).sum()) if self.femur_classes else 0
+        self.last_leg_bone_px = int(np.isin(cls, self.leg_bone_classes).sum()) if self.leg_bone_classes else 0
         lab_ras = self.lut[np.clip(cls, 0, len(self.lut) - 1)]
         labels = back(lab_ras).astype(np.int16)
         conf_img = back(conf_map)

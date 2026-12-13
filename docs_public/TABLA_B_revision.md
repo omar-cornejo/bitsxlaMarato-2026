@@ -4,10 +4,11 @@ Patrones que usa el sistema para sugerir enfermedad (`muscledecode/knowledge/pat
 de los artículos de la carpeta de referencia. **Por favor, corrija lo que no se ajuste a su experiencia en
 niños**: músculos que sobran o faltan, signos clave, y si el patrón cambia con la edad.
 
-La columna *falso 1.º* indica con qué frecuencia este patrón sale primero en 754 pacientes públicos que NO
-tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un patrón demasiado genérico.
+La columna *falso 1.º* indica con qué frecuencia este patrón sale primero en los 974 pacientes públicos que NO
+tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un patrón demasiado genérico. Se mide
+con `scripts/predictor_eval.py myoguide` (mitad determinista: estable).
 
-## DMD: Duchenne muscular dystrophy (dystrophinopathy)  ·  falso 1.º: 6 %
+## DMD: Duchenne muscular dystrophy (dystrophinopathy)  ·  falso 1.º: 9 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
@@ -34,7 +35,7 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## COL6: Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)  ·  falso 1.º: 5 %
+## COL6: Collagen VI-related dystrophy (Ullrich CMD / Bethlem myopathy)  ·  falso 1.º: 10 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
@@ -66,16 +67,16 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## LAMA2: LAMA2-related muscular dystrophy (MDC1A / LGMDR23)  ·  falso 1.º: 22 %
+## LAMA2: LAMA2-related muscular dystrophy (MDC1A / LGMDR23)  ·  falso 1.º: 1 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
-| Afectados | aductor mayor, bíceps femoral (cabeza larga), vasto intermedio, recto femoral, vasto lateral, vasto medial, semitendinoso, semimembranoso | glúteo medio, glúteo menor, glúteo mayor | sóleo, gastrocnemio medial, gastrocnemio lateral, peroneo largo |
-| Precoces | aductor mayor, bíceps femoral (cabeza larga) | — | sóleo |
-| Preservados | aductor largo, grácil, sartorio, bíceps femoral (cabeza corta) | — | tibial anterior, extensor largo dedos |
+| Afectados | aductor mayor, bíceps femoral (cabeza corta), bíceps femoral (cabeza larga), recto femoral, vasto intermedio, vasto lateral, vasto medial, semitendinoso | glúteo mayor, glúteo medio, glúteo menor | — |
+| Precoces | aductor mayor, bíceps femoral (cabeza larga) | — | — |
+| Preservados | aductor largo, grácil, sartorio, semimembranoso | — | tibial anterior, extensor largo dedos |
 
-**Signos clave** (A más afectado que B): aductor mayor > aductor largo; bíceps femoral (cabeza larga) > bíceps femoral (cabeza corta); aductor mayor > grácil; vasto intermedio > sartorio; sóleo > tibial anterior; glúteo medio > tensor de la fascia lata  
-**Distribución intramuscular:** vasto lateral: core, bíceps femoral (cabeza larga): core  
+**Signos clave** (A más afectado que B): vasto lateral > aductor largo; vasto intermedio > aductor largo; vasto medial > aductor largo; recto femoral > aductor largo; aductor mayor > aductor largo; glúteo medio > tensor de la fascia lata  
+**Distribución intramuscular:** vasto lateral: core, recto femoral: core, bíceps femoral (cabeza larga): core  
 **Volumen:** aductor mayor: atrophy  
 
 **Matices:**
@@ -96,7 +97,7 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## LMNA: LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B)  ·  falso 1.º: 22 %
+## LMNA: LMNA-related dystrophy (L-CMD, EDMD2, LGMD1B)  ·  falso 1.º: 16 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
@@ -104,7 +105,9 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 | Precoces | semimembranoso, bíceps femoral (cabeza larga), aductor mayor | — | gastrocnemio medial |
 | Preservados | recto femoral, grácil, sartorio, semitendinoso | glúteo mayor | tibial posterior, flexor largo dedos, peroneo largo |
 
-**Signos clave** (A más afectado que B): semimembranoso > recto femoral; bíceps femoral (cabeza larga) > bíceps femoral (cabeza corta); vasto lateral > recto femoral; aductor mayor > grácil; glúteo menor > glúteo mayor; glúteo medio > glúteo mayor; gastrocnemio medial > gastrocnemio lateral; vasto intermedio > aductor largo; vasto intermedio > aductor corto; vasto intermedio > recto femoral; vasto lateral > aductor largo  
+**Signos clave** (A más afectado que B): vasto lateral > aductor corto; vasto intermedio > aductor corto; vasto lateral > aductor largo; vasto intermedio > aductor largo; vasto medial > aductor largo; semimembranoso > aductor largo; bíceps femoral (cabeza larga) > aductor largo; vasto lateral > recto femoral; vasto intermedio > recto femoral; gastrocnemio lateral > flexor largo del dedo gordo; gastrocnemio medial > flexor largo del dedo gordo; gastrocnemio medial > peroneo largo; gastrocnemio medial > tibial anterior  
+
+**Signos clave pediátricos** (<18 años, edad del DICOM): semimembranoso > recto femoral; bíceps femoral (cabeza larga) > bíceps femoral (cabeza corta); vasto lateral > recto femoral; vasto intermedio > recto femoral; aductor mayor > grácil  
 **Volumen:** sartorio: atrophy, grácil: atrophy, recto femoral: hypertrophy  
 
 **Matices:**
@@ -125,7 +128,7 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## SEPN1: SELENON (SEPN1)-related myopathy (rigid spine)  ·  falso 1.º: 9 %
+## SEPN1: SELENON (SEPN1)-related myopathy (rigid spine)  ·  falso 1.º: 13 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
@@ -185,7 +188,7 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## TPM3: TPM3-related myopathy (nemaline myopathy / CFTD)  ·  falso 1.º: 9 %
+## TPM3: TPM3-related myopathy (nemaline myopathy / CFTD)  ·  falso 1.º: 12 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
@@ -209,7 +212,7 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## TTN: Recessive / congenital titinopathy (TTN)  ·  falso 1.º: 6 %
+## TTN: Recessive / congenital titinopathy (TTN)  ·  falso 1.º: 8 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
@@ -240,7 +243,7 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## SMA: Spinal muscular atrophy types 2-3 (neurogenic)  ·  falso 1.º: 3 %
+## SMA: Spinal muscular atrophy types 2-3 (neurogenic)  ·  falso 1.º: 4 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
@@ -270,15 +273,15 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 
 ---
 
-## TK2: Thymidine kinase 2 deficiency (mitochondrial myopathy)  ·  falso 1.º: 17 %
+## TK2: Thymidine kinase 2 deficiency (mitochondrial myopathy)  ·  falso 1.º: 5 %
 
 | | Muslo | Pelvis | Pierna |
 |---|---|---|---|
-| Afectados | sartorio, grácil, aductor mayor, semitendinoso, semimembranoso, bíceps femoral (cabeza larga) | glúteo mayor, tensor de la fascia lata, glúteo medio | gastrocnemio medial, flexor largo del dedo gordo |
+| Afectados | sartorio, grácil, aductor mayor | glúteo mayor, tensor de la fascia lata, glúteo medio | gastrocnemio medial, flexor largo del dedo gordo |
 | Precoces | sartorio, grácil | glúteo mayor | gastrocnemio medial |
-| Preservados | vasto lateral, vasto intermedio, vasto medial, recto femoral | — | — |
+| Preservados | vasto lateral, vasto intermedio, vasto medial, recto femoral, aductor largo | — | — |
 
-**Signos clave** (A más afectado que B): sartorio > vasto lateral; grácil > vasto medial; semitendinoso > vasto intermedio; glúteo mayor > ilíaco  
+**Signos clave** (A más afectado que B): sartorio > vasto lateral; grácil > vasto medial; sartorio > aductor largo; grácil > aductor largo; grácil > vasto intermedio; sartorio > vasto medial  
 
 **Matices:**
 - pelvis: gluteus maximus (and medius, TFL) most affected; leg: medial gastrocnemius early, variant-dependent
@@ -294,9 +297,6 @@ tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un pa
 - J Neurol Sci, NIH manuscript 1880064 (TK2 depletion case, 10-y follow-up)
 
 **Correcciones del experto:** ______________________________________________
-
----
-
 
 ---
 

@@ -20,6 +20,30 @@ from muscledecode import labels as L  # noqa: E402
 
 GRADE_COLORS = ["#2e9e44", "#b5d334", "#f2c12e", "#f07c22", "#d62728"]  # Mercuri 0-4
 UNABLE_COLOR = "#8c8c8c"
+# short code under the '?' of each unable-to-assess muscle: (reason keyword, code, legend text)
+REASON_CODES = [
+    ("disagree", "2M", "segmentation models disagree"),
+    ("too thin", "PV", "contour too thin (partial volume)"),
+    ("fragmented", "FR", "contour fragmented"),
+    ("field of view", "FOV", "out of field of view"),
+    ("too small", "SM", "too small"),
+    ("confidence", "LC", "low confidence"),
+    ("contrast", "CT", "fat/muscle contrast too low"),
+    ("fat", "FS", "fat-suppressed series"),
+]
+
+
+def reason_code(reason: str | None) -> str:
+    r = (reason or "").lower()
+    return next((code for key, code, _ in REASON_CODES if key in r), "")
+
+
+def label_point(mask: np.ndarray) -> tuple[float, float]:
+    """(x, y) of the deepest point inside the mask: unlike the centre of mass it is always on the muscle
+    (C-shaped VI around the femur, fragmented contours) and keeps neighbouring labels apart."""
+    d = ndi.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
+    y, x = np.unravel_index(int(np.argmax(d)), d.shape)
+    return float(x), float(y)
 
 
 def overlay_png(image: np.ndarray, result, title: str = "", highlight: str | None = None,
@@ -59,14 +83,19 @@ def overlay_png(image: np.ndarray, result, title: str = "", highlight: str | Non
         if highlight == f.id:
             rgba[mask] = (*matplotlib.colors.to_rgb("#00e5ff"), 0.55)
         ax1.imshow(rgba, interpolation="nearest")
-        cy, cx = ndi.center_of_mass(mask)
-        ax1.text(cx, cy, f"{f.muscle}\n{f.grade if f.grade is not None else '?'}", color="white",
+        cx, cy = label_point(mask)
+        mark = f.grade if f.grade is not None else f"?{reason_code(f.reason)}"
+        ax1.text(cx, cy, f"{f.muscle}\n{mark}", color="white",
                  fontsize=6.5, ha="center", va="center", fontweight="bold")
     ax1.text(0.02, 0.02, "R", color="white", transform=ax1.transAxes, fontsize=12)
     ax1.text(0.96, 0.02, "L", color="white", transform=ax1.transAxes, fontsize=12)
     handles = [Rectangle((0, 0), 1, 1, color=c) for c in GRADE_COLORS + [UNABLE_COLOR]]
     ax1.legend(handles, [f"Mercuri {g}" for g in range(5)] + ["unable to assess"],
                loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=6, fontsize=7, frameon=False)
+    used = {reason_code(f.reason) for f in rep.findings if f.grade is None and (labels == L.label_of(f.muscle, f.side)).any()}
+    key = "   ".join(f"?{c} = {t}" for _, c, t in REASON_CODES if c in used)
+    if key:
+        ax1.text(0.5, -0.09, key, transform=ax1.transAxes, ha="center", va="top", fontsize=6.5, color="#444444")
 
     ax2.axis("off")
     lines = []

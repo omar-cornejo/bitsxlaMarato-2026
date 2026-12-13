@@ -69,15 +69,16 @@ COL6:
 
 LAMA2:
   name: LAMA2-related muscular dystrophy (MDC1A / LGMDR23)
-  involved: [AM, BL, VI, RF, VL, VM, ST, SM, GMD, GMN, GMX, SOL, MG, LG, PER]
-  spared: [AL, GR, SA, BB, TA, EDL]
-  early: [AM, BL, SOL]
-  key_contrasts: [[AM, AL], [BL, BB], [AM, GR], [VI, SA], [SOL, TA], [GMD, TFL]]  # first more affected than second
-  distribution: {VL: core, BL: core}
+  involved: [AM, GMX, BB, BL, RF, VI, VL, VM, ST, GMD, GMN]  # 17-patient study: AM/GMX/BB/BL/RF/VI/VL grade 4, VM/ST 3
+  spared: [AL, GR, SA, SM, TA, EDL]  # adductor longus 0-1 (negative fingerprint); SM 2, SA 2, GR 1 mild
+  early: [AM, BL]  # LGMDR23: AM and long head of biceps femoris first and severely affected
+  key_contrasts: [[VL, AL], [VI, AL], [VM, AL], [RF, AL], [AM, AL], [GMD, TFL]]  # first more affected than second
+  distribution: {VL: core, RF: core, BL: core}  # central in 13/14 MDC1A: VL, RF and long head of BF
   volume: {AM: atrophy}  # relative size vs healthy controls (thigh only)
   signs:
+    - "anterior thigh (vasti + RF) and AM/BL severely affected while adductor longus stays near normal: the negative fingerprint"
     - "MDC1A: diffuse severe infiltration, often central with peripheral sparing (opposite to COL6)"
-    - "mild / adult cases: peripheral involvement with central sparing, collagen VI-like"
+    - "MDC1A: RF more affected than semitendinosus (RF 4 vs ST 3); mild / adult LGMDR23: peripheral involvement with central sparing, collagen VI-like"
   caveats:
     - "volume: adductor magnus atrophy in 94% (Neuromuscul Disord 2021;31:1144)"
     - "pelvis: gluteus medius and minimus most affected; leg: soleus first, extensors relatively spared"
@@ -96,7 +97,16 @@ LMNA:
   involved: [SM, BL, AM, VL, VI, VM, BB, AL, GMN, GMD, MG, SOL]
   spared: [RF, GR, SA, ST, TP, FDL, PER, GMX]
   early: [SM, BL, AM, MG]
-  key_contrasts: [[SM, RF], [BL, BB], [VL, RF], [AM, GR], [GMN, GMX], [GMD, GMX], [MG, LG], [VI, AL], [VI, AB], [VI, RF], [VL, AL]]  # first more affected than second
+  key_contrasts: [[VL, AB], [VI, AB], [VL, AL], [VI, AL], [VM, AL], [SM, AL], [BL, AL], [VL, RF], [VI, RF], [LG, FHL], [MG, FHL], [MG, PER], [MG, TA]]  # first more affected than second
+  # keys re-mined on Myo-Guide (adults): each sign holds in both deterministic halves of the
+  # 975 public patients (Lamina 19/19 per half vs <= 31 % of the 936 others); the previous keys
+  # SM>RF (53-55 % of others), AM>GR (67-89 %), BL>BB (35-74 %), GMN/GMD>GMX (57 % in Sarco)
+  # and MG>LG (56 % in FKRP) were too common in the other public dystrophies.
+  pediatric_key_contrasts: [[SM, RF], [BL, BB], [VL, RF], [VI, RF], [AM, GR]]  # used under 18 y
+  # Paediatric keys, validated on the 25 paediatric MRI profiles of Lin 2018 (21 patients):
+  # LMNA top-3 64 % (top-1 44 %, same as the adult keys there). The adult AL-anchored contrasts
+  # (VL/VI/VM/SM/BL > AL) are specific in adults (Myo-Guide: LMNA 1st in 97 % of answered cases)
+  # but vote against LMNA in children, where AL is infiltrated early (Lin 2018; Gomez-Andres 2016).
   distribution: {}
   volume: {SA: atrophy, GR: atrophy, RF: hypertrophy}  # relative size vs healthy controls (thigh only)
   signs:
@@ -238,13 +248,17 @@ SMA:
 
 TK2:
   name: Thymidine kinase 2 deficiency (mitochondrial myopathy)
-  involved: [SA, GR, AM, ST, SM, BL, GMX, TFL, GMD, MG, FHL]
-  spared: [VL, VI, VM, RF]
+  involved: [SA, GR, AM, GMX, TFL, GMD, MG, FHL]
+  spared: [VL, VI, VM, RF, AL]
   early: [SA, GR, GMX, MG]
-  key_contrasts: [[SA, VL], [GR, VM], [ST, VI], [GMX, IL]]  # first more affected than second
+  key_contrasts: [[SA, VL], [GR, VM], [SA, AL], [GR, AL], [GR, VI], [SA, VM]]  # first more affected than second
   distribution: {}
   signs:
-    - "antero-medial thigh (SA, GR) with gluteus maximus; quadriceps relatively spared"
+    - "antero-medial thigh (SA, GR) with gluteus maximus; quadriceps and adductor longus relatively spared"
+    # keys re-selected against the 975 public Myo-Guide patients: SA>AL (0-19 % elsewhere),
+    # GR>AL (0-18 %), GR>VI (0-16 %), SA>VM (0-17 %) are rare in all public dystrophies;
+    # the previous ST>VI (58 % in CAPN, 31 % in FSH) and GMX>IL (78 % in dystrophinopathy)
+    # accepted any generic posterior-thigh pattern
   caveats:
     - "pelvis: gluteus maximus (and medius, TFL) most affected; leg: medial gastrocnemius early, variant-dependent"
     - "evidence mostly in adult / late-onset TK2d; childhood-onset data scarce (AM among most affected)"

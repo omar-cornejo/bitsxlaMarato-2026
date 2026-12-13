@@ -7,8 +7,9 @@ pattern matcher then runs on the case-level grades.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -18,7 +19,7 @@ from scipy import ndimage as ndi
 from muscledecode import labels as L
 from muscledecode.grade import fat
 from muscledecode.grade.fat import MuscleMeasure, grade_from_ff
-from muscledecode.knowledge.classifier import rank
+from muscledecode.knowledge.classifier import rank, score_all
 from muscledecode.knowledge.patterns import load_patterns
 from muscledecode.qc import rules
 from muscledecode.qc.rules import QCResult
@@ -30,17 +31,34 @@ REFINE_SLICES = 8  # extra slices around the position with most muscles
 QUICK_SLICES = 6  # per candidate series, to pick the one that shows the thigh
 MAX_CANDIDATES = 5
 FEMUR_MIN_PX = 50
-FAT_MUSCLE_MIN_RATIO = 1.3  # on T1, subcutaneous fat is much brighter than muscle
+# one limb level per axial slice: a slice is thigh (femur) or leg (tibia + fibula), never both (the knee
+# aside, where the larger bone decides). Enlarged images of small children made MuscleMap label leg
+# muscles as thigh muscles in leg slices; the bones it also segments tell the level.
+ONE_LIMB_LEVEL = False  # off until validated on public slices (experiment pending); the test enables it
+_THIGH_IDS = np.array([m.label for m in L.ALL_MUSCLES if L.REGION[m.code] == "thigh"])
+_LEG_IDS = np.array([m.label for m in L.ALL_MUSCLES if L.REGION[m.code] == "leg"])
+# fat suppression: bright non-muscle tissue INSIDE THE BODY vs muscle. Public slices (HuashanMyo, mid
+# thigh): T1 adult >= 1.33 (27), T1 simulated small child >= 1.13 (1/26 below 1.25), STIR <= 1.22 (20).
+# The former check (non-muscle pixels above the image median) counted background: it called 19 % of
+# adult T1 and 100 % of simulated small-child T1 fat-suppressed, so valid T1 thighs were discarded.
+FAT_MUSCLE_MIN_RATIO = 1.25
 # pseudo fat fraction = (I - muscle) / (fat - muscle): a 10 % error in muscle signal (coil, partial volume)
 # becomes 0.1 / (contrast - 1) in fat fraction. Below 1.8 that is > 0.125, about one Mercuri grade:
-# the region is "unable to assess" (seen in a 1-year-old healthy child; public T1 subjects are all >= 1.88)
+# the region is "unable to assess" (seen in a small healthy child; public T1 subjects are all >= 1.81)
 MIN_GRADING_CONTRAST = 1.8
 MIN_REGION_MUSCLES = {"thigh": 4, "pelvis": 2, "leg": 3}  # quick scan: below this -> region not in series
+# hackathon cohort is paediatric: with the age missing from the headers (anonymised DICOM, or mm_segment
+# results that carry no header) the paediatric key contrasts are used, not the adult ones
+PEDIATRIC_COHORT = True
 MIN_DISTINCT_MUSCLES_FOR_SUGGESTION = 10  # sides merged. Public simulation: with <= 8 muscles the
 # rules are at chance (TTN top-3 15% in TTN patients vs 14% others); with 10: 35% vs 10%; all: 58% vs 5%
 MIN_CASES_PER_ROW = 3  # privacy: never print per-disease rows describing 1-2 patients
 GRADIENT_MIN_SLICES, GRADIENT_MIN_SPAN_MM, GRADIENT_MIN_DIFF = 4, 40.0, 0.10
 RETRY_SCALES = (1.0, 1.6, 2.2)  # image enlargement tried in order when few muscles are found
+# also retry when the thigh was found (and is gradable) but fewer than half of ONE thigh's 13 muscles
+# were assessed: pelvis and leg can add up to enough muscles while the thigh, which carries the
+# healthy-range gate and most pattern signs, failed (seen in a small child; one-leg scans give 13)
+RETRY_IF_THIGH_BELOW = 7
 RETRY_IF_ASSESSED_BELOW = 16
 
 
@@ -56,6 +74,9 @@ class CaseResult:
     note: str | None
     report: object
     warnings: list[str]
+    # when the pipeline abstains (candidates empty): the patterns scored anyway, low evidence,
+    # never presented as a suggestion without the note that explains the abstention
+    tentative: list = field(default_factory=list)
 
 
 def _n_visible(labels: np.ndarray, side: str, codes=None) -> int:
@@ -69,9 +90,14 @@ def _visible(labels: np.ndarray, codes=None) -> int:
 
 
 def _fat_muscle_ratio(image: np.ndarray, labels: np.ndarray) -> float:
-    """Bright non-muscle tissue vs muscle. On T1, subcutaneous fat is clearly brighter."""
+    """Bright non-muscle tissue of the body vs muscle. On T1, subcutaneous fat is clearly brighter;
+    on STIR/TIRM it is suppressed. Background is excluded (small children fill little of the image)."""
+    from scipy import ndimage as ndi
+    from skimage.filters import threshold_otsu
+
     mus = image[labels > 0]
-    other = image[(image > np.percentile(image, 50)) & (labels == 0)]
+    body = ndi.binary_fill_holes(image > threshold_otsu(image) * 0.5)
+    other = image[body & ~ndi.binary_dilation(labels > 0, iterations=2)]
     if mus.size < 100 or other.size < 100:
         return float("nan")
     return float(np.percentile(other, 90) / max(np.median(mus), 1e-6))
@@ -82,14 +108,32 @@ class _SegCache:
 
     def __init__(self, segmenter):
         self.seg, self.store = segmenter, {}
+        self.level_fixes = Counter()  # slices whose labels of the other limb level were removed
 
     def get(self, vol, i: int):
         key = (id(vol), i)
         if key not in self.store:
             sl = vol.slices[i]
             labels, conf = self.seg.predict(sl.image, sl.spacing, vol.iop)
-            self.store[key] = (labels, conf, getattr(self.seg, "last_femur_px", 0) > FEMUR_MIN_PX)
+            fem = getattr(self.seg, "last_femur_px", 0)
+            if ONE_LIMB_LEVEL:
+                labels, conf = self._one_level(labels, conf, fem, getattr(self.seg, "last_leg_bone_px", 0))
+            self.store[key] = (labels, conf, fem > FEMUR_MIN_PX)
         return self.store[key]
+
+    def _one_level(self, labels, conf, femur_px: int, leg_bone_px: int):
+        if leg_bone_px > max(femur_px, FEMUR_MIN_PX):
+            wrong, name = _THIGH_IDS, "thigh labels removed from leg slices"
+        elif femur_px > max(leg_bone_px, FEMUR_MIN_PX):
+            wrong, name = _LEG_IDS, "leg labels removed from thigh slices"
+        else:
+            return labels, conf
+        bad = np.isin(labels, wrong)
+        if not bad.any():
+            return labels, conf
+        self.level_fixes[name] += 1
+        labels = np.where(bad, 0, labels).astype(labels.dtype)
+        return labels, {m: c for m, c in conf.items() if m.label not in set(wrong.tolist())}
 
 
 TTA_ANGLES = (-5.0, 5.0)  # degrees: ff_sd_tta of Table A (TABLA_A.md)
@@ -171,7 +215,7 @@ def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
         for m in region_muscles:
             if m in disagree:
                 out["reasons"]["the two segmentation models disagree"] += 1
-                out["mreasons"].setdefault(m, Counter())["low_conf"] += 1
+                out["mreasons"].setdefault(m, Counter())["the two segmentation models disagree"] += 1
                 continue
             q = rules.check_muscle(m, sl.image, labels, sl.spacing, conf)
             if q.assessable and m in ms:
@@ -179,7 +223,7 @@ def _region_pass(vol, cache: _SegCache, codes, warnings: list) -> dict:
                 out["ffs"].setdefault(m, []).append((i, ms[m]))
             elif q.reason != "muscle not identified in this slice":
                 out["reasons"][(q.reason or "no measurement").split(" (")[0]] += 1
-                out["mreasons"].setdefault(m, Counter())[_status_code(q.reason)] += 1
+                out["mreasons"].setdefault(m, Counter())[(q.reason or "no measurement").split(" (")[0]] += 1
     if chosen:
         b = max(chosen, key=lambda p: p[4])
         out["best"] = b[:5]
@@ -220,8 +264,8 @@ def _status_code(reason: str | None) -> str:
         return "too_small"
     if "field of view" in r:
         return "out_of_fov"
-    if "confidence" in r:
-        return "low_conf"
+    if any(k in r for k in ("confidence", "disagree", "too thin", "fragmented")):
+        return "low_conf"  # segmentation not trustworthy in every analysed slice
     if "fat-suppressed" in r or "fat cannot be graded" in r:
         return "fat_suppressed"
     return "not_found"
@@ -234,10 +278,9 @@ def _aggregate(ffs: dict, codes, measures: dict, qc: dict, missing_reason: str, 
             continue
         vals = ffs.get(m, [])
         if not vals:
-            code = (mreasons or {}).get(m, Counter()).most_common(1)
-            reason = {"too_small": "visible area too small", "out_of_fov": "muscle extends beyond the field of view",
-                      "low_conf": "low segmentation confidence"}.get(code[0][0] if code else "", missing_reason)
-            qc[m] = QCResult(False, reason)
+            # the most frequent reason over the analysed slices, kept as written so the report says why
+            top = (mreasons or {}).get(m, Counter()).most_common(1)
+            qc[m] = QCResult(False, top[0][0] if top else missing_reason)
             continue
         ff = float(np.median([v.fat_fraction for _, v in vals]))
         _, rep = min(vals, key=lambda iv: abs(iv[1].fat_fraction - ff))
@@ -254,17 +297,23 @@ def _aggregate(ffs: dict, codes, measures: dict, qc: dict, missing_reason: str, 
         measures[m], qc[m] = mm, QCResult(True)
 
 
-def _finalize(n_slices, scan, reasons, used, measures, qc, warnings, method, contrasts, best) -> CaseResult:
+def _finalize(n_slices, scan, reasons, used, measures, qc, warnings, method, contrasts, best, age=None) -> CaseResult:
     n_codes = len({m.code for m, q in qc.items() if q.assessable})
     if n_codes < MIN_DISTINCT_MUSCLES_FOR_SUGGESTION:
         cands, note = [], (f"Only {n_codes} different muscles could be assessed (minimum "
                            f"{MIN_DISTINCT_MUSCLES_FOR_SUGGESTION}): evidence insufficient for a pattern suggestion.")
     else:
-        cands, note = rank(measures, qc)
+        cands, note = rank(measures, qc, age=age, pediatric_if_unknown=PEDIATRIC_COHORT)
+    if age is not None:
+        method["patient_age_years"] = round(age, 1)
+    elif PEDIATRIC_COHORT:
+        method["patient_age_years"] = "unknown: paediatric key contrasts assumed"
     warnings = sorted(set(warnings))
     report = build_report(measures, qc, used[len(used) // 2] if used else 0, method, warnings, cands, note)
-    out = CaseResult(n_slices, scan, dict(reasons), used, measures, qc, cands, note, report, warnings)
+    out = CaseResult(n_slices, scan, dict(reasons), used, measures, qc, cands, note, report, warnings,
+                     [] if cands else score_all(measures, qc, age, PEDIATRIC_COHORT))
     out.best = best
+    out.age_known = age is not None
     out.fat_muscle_contrast = float(np.median(contrasts)) if contrasts else float("nan")
     ffs_all = [me.fat_fraction for me in measures.values()]
     out.ff_spread = float(np.ptp(ffs_all)) if len(ffs_all) > 1 else float("nan")
@@ -316,7 +365,7 @@ def choose_series(series: dict, segmenter, codes=None, cache: _SegCache | None =
     return info, vol, summary
 
 
-def analyse_case(series: dict, segmenter, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
+def analyse_case(series: dict, segmenter, trace: dict | None = None, age: float | None = None) -> tuple[CaseResult | None, dict]:
     """Like _analyse_case_once, retrying with enlarged images when few muscles are found.
     trace, if given, receives what a viewer needs to show the segmentation (see analyse_regions).
 
@@ -334,11 +383,17 @@ def analyse_case(series: dict, segmenter, trace: dict | None = None) -> tuple[Ca
             elif sc != 1.0:
                 break
             attempt: dict = {}
-            res, info = _analyse_case_once(series, segmenter, attempt)
+            res, info = _analyse_case_once(series, segmenter, attempt, age)
             n = sum(q.assessable for q in res.qc.values()) if res else -1
             if best is None or n > best[0]:
                 best = (n, res, info, sc, attempt)
-            if n >= RETRY_IF_ASSESSED_BELOW:
+            th = (info or {}).get("thigh")
+            thigh_failed = bool(th) and not th.get("fat_suppressed") and not th.get("low_contrast") \
+                and th.get("assessed", 0) < RETRY_IF_THIGH_BELOW
+            # pelvis and leg found but no thigh at all: a scan covering both passes through the thigh,
+            # so it was most likely too small to be recognised (small child) -> try the enlargement too
+            thigh_failed |= not th and bool((info or {}).get("pelvis")) and bool((info or {}).get("leg"))
+            if n >= RETRY_IF_ASSESSED_BELOW and not thigh_failed:
                 break
     finally:
         if hasattr(segmenter, "scale"):
@@ -353,7 +408,7 @@ def analyse_case(series: dict, segmenter, trace: dict | None = None) -> tuple[Ca
     return res, info
 
 
-def _analyse_case_once(series: dict, segmenter, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
+def _analyse_case_once(series: dict, segmenter, trace: dict | None = None, age: float | None = None) -> tuple[CaseResult | None, dict]:
     """Thigh, pelvis and lower leg, each from the DICOM series that shows it best."""
     cache, vols = _SegCache(segmenter), {}
 
@@ -361,12 +416,14 @@ def _analyse_case_once(series: dict, segmenter, trace: dict | None = None) -> tu
         info, vol, _ = choose_series(series, segmenter, codes, cache, vols, region=region)
         return (None, None) if info is None else (info.description, vol)
 
-    return analyse_regions(pick, cache, type(segmenter).__name__, trace)
+    return analyse_regions(pick, cache, type(segmenter).__name__, trace, age)
 
 
-def analyse_regions(pick, cache: _SegCache, segmentation: str, trace: dict | None = None) -> tuple[CaseResult | None, dict]:
+def analyse_regions(pick, cache: _SegCache, segmentation: str, trace: dict | None = None,
+                    age: float | None = None) -> tuple[CaseResult | None, dict]:
     """The analysis of one case, whatever the source of images and segmentations (DICOM segmented
-    here, or mm_segment results read from disk: muscledecode/dseg.py).
+    here, or mm_segment results read from disk: muscledecode/dseg.py). age in years, when known:
+    pattern profiles with a paediatric variant use it (see knowledge/classifier.py).
 
     pick(region, codes) -> (series description, Volume) of the series that shows the region best,
     or (None, None). For each region: slice choice, fat measures, quality checks (fat suppression,
@@ -417,7 +474,8 @@ def analyse_regions(pick, cache: _SegCache, segmentation: str, trace: dict | Non
         qc.setdefault(m, QCResult(False, f"{L.REGION[m.code]} not covered by any series"))
     method = {"segmentation": segmentation, "regions": {k: v for k, v in regions_info.items() if v},
               "aggregation": "median fat fraction over the slices that best show each region"}
-    res = _finalize(n_slices, scan, reasons, used, measures, qc, warnings, method, contrasts, best)
+    res = _finalize(n_slices, scan, reasons, used, measures, qc, warnings, method, contrasts, best, age)
+    res.level_fixes = dict(cache.level_fixes)
     return res, regions_info
 
 
@@ -439,6 +497,16 @@ def wanted(folder: str, only: str | None) -> bool:
     return not only or folder.upper() in {x.strip().upper() for x in only.split(",")}
 
 
+def study_age_years(series: dict) -> float | None:
+    """DICOM PatientAge ("12Y", "420D", ...) of the study -> age in years, or None."""
+    for info in series.values():
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)([DWMY])", (getattr(info, "patient_age", "") or "").strip())
+        if m:
+            n = float(m.group(1))
+            return {"D": n / 365.25, "W": n / 52.17, "M": n / 12, "Y": n}[m.group(2)]
+    return None
+
+
 def dicom_cases(root: str | Path, segmenter, only: str | None = None) -> tuple[list[str], list[CaseInput]]:
     """root/<disease>/... : every DICOM study below a top folder is one case (headers read only)."""
     from muscledecode.dicomio.series import scan
@@ -449,8 +517,9 @@ def dicom_cases(root: str | Path, segmenter, only: str | None = None) -> tuple[l
             continue
         folders.append(sub.name.upper())
         for k, (_, series) in enumerate(sorted(scan(sub).items()), 1):
+            age = study_age_years(series)
             cases.append(CaseInput(sub.name.upper(), k, len(series),
-                                   lambda wrap=None, s=series: analyse_case(s, wrap(segmenter) if wrap else segmenter)))
+                                   lambda wrap=None, s=series, a=age: analyse_case(s, wrap(segmenter) if wrap else segmenter, age=a)))
     return folders, cases
 
 
@@ -493,8 +562,6 @@ def evaluate_folder(root: str | Path | None, segmenter, show_cases: bool = True,
             too_few = (res.note or "").startswith("Only ")
             controls.append((bool(top), too_few))
         else:
-            if not top:
-                skipped["abstained: too few muscles assessed"] += 1
             rows.append((dx, top, res))
             cm[D.index(dx), D.index(top[0]) if top else len(D)] += 1
         if show_cases:
@@ -504,6 +571,8 @@ def evaluate_folder(root: str | Path | None, segmenter, show_cases: bool = True,
                             for r, v in regions_info.items())
             log(f"[{dx} case {k}] muscles assessed {n_ok} ({reg}) -> " + (", ".join(f"{c.disease} {c.score:+.2f}" for c in res.candidates[:3])
                                                      or (res.note or "no suggestion")))
+            if res.tentative:
+                log("    tentative (low evidence): " + ", ".join(f"{c.disease} {c.score:+.2f}" for c in res.tentative[:3]))
             if res.warnings:
                 log("    WARNING: " + "; ".join(res.warnings))
             if explain:
@@ -530,6 +599,8 @@ def evaluate_folder(root: str | Path | None, segmenter, show_cases: bool = True,
         f"  cases segmented with image enlargement (small children): "
         f"{sum(1 for r in q if getattr(r, 'scale', 1.0) != 1.0)} (x1.6: {sum(1 for r in q if getattr(r, 'scale', 1.0) == 1.6)}, "
         f"x2.2: {sum(1 for r in q if getattr(r, 'scale', 1.0) == 2.2)})",
+        f"  age read from the DICOM headers in {sum(getattr(r, 'age_known', False) for r in q)} of {len(q)} cases"
+        f" (otherwise paediatric keys assumed: {PEDIATRIC_COHORT})",
         f"  cases with a fat-suppression warning: {sum(any('fat-suppressed' in w for w in r.warnings) for r in q)}",
         *[f"  {rg} excluded as fat-suppressed in {sum(1 for r in q if (getattr(r, 'regions_info', {}).get(rg) or {}).get('fat_suppressed'))} cases"
           f", for low fat/muscle contrast in {sum(1 for r in q if (getattr(r, 'regions_info', {}).get(rg) or {}).get('low_contrast'))}"
@@ -538,6 +609,15 @@ def evaluate_folder(root: str | Path | None, segmenter, show_cases: bool = True,
     t1 = np.mean([t[:1] == [d] for d, t, _ in rows]) if n else float("nan")
     t3 = np.mean([d in t for d, t, _ in rows]) if n else float("nan")
     answered = [(d, t) for d, t, _ in rows if t]
+    abstained = [r for _, t, r in rows if not t]
+    why = Counter("too few muscles assessed" if (r.note or "").startswith("Only ") else "within the healthy range"
+                  if "healthy range" in (r.note or "") or "clearly affected" in (r.note or "") else "other"
+                  for r in abstained)
+    # every case through the predictor: the abstentions replaced by their tentative ranking
+    allr = [(d, t or [c.disease for c in r.tentative[:3]]) for d, t, r in rows]
+    f1 = np.mean([t[:1] == [d] for d, t in allr]) if n else float("nan")
+    f3 = np.mean([d in t for d, t in allr]) if n else float("nan")
+    ab = [(d, [c.disease for c in r.tentative[:3]]) for d, t, r in rows if not t]
     a1 = np.mean([t[:1] == [d] for d, t in answered]) if answered else float("nan")
     a3 = np.mean([d in t for d, t in answered]) if answered else float("nan")
     lines = ["", "== Aggregate results (shareable) ==",
@@ -545,6 +625,11 @@ def evaluate_folder(root: str | Path | None, segmenter, show_cases: bool = True,
              f"top-1: {t1:.0%}   top-3: {t3:.0%}   (over all analysed cases; abstentions count as errors)" if n
              else "no case analysed",
              f"coverage: suggestion given in {len(answered)}/{n} cases; on those: top-1 {a1:.0%}, top-3 {a3:.0%}"
+             if n else "",
+             f"abstentions: {len(abstained)}" + (f" ({', '.join(f'{v} {k}' for k, v in sorted(why.items()))})" if why else ""),
+             f"every case through the predictor (abstentions replaced by their tentative, low-evidence ranking): "
+             f"top-1 {f1:.0%}, top-3 {f3:.0%}" + (f"; on the {len(ab)} abstentions alone: "
+             f"top-1 {np.mean([t[:1] == [d] for d, t in ab]):.0%}, top-3 {np.mean([d in t for d, t in ab]):.0%}" if len(ab) >= MIN_CASES_PER_ROW else "")
              if n else "",
              "confusion (rows = folder, columns = first suggestion; '-' = none):",
              "        " + " ".join(f"{d[:5]:>5}" for d in D) + "     -"]
@@ -564,7 +649,8 @@ def evaluate_folder(root: str | Path | None, segmenter, show_cases: bool = True,
                   f"{len(controls) - fp - few} after a full assessment"]
     log("\n".join(lines))
     return {"n": n, "top1": t1, "top3": t3, "confusion": cm.tolist(), "labels": D,
-            "controls": len(controls), "controls_false_positive": sum(g for g, _ in controls)}
+            "controls": len(controls), "controls_false_positive": sum(g for g, _ in controls),
+            "top1_all": f1, "top3_all": f3, "abstained": len(abstained)}
 
 
 TABLE_A_COLUMNS = ["case_id", "muscle", "side", "ff", "grade", "distribution", "csa_mm2", "csa_rel", "asym_ff",
@@ -644,6 +730,7 @@ def case_json(res, info, k: int, tta_sd: dict | None = None,
         "suggestions": [{"pattern": c.disease, "score": round(c.score, 3),
                          "for": [x.text for x in c.supporting][:4], "against": [x.text for x in c.against][:3]}
                         for c in res.candidates[:3]],
+        "tentative": [{"pattern": c.disease, "score": round(c.score, 3)} for c in res.tentative[:3]],
         "note": res.note, "warnings": res.warnings,
         "limits": ["T1 pseudo fat fraction (not Dixon)", "references from adults", "no paediatric validation"],
     }
@@ -725,6 +812,8 @@ def diagnose_folder(root: str | Path | None, segmenter, show: bool = False, log=
             continue
         log(f"    segmentation scale: x{getattr(res, 'scale', 1.0)}"
             + ("  (image enlarged: small child)" if getattr(res, "scale", 1.0) != 1.0 else ""))
+        for what, k in sorted(getattr(res, "level_fixes", {}).items()):
+            log(f"    limb level by bone (femur vs tibia + fibula): {what} in {k} slices")
         for r, v in info.items():
             if not v:
                 log(f"    {r:6}: not found in any series")
@@ -739,6 +828,9 @@ def diagnose_folder(root: str | Path | None, segmenter, show: bool = False, log=
         for w in res.warnings:
             log(f"    WARNING: {w}")
         log(f"    -> {', '.join(f'{c.disease} {c.score:+.2f}' for c in res.candidates[:3]) or res.note}")
+        if res.tentative:
+            log(f"    tentative ranking (low evidence, not a suggestion): "
+                f"{', '.join(f'{c.disease} {c.score:+.2f}' for c in res.tentative[:3])}")
         tta_sd = None
         if tta and not case.tta:
             log("    TTA not available: the segmentation was read from disk, it cannot be re-run")

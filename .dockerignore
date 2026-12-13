@@ -3,4 +3,5 @@
 !pyproject.toml
 !muscledecode/**
 !models/musclemap/**
+!models/unet2d_v1/**
 muscledecode/**/__pycache__

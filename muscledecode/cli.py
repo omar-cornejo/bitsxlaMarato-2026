@@ -67,6 +67,8 @@ def main(argv=None) -> int:
     add_source(dg)
     dg.add_argument("--show", action="store_true", help="show the segmentation in a window (nothing saved)")
     dg.add_argument("--table", action="store_true", help="print Table A of each case (TABLA_A.md)")
+    dg.add_argument("--scale", type=float, default=None,
+                    help="force one image enlargement for segmentation (e.g. 1.6) instead of the automatic retry")
     dg.add_argument("--json", action="store_true", help="print each case's features as JSON (team schema, blind)")
     dg.add_argument("--tta", action="store_true", help="test-time augmentation: stability of each feature (3x slower)")
     dg.add_argument("--pca", action="store_true", help="position of each case in the public PCA pattern space")
@@ -215,6 +217,10 @@ def main(argv=None) -> int:
                 return 2
             seg = MuscleMapSegmenter(device=args.device)
             seg.second = second
+            if getattr(args, "scale", None):
+                from muscledecode import case as _case
+
+                _case.RETRY_SCALES = (args.scale,)  # diagnostic: one fixed enlargement, no retry
             log(f"segmentation model: {seg.name} on {args.device} ({torch.get_num_threads()} CPU threads)")
             source = dicom_cases(args.dir, seg, args.only)
         else:  # mm_segment results: the segmentation is read, not computed

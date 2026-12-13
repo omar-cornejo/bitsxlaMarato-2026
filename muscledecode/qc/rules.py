@@ -10,6 +10,13 @@ from muscledecode import labels as L
 
 MIN_AREA_MM2 = 20.0  # children: small muscles are real
 MIN_CONFIDENCE = 0.5
+# Implausible contours (geometry only, any region). Public T1 thigh data with manual labels
+# (Folkhälsan, 2319 MuscleMap contours, see REPRODUCIBILITY.md):
+MIN_INTERIOR_FRACTION = 0.40  # pixels left after a 1-pixel erosion: below this, mostly partial volume with fat.
+# Flags 1.2 % of contours beyond the area rule; of those 44 % lie mostly on another muscle (4.4 % of the
+# rest) and 75 % get a different grade than the manual contour (25 % of the rest).
+MIN_MAIN_COMPONENT = 0.60  # share of the largest connected piece: below this, the contour is fragmented.
+# Safety net for gross failures: 2/2319 public contours, too few to validate.
 CORNER_FRACTION = 0.12
 
 
@@ -36,6 +43,15 @@ def check_muscle(
         return QCResult(False, "muscle extends beyond the field of view")
     if confidence is not None and confidence.get(m, 1.0) < MIN_CONFIDENCE:
         return QCResult(False, f"low segmentation confidence ({confidence[m]:.2f})")
+    n = int(mask.sum())
+    interior = int(ndi.binary_erosion(mask).sum()) / n
+    if interior < MIN_INTERIOR_FRACTION:
+        return QCResult(False, f"contour too thin to grade, mostly partial volume with fat ({interior:.0%} interior)")
+    comp, k = ndi.label(mask)
+    if k > 1:
+        main = int(np.bincount(comp.ravel())[1:].max()) / n
+        if main < MIN_MAIN_COMPONENT:
+            return QCResult(False, f"contour fragmented, possible segmentation error ({k} pieces, largest {main:.0%})")
     return QCResult(True)
 
 

@@ -90,7 +90,12 @@ reports/
 # ---------------------------------------------------------------------
 # Modelos y pesos (no exportables si se entrenan con casos)
 # ---------------------------------------------------------------------
-models/
+# models/: solo se versionan el README y el mapa de etiquetas de MuscleMap (.json público)
+models/*
+!models/README.md
+!models/musclemap/
+models/musclemap/*
+!models/musclemap/*.json
 weights/
 checkpoints/
 runs/

@@ -16,7 +16,9 @@ ES = {"RF": "recto femoral", "VL": "vasto lateral", "VI": "vasto intermedio", "V
       "TFL": "tensor de la fascia lata", "IL": "ilíaco", "TA": "tibial anterior", "EDL": "extensor largo dedos",
       "PER": "peroneo largo", "SOL": "sóleo", "MG": "gastrocnemio medial", "LG": "gastrocnemio lateral",
       "TP": "tibial posterior", "FDL": "flexor largo dedos", "FHL": "flexor largo del dedo gordo"}
-GENERIC = {"LAMA2": 22, "LMNA": 22, "TK2": 17, "SEPN1": 9, "TPM3": 9, "TTN": 6, "DMD": 6, "COL6": 5, "SMA": 3, "RYR1": 1}
+# measured on the full Myo-Guide set (974 subjects) with the current profiles;
+# `scripts/predictor_eval.py myoguide --xlsx <myoguide_dryad_data.xlsx>` reproduces it
+GENERIC = {"LAMA2": 1, "LMNA": 16, "TK2": 5, "SEPN1": 13, "TPM3": 12, "TTN": 8, "DMD": 9, "COL6": 10, "SMA": 4, "RYR1": 1}
 
 
 def names(codes, region):
@@ -27,8 +29,9 @@ print("# Tabla B: hoja de revisión para un experto\n")
 print("Patrones que usa el sistema para sugerir enfermedad (`muscledecode/knowledge/patterns.yaml`), resumidos")
 print("de los artículos de la carpeta de referencia. **Por favor, corrija lo que no se ajuste a su experiencia en")
 print("niños**: músculos que sobran o faltan, signos clave, y si el patrón cambia con la edad.\n")
-print("La columna *falso 1.º* indica con qué frecuencia este patrón sale primero en 754 pacientes públicos que NO")
-print("tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un patrón demasiado genérico.\n")
+print("La columna *falso 1.º* indica con qué frecuencia este patrón sale primero en los 974 pacientes públicos que NO")
+print("tienen esta enfermedad (Myo-Guide, otras distrofias): un valor alto indica un patrón demasiado genérico. Se mide")
+print("con `scripts/predictor_eval.py myoguide` (mitad determinista: estable).\n")
 for k, p in load_patterns().items():
     print(f"## {k}: {p['name']}  ·  falso 1.º: {GENERIC.get(k, '?')} %\n")
     print("| | Muslo | Pelvis | Pierna |")
@@ -37,6 +40,10 @@ for k, p in load_patterns().items():
         print(f"| {label} | {names(p[field], 'thigh')} | {names(p[field], 'pelvis')} | {names(p[field], 'leg')} |")
     keys = "; ".join(f"{ES[a]} > {ES[b]}" for a, b in p.get("key_contrasts", []))
     print(f"\n**Signos clave** (A más afectado que B): {keys or '—'}  ")
+    pkeys = p.get("pediatric_key_contrasts")
+    if pkeys:
+        pkeys = "; ".join(f"{ES[a]} > {ES[b]}" for a, b in pkeys)
+        print(f"\n**Signos clave pediátricos** (<18 años, edad del DICOM): {pkeys}  ")
     for fld, txt in (("distribution", "Distribución intramuscular"), ("volume", "Volumen"), ("gradient", "Gradiente")):
         if p.get(fld):
             print(f"**{txt}:** " + ", ".join(f"{ES[c]}: {v}" for c, v in p[fld].items()) + "  ")
