@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#SBATCH -A nct_404
+#SBATCH -A *****
 #SBATCH --job-name=musclemap
 #SBATCH --qos=acc_debug
 #SBATCH --gres=gpu:1
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-MM_ROOT="/home/nct/nct01043"
+MM_ROOT="/home/nct/****"
 
 VENV="$MM_ROOT/envs/MuscleMap"
 MODEL="$MM_ROOT/musclemap_model/contrast_agnostic_wholebody_model.pth"
