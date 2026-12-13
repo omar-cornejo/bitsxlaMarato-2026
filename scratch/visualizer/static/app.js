@@ -37,7 +37,7 @@ var NORMAL = { normal: ["good", "✓", "Normal range"], borderline: ["warning", 
 // ---------------------------------------------------------------- state
 var S = {
   source: "hybrid", view: "case", cases: [], sel: null, caseSig: "", segSource: null, region: "thigh",
-  overlay: "grade", slices: [], sliceIdx: 0, hl: null, statusSig: "", status: null, loadToken: 0,
+  overlay: "grade", dim: "2d", slices: [], sliceIdx: 0, hl: null, statusSig: "", status: null, loadToken: 0,
   frames: {}, lastCasesFetch: 0
 };
 
@@ -355,7 +355,10 @@ function loadSlices(c) {
   });
 }
 
-function clearCanvas() { var cv = $("canvas"); cv.width = 1; cv.height = 1; $("sliceInfo").textContent = ""; }
+function clearCanvas() {
+  var cv = $("canvas"); cv.width = 1; cv.height = 1; $("sliceInfo").textContent = "";
+  if (S.dim === "3d") V3.sync();
+}
 
 function frame(i) {
   if (S.frames[i]) return S.frames[i];
@@ -370,6 +373,7 @@ function frame(i) {
 }
 
 function drawSlice() {
+  if (S.dim === "3d") { V3.sync(); return; }  // viewer3d.js: same slices, as surfaces
   if (!S.slices.length) return;
   var i = S.sliceIdx, s = S.slices[i], c = current();
   frame(i).then(function (f) {
@@ -644,6 +648,18 @@ function init() {
   });
   Array.prototype.forEach.call($("overlaySwitch").children, function (b) {
     b.onclick = function () { S.overlay = b.getAttribute("data-overlay"); setSeg("overlaySwitch", "overlay", S.overlay); drawSlice(); };
+  });
+  Array.prototype.forEach.call($("dimSwitch").children, function (b) {
+    b.onclick = function () {
+      var want = b.getAttribute("data-dim");
+      if (want === S.dim) return;
+      if (want === "3d" && !V3.setActive(true)) return;
+      if (want === "2d") V3.setActive(false);
+      S.dim = want; setSeg("dimSwitch", "dim", S.dim);
+      $("overlaySwitch").hidden = S.dim === "3d";
+      $("tip").hidden = true;
+      drawSlice();
+    };
   });
   $("addDicom").onclick = function () { openPicker("dicom"); };
   $("addMn").onclick = function () { openPicker("mn"); };
