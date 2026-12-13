@@ -88,13 +88,17 @@ y sus resultados `<nombre>_dseg.nii.gz`, en dos carpetas con la misma estructura
 Copiarlas dentro de `docs/` (no va a git).
 
 ```bash
-.venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind          # tabla
-.venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --json   # + JSON
+# comando unificado (recomendado)
+.venv/bin/python -m muscledecode.cli diagnose --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --table
+.venv/bin/python -m muscledecode.cli diagnose --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --json
+
+# compatibilidad: mismo resultado, comando obsoleto
+.venv/bin/python -m muscledecode.cli diagnose-dseg --nifti docs/mm_nifti --dseg docs/mm_dseg --blind --json
 ```
 
 Mismo análisis que `diagnose`, solo que la segmentación se lee en vez de calcularse. Diferencias:
 `confidence` sale vacía (`mm_segment` no guarda probabilidades) y no se reintenta con la imagen ampliada
-para niños pequeños. Código: `muscledecode/dseg.py`.
+para niños pequeños. También vale para `evaluate --nifti ... --dseg ...`. Código: `muscledecode/dseg.py`.
 
 Código: `muscledecode/case.py` (`TABLE_A_COLUMNS`, `table_a_rows`). Ejemplo con datos públicos:
 [`docs_public/tabla_a_ejemplo.md`](docs_public/tabla_a_ejemplo.md).
