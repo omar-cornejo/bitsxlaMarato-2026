@@ -35,10 +35,32 @@ También acepta un par NIfTI + DSEG externo.
 | **Case** | Mesa de luz: esquema de músculos (R/L, color = grado), RM con la segmentación (deslizador de cortes, ← →), hipótesis de la Tabla B con signos a favor (✓) y en contra (✗), Tabla A abajo. Pasar el ratón por un músculo o un signo lo resalta en todas partes. |
 | **Reveal diagnosis** | El análisis es ciego: el diagnóstico (sugerido por el nombre de la carpeta) se destapa al final y se puede corregir. |
 | **Overview** | Aciertos top-1/top-3 y sanos (solo casos revelados), tabla de cobertura por caso (muslo/pelvis/pierna, filas UNet vs MuscleMap), matriz de confusión, heatmap de grados y PCA exploratorio. |
+| **2D / 3D** | *3D* = reconstrucción 3D de la segmentación que se ve en 2D (mismo modelo, misma región, mismos cortes): una capa por músculo y lado, el contorno del cuerpo y el corte de RM como plano. Ver abajo. |
 | **Report** | Abre el informe HTML del caso en un iframe: Table A/B, normalidad y explicación determinista (reglas + plantillas) en CA/ES/EN. |
 | **Save CSV to docs/** | Guarda la Tabla A del caso en `docs/visualizer_exports/` (no va a git). |
 
 Teclado: ← → cortes, ↑ ↓ casos.
+
+## Reconstrucción 3D
+
+Botón **3D** junto a la máscara y la región. No vuelve a segmentar nada: apila las máscaras de los cortes
+que ya tiene el visor y saca una superficie por etiqueta (músculo y lado) en el navegador
+(`static/mesh-worker.js`: fracción de la máscara por bloques, interpolación lineal entre cortes, *surface nets*).
+
+| Control | Qué hace |
+|---|---|
+| Arrastrar · rueda · botón derecho (o Shift) · doble clic | Rotar · zoom · desplazar · recentrar |
+| Pasar el ratón / clic sobre un músculo | Ficha (grado, grasa, fuente) y resalta en el esquema y la Tabla A / fija el foco (el resto se atenúa) |
+| **Layers** | Mostrar u ocultar cada músculo, cada grupo, el contorno del cuerpo y el corte de RM. Doble clic en un músculo = foco. |
+| **Cut above slice** | Corta todo lo que queda por encima del corte actual: se ve la sección junto a la imagen. El deslizador y ← → mueven el corte. |
+| **Grade / Muscle** | Color por grado (de la tabla elegida arriba: Hybrid, UNet v1 o MuscleMap) o un color por músculo |
+| **R + L / R / L**, **Opacity**, **Explode** | Lado, transparencia, separar los músculos para verlos mejor |
+| **Segmentation / MRI tissues** | Qué se reconstruye. *Segmentation*: un volumen por músculo (la máscara elegida arriba). *MRI tissues*: sin segmentación, directamente de la intensidad de la imagen dentro del contorno del cuerpo: grasa (más brillante que el corte grasa/músculo, Otsu automático; incluye médula), músculo (intermedio) y señal baja (cortical, tendones, aire). Cada tejido con su opacidad; el corte grasa/músculo se puede mover (al soltar se reconstruye). |
+| **Front … Top**, **Spin** | Vistas fijas (Front = vista anterior, derecha del paciente a la izquierda) y giro automático |
+
+La región elegida es una serie: si la serie del muslo llega a la pelvis o a la pierna, esos músculos
+también salen. La resolución en z es la del estudio (a menudo 5-10 mm): la forma entre cortes es interpolada.
+Necesita WebGL 2 (cualquier navegador actual).
 
 ## Qué se muestra exactamente (nada nuevo)
 
@@ -93,6 +115,7 @@ Opciones para ir más rápido: `--stride 2` y `--no-tta` (UNet v1).
 | `worker.py` | Proceso de análisis sellado |
 | `analysis.py` | Ejecuta UNet v1 + MuscleMap, monta Hybrid, Tabla B y los cortes para el visor |
 | `static/` | La página: HTML, CSS y JS sin librerías externas (funciona sin internet) |
+| `static/viewer3d.js`, `static/mesh-worker.js` | Vista 3D (WebGL 2) y construcción de las superficies (Web Worker) |
 
 ## Explicación determinista
 

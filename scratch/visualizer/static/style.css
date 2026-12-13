@@ -240,3 +240,50 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 .external-dialog input[type=text] { width: 100%; padding: 8px 9px; border: 1px solid #d9e0e7; border-radius: 6px; font: inherit; }
 .external-dialog .err { color: #b3261e; min-height: 1.2em; }
 .external-dialog footer { display: flex; justify-content: flex-end; }
+
+/* ---------- 3D reconstruction (viewer3d.js) */
+.seg.dim button.on { background: var(--ink); color: var(--page); box-shadow: none; font-weight: 600; }
+.viewer.is3d #canvas, .viewer.is3d .orient { display: none; }
+.viewer #gl { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.viewer #gl.grabbing { cursor: grabbing; }
+.orient3d { position: absolute; inset: 0; pointer-events: none; }
+.orient3d span { position: absolute; transform: translate(-50%, -50%); font-size: 11px; font-weight: 700; color: var(--ink-2);
+  background: rgba(11, 11, 11, .55); border-radius: 4px; padding: 0 4px; }
+.layers3d { position: absolute; top: 8px; left: 8px; bottom: 52px; width: 196px; overflow: auto; z-index: 2;
+  background: rgba(25, 25, 25, .88); border: 1px solid var(--border); border-radius: 10px; padding: 8px 8px 10px; font-size: 12px; }
+.layers3d:empty { display: none; }
+.l3-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.l3-head a, .pin3d a { color: var(--ink-2); }
+.layers3d label { display: flex; align-items: center; gap: 5px; padding: 2px 2px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.layers3d label:hover, .l3-m.pin { background: var(--surface-2); }
+.layers3d input { margin: 0; accent-color: var(--ink); }
+.l3-x { color: var(--ink); }
+.l3-group { margin-top: 8px; }
+.l3-gh { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.l3-m b { min-width: 28px; }
+.l3-m span { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.l3-m.pin b { text-decoration: underline; }
+.sw3 { width: 14px; height: 14px; border-radius: 3px; font-style: normal; font-size: 8px; font-weight: 700; color: rgba(0,0,0,.65);
+  display: inline-grid; place-items: center; flex: none; }
+.sw3.off { box-shadow: inset 0 0 0 1px var(--axis); color: var(--axis); }
+.tools3d { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  background: rgba(25, 25, 25, .88); border: 1px solid var(--border); border-radius: 10px; padding: 5px 8px; font-size: 12px; color: var(--ink-2); }
+.tools3d label { display: inline-flex; align-items: center; gap: 4px; }
+.tools3d input[type=range] { width: 70px; accent-color: var(--ink); }
+.tools3d .btn.on { background: var(--ink); color: var(--page); }
+.pin3d { position: absolute; top: 8px; right: 8px; z-index: 2; background: var(--surface); border: 1px solid var(--ink);
+  border-radius: 8px; padding: 4px 9px; font-size: 12px; }
+.l3-toggle { cursor: pointer; user-select: none; }
+.layers3d.collapsed { bottom: auto !important; width: auto; }
+.layers3d.collapsed > :not(.l3-head) { display: none; }
+.layers3d.collapsed .l3-head { margin: 0; gap: 10px; }
+
+.tools3d.mri .segonly { display: none; }
+.l3-t { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.l3-t input[type=range] { width: 64px; accent-color: var(--ink); }
+.l3-t b { min-width: 0; }
+.l3-cut { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); white-space: normal; }
+.l3-cut b { color: var(--ink); }
+.l3-cut a { color: var(--ink-2); }
+.l3-cut input { width: 100%; accent-color: var(--ink); }
+.l3-cut small { font-size: 11px; line-height: 1.3; }
