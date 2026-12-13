@@ -226,13 +226,15 @@ def test_age_from_headers_and_paediatric_default():
     assert effective_profile({"key_contrasts": [["A", "B"]]}, 8)["key_contrasts"] == [["A", "B"]]
 
 
-def test_one_limb_level_per_slice():
-    import numpy as np
-
+def test_one_limb_level_per_slice(monkeypatch):
     """A leg slice (tibia + fibula) loses its thigh labels, a thigh slice (femur) its leg labels; no bone: unchanged."""
     from types import SimpleNamespace as NS
 
+    import numpy as np
+
     from muscledecode import case
+
+    monkeypatch.setattr(case, "ONE_LIMB_LEVEL", True)  # off by default until validated
 
     thigh = next(m for m in L.ALL_MUSCLES if m.code == "VL")
     leg = next(m for m in L.ALL_MUSCLES if m.code == "SOL")
