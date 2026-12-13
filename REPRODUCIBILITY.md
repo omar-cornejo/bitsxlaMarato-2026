@@ -153,6 +153,18 @@ Thigh only; the rules are geometric and apply unchanged to pelvis and lower leg 
 The report and the overlay now keep the specific reason (e.g. `?2M` = the two segmentation models
 disagree, `?PV` = thin contour); Table A status codes are unchanged (`low_conf`).
 
+### Public data: second opinion in small children (`scripts/second_opinion_child_public.py`)
+Folkhälsan, 10 mid-thigh slices; "child" = adult anatomy shrunk inside the same field of view.
+Thigh muscles not graded because MuscleMap and the team UNet disagree (Dice < 0.5):
+
+| | adult | child 0.5x | child 0.65x |
+|---|---|---|---|
+| UNet on the whole field of view (before) | 7 % | 84 % | 33 % |
+| UNet with the same enlargement as MuscleMap (after) | 7 % | 10 % | 11 % |
+
+Before, in small children the second opinion blocked most thigh muscles (seen on a real case: few
+thigh muscles assessed although many were visible).
+
 ### Public data: what did NOT work, and how much evidence the rules need
 - **STIR instead of T1** (regions only acquired fat-suppressed): on 23 public patients with
   aligned T1 + STIR and manual labels, a STIR signal-drop index does not track T1 fat fraction
