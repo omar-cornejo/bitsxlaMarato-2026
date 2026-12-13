@@ -55,13 +55,13 @@ class _FakeSecond:
             if m.code in CLASS_CODES:
                 self.cls[labels == m.label] = CLASS_CODES.index(m.code)
 
-    def predict_codes(self, image):
+    def predict_codes(self, image, scale=1.0):
         assert image.shape == self.cls.shape
         return self.cls
 
 
 class _BlindSecond(_FakeSecond):
-    def predict_codes(self, image):
+    def predict_codes(self, image, scale=1.0):
         return np.zeros_like(self.cls)  # finds no muscle: disagrees everywhere
 
 
