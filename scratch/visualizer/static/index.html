@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuscleDecode · lightbox</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div><b>MuscleDecode</b><small>muscle MRI · pattern lightbox</small></div>
+  </div>
+  <nav class="seg" id="sourceSwitch" aria-label="Table source">
+    <button data-source="hybrid" class="on" title="UNet v1 where it gives a value, MuscleMap where it does not">Hybrid</button>
+    <button data-source="unet" title="Team model trained from scratch (11 thigh muscles)">UNet v1</button>
+    <button data-source="musclemap" title="Pretrained MuscleMap whole-body (27 muscles)">MuscleMap</button>
+  </nav>
+  <nav class="seg" id="viewSwitch" aria-label="View">
+    <button data-view="case" class="on">Case</button>
+    <button data-view="overview">Overview</button>
+  </nav>
+  <div class="actions">
+    <button class="btn" id="addDicom">+ DICOM</button>
+    <button class="btn" id="addMn">+ MareNostrum</button>
+    <button class="btn" id="addExternal" title="Analyse a folder outside the browsing root">+ External</button>
+    <span class="engine" id="engine" title=""><i></i><span>starting…</span></span>
+  </div>
+</header>
+
+<main>
+  <aside class="rail">
+    <div class="rail-head">Cases <span id="caseCount"></span></div>
+    <div id="jobs"></div>
+    <ol id="caseList" class="cases"></ol>
+  </aside>
+
+  <section id="empty" class="empty">
+    <h1>Drop a study on the lightbox</h1>
+    <p>Predictions only: nothing is trained, nothing leaves this computer.</p>
+    <div class="empty-actions">
+      <button class="card-btn" data-open="dicom"><b>DICOM folder</b><span>Segmented here with UNet v1 and MuscleMap</span></button>
+      <button class="card-btn" data-open="mn"><b>MareNostrum results</b><span>Images + <code>*_dseg.nii.gz</code> from mm_segment</span></button>
+    </div>
+  </section>
+
+  <section id="caseView" class="case-view" hidden>
+    <div class="board" id="board"></div>
+    <div class="stage">
+      <div class="stage-head">
+        <div>
+          <h2 id="caseTitle"></h2>
+          <div class="sub" id="caseSub"></div>
+        </div>
+        <div class="stage-tools">
+          <nav class="seg small" id="segSource" aria-label="Segmentation shown"></nav>
+          <nav class="seg small" id="regionSwitch" aria-label="Region"></nav>
+          <nav class="seg small" id="overlaySwitch" aria-label="Overlay">
+            <button data-overlay="grade" class="on">Grade</button>
+            <button data-overlay="outline">Outline</button>
+            <button data-overlay="off">Off</button>
+          </nav>
+          <button class="btn small" id="openReport" title="Open the generated HTML report">Report</button>
+        </div>
+      </div>
+      <div class="viewer" id="viewer">
+        <canvas id="canvas"></canvas>
+        <span class="orient l">R</span><span class="orient r">L</span>
+        <div class="tip" id="tip" hidden></div>
+        <div class="viewer-msg" id="viewerMsg"></div>
+      </div>
+      <div class="scrub">
+        <input type="range" id="slice" min="0" max="0" value="0" aria-label="Slice">
+        <span id="sliceInfo"></span>
+      </div>
+      <div class="notes" id="notes"></div>
+    </div>
+    <aside class="hypo" id="hypo"></aside>
+    <details class="tablea" id="tableA">
+      <summary><b>Table A</b> <span id="tableACount"></span>
+        <label class="chk"><input type="checkbox" id="onlyAssessed" checked> assessed only</label>
+        <button class="btn small" id="saveCsv">Save CSV to docs/</button>
+      </summary>
+      <div class="table-wrap"><table id="tableAGrid"></table></div>
+    </details>
+  </section>
+
+  <section id="overview" class="overview" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="ov-grid">
+      <figure class="panel wide" id="coveragePanel"><figcaption>Coverage and prediction per case</figcaption><div class="table-wrap"><table id="coverageTable"></table></div></figure>
+      <figure class="panel" id="confPanel"><figcaption>Confusion · known diagnosis × top-1 <small>(revealed cases)</small></figcaption><div id="confusion"></div></figure>
+      <figure class="panel" id="pcaPanel"><figcaption>Pattern map <small>(PCA of grades, exploratory)</small></figcaption><div id="pca"></div></figure>
+      <figure class="panel wide" id="heatPanel"><figcaption>Fat grade per muscle <small>(mean of both sides; brighter = more fat, as on T1)</small></figcaption><div id="heatmap"></div></figure>
+    </div>
+  </section>
+</main>
+
+<dialog id="externalDialog">
+  <form method="dialog" class="external-dialog">
+    <header><h3>External folder</h3><button class="x" value="cancel" aria-label="Close">×</button></header>
+    <p class="muted">The folder must be inside a root passed with <code>--allow-root</code>. Read-only; nothing is copied.</p>
+    <nav class="seg small" id="extKind" aria-label="External input type">
+      <button type="button" data-kind="dicom" class="on">DICOM</button>
+      <button type="button" data-kind="marenostrum">MareNostrum</button>
+    </nav>
+    <div id="extDicom">
+      <label class="field"><span>Folder path</span><input id="extPath" type="text" placeholder="/home/omar/.../paciente_001" autocomplete="off"></label>
+      <nav class="seg small" id="extMode" aria-label="DICOM mode">
+        <button type="button" data-mode="single" class="on">One case</button>
+        <button type="button" data-mode="each">Each subfolder</button>
+      </nav>
+    </div>
+    <div id="extMn" hidden>
+      <label class="field"><span>NIfTI images folder</span><input id="extNifti" type="text" placeholder="/ruta/imagenes" autocomplete="off"></label>
+      <label class="field"><span>DSEG folder</span><input id="extDseg" type="text" placeholder="/ruta/segmentaciones" autocomplete="off"></label>
+    </div>
+    <p class="err" id="extError"></p>
+    <footer><button type="button" class="btn primary" id="extGo">Analyze</button></footer>
+  </form>
+</dialog>
+
+<dialog id="reportDialog">
+  <form method="dialog" class="report-dialog">
+    <header><h3>Case report</h3>
+      <select id="reportLang" aria-label="Report language">
+        <option value="ca">CA</option><option value="es">ES</option><option value="en">EN</option>
+      </select>
+      <button class="x" value="cancel" aria-label="Close">×</button></header>
+    <iframe id="reportFrame" title="Generated case report"></iframe>
+  </form>
+</dialog>
+
+<dialog id="picker">
+  <form method="dialog" class="picker">
+    <header><h3 id="pickTitle"></h3><button class="x" value="cancel" aria-label="Close">×</button></header>
+    <div class="slots" id="slots"></div>
+    <div class="crumbs" id="crumbs"></div>
+    <ul class="folders" id="folders"></ul>
+    <footer id="pickActions"></footer>
+  </form>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

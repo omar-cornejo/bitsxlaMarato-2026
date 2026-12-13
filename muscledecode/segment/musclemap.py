@@ -181,7 +181,7 @@ class MuscleMapSegmenter:
         padded = np.pad(crop, ((0, ph), (0, pw)))
         with torch.no_grad():
             t = torch.from_numpy(padded)[None, None].to(self.device)
-            batch = self.batch if self.device == "cpu" else max(self.batch, 8)
+            batch = int(os.environ.get("MUSCLEMAP_BATCH", self.batch if self.device == "cpu" else max(self.batch, 1)))
             logits = sliding_window_inference(t, self.roi, batch, self.net, overlap=self.overlap, mode="gaussian")
             prob = torch.softmax(logits, 1)[0].float().cpu().numpy()
         prob = prob[:, : crop.shape[0], : crop.shape[1]]

@@ -1,0 +1,16 @@
+# Instalar torch/torchvision aparte con CUDA:
+# pip install torch==2.5.1+cu121 torchvision==0.20.1+cu121 --index-url https://download.pytorch.org/whl/cu121
+# monai 1.4.0 es compatible con torch 2.5.1; no instalar monai 1.6 (exige torch>=2.8)
+numpy>=1.26
+pandas>=2.2
+nibabel>=5.2
+pydicom>=3.0
+pylibjpeg>=2.0
+pylibjpeg-libjpeg>=2.0
+scipy>=1.13
+scikit-learn>=1.4
+matplotlib>=3.8
+pyyaml>=6.0
+monai==1.4.0
+safetensors>=0.4
+scikit-image>=0.24
