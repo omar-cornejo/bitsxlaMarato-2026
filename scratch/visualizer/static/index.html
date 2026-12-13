@@ -75,15 +75,19 @@
         <div class="layers3d" id="layers3d" hidden></div>
         <div class="pin3d" id="pin3d" hidden></div>
         <div class="tools3d" id="tools3d" hidden>
-          <nav class="seg small" id="color3d" aria-label="3D colour">
+          <nav class="seg small dim" id="mode3d" aria-label="What to reconstruct">
+            <button data-mode="seg" class="on" title="One surface per segmented muscle (the model mask chosen above)">Segmentation</button>
+            <button data-mode="mri" title="Fat, muscle and low-signal tissue straight from the MRI intensities, without the segmentation">MRI tissues</button>
+          </nav>
+          <nav class="seg small segonly" id="color3d" aria-label="3D colour">
             <button data-color="grade" class="on" title="Mercuri-like grade of the table source">Grade</button>
             <button data-color="muscle" title="One colour per muscle">Muscle</button>
           </nav>
-          <nav class="seg small" id="side3d" aria-label="Side">
+          <nav class="seg small segonly" id="side3d" aria-label="Side">
             <button data-side="both" class="on">R + L</button><button data-side="R">R</button><button data-side="L">L</button>
           </nav>
-          <label title="Muscle opacity">Opacity <input type="range" id="opacity3d" min="0.15" max="1" step="0.05" value="1"></label>
-          <label title="Pull the muscles apart">Explode <input type="range" id="explode3d" min="0" max="1.5" step="0.05" value="0"></label>
+          <label class="segonly" title="Muscle opacity">Opacity <input type="range" id="opacity3d" min="0.15" max="1" step="0.05" value="1"></label>
+          <label class="segonly" title="Pull the muscles apart">Explode <input type="range" id="explode3d" min="0" max="1.5" step="0.05" value="0"></label>
           <nav class="seg small" aria-label="Camera">
             <button data-cam="front">Front</button><button data-cam="back">Back</button><button data-cam="right" title="Patient's right side">Right</button><button data-cam="left" title="Patient's left side">Left</button><button data-cam="top" title="From above">Top</button><button data-cam="reset">Reset</button>
           </nav>

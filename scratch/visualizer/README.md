@@ -45,6 +45,7 @@ que ya tiene el visor y saca una superficie por etiqueta (músculo y lado) en el
 | **Cut above slice** | Corta todo lo que queda por encima del corte actual: se ve la sección junto a la imagen. El deslizador y ← → mueven el corte. |
 | **Grade / Muscle** | Color por grado (de la tabla elegida arriba: Hybrid, UNet v1 o MuscleMap) o un color por músculo |
 | **R + L / R / L**, **Opacity**, **Explode** | Lado, transparencia, separar los músculos para verlos mejor |
+| **Segmentation / MRI tissues** | Qué se reconstruye. *Segmentation*: un volumen por músculo (la máscara elegida arriba). *MRI tissues*: sin segmentación, directamente de la intensidad de la imagen dentro del contorno del cuerpo: grasa (más brillante que el corte grasa/músculo, Otsu automático; incluye médula), músculo (intermedio) y señal baja (cortical, tendones, aire). Cada tejido con su opacidad; el corte grasa/músculo se puede mover (al soltar se reconstruye). |
 | **Front … Top**, **Spin** | Vistas fijas (Front = vista anterior, derecha del paciente a la izquierda) y giro automático |
 
 La región elegida es una serie: si la serie del muslo llega a la pelvis o a la pierna, esos músculos

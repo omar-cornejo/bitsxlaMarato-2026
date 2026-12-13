@@ -1,6 +1,8 @@
 /* MuscleDecode lightbox · 3D reconstruction. Plain WebGL2, no libraries (works offline).
    Shows the segmentation the 2D viewer shows (same model mask, same region, same slices) as surfaces:
-   one layer per muscle and side, the body outline and the MRI slice as a plane. Colours follow the
+   one layer per muscle and side, the body outline and the MRI slice as a plane.
+   Source "MRI tissues" ignores the segmentation and rebuilds fat, muscle and low-signal tissue from the
+   image intensities alone (same slices), so the anatomy can be seen whatever the masks look like. Colours follow the
    table source (Mercuri-like grade) or one colour per muscle. Meshes are built in mesh-worker.js.
 
    Uses the globals of app.js (S, current, rowMap, frame, highlight, CODES, NAMES, GROUPS, ...): load it after app.js. */
@@ -10,7 +12,12 @@ var V3 = (function () {
   var gl = null, cv = null, worker = null, progMesh = null, progPlane = null, pick = null, quadVao = null;
   var scenes = {}, order = [], scene = null, sceneKey = "", buildId = 0, pending = {};
   var cam = { yaw: 0, pitch: 0.25, dist: 600, target: [0, 0, 0] };
-  var O = { color: "grade", side: "both", opacity: 1, explode: 0, body: true, plane: true, cut: false, spin: false,
+  var TISSUE = { "-1": ["FAT", "Fat", "bright on T1 (subcutaneous, between and inside muscles, marrow)", [0.96, 0.82, 0.45]],
+    "-2": ["MUS", "Muscle", "intermediate signal (also skin, vessels and organs)", [0.80, 0.33, 0.30]],
+    "-3": ["LOW", "Low signal", "dark inside the body (bone cortex, tendons, fascia, air)", [0.88, 0.88, 0.92]] };
+  var RANK = { BODY: 0, FAT: 1, MUS: 2, LOW: 3 };
+  var O = { mode: "seg", fatCut: null, tissue: { FAT: { on: true, a: 0.3 }, MUS: { on: true, a: 1 }, LOW: { on: false, a: 1 } },
+    color: "grade", side: "both", opacity: 1, explode: 0, body: true, plane: true, cut: false, spin: false,
     hidden: {}, pinned: null, hover: null };
   var active = false, dirty = false, eye = [0, 0, 0], VP = null, lastSig = "", tex = {};
 
@@ -99,7 +106,9 @@ var V3 = (function () {
   // ---------------------------------------------------------------- building a scene
   function keyNow() {
     var c = current();
-    return c && S.segSource && S.slices.length ? [c.key, S.segSource, S.region, S.slices.length, c.final].join("|") : "";
+    if (!(c && S.segSource && S.slices.length)) return "";
+    return [c.key, S.segSource, S.region, S.slices.length, c.final].join("|") + "|" + O.mode +
+      (O.mode === "mri" ? "|" + (O.fatCut == null ? "auto" : O.fatCut) : "");
   }
 
   function decode(s) { // as app.js frame(), but on this list of slices (S.slices may change meanwhile)
@@ -114,7 +123,7 @@ var V3 = (function () {
   function build(key) {
     var id = ++buildId, sl = S.slices.slice();
     pending = { id: id, key: key };
-    $("viewerMsg").textContent = "Building 3D surfaces… (" + sl.length + " slices)";
+    $("viewerMsg").textContent = (O.mode === "mri" ? "Building 3D tissues from the MRI… (" : "Building 3D surfaces… (") + sl.length + " slices)";
     var w = sl[0].w, h = sl[0].h;
     var keep = sl.map(function (s, i) { return s.w === w && s.h === h ? i : -1; }).filter(function (i) { return i >= 0; });
     pending.keep = keep;
@@ -130,7 +139,7 @@ var V3 = (function () {
         for (var i = 0; i < g.length; i++) g[i] = d[4 * i];
         grays.push(g); transfer.push(g.buffer);
       });
-      worker.postMessage({ id: id, w: w, h: h, spacing: sl[0].spacing, masks: masks, grays: grays,
+      worker.postMessage({ id: id, mode: O.mode, fatCut: O.mode === "mri" ? O.fatCut : null, w: w, h: h, spacing: sl[0].spacing, masks: masks, grays: grays,
         zs: keep.map(function (i) { return sl[i].z; }) }, transfer);
     }).catch(function (e) { if (pending.id === id) { $("viewerMsg").textContent = "3D reconstruction failed: " + e; pending = {}; } });
   }
@@ -143,7 +152,10 @@ var V3 = (function () {
     sc.keep = pending.keep;
     scenes[pending.key] = sc; order.push(pending.key);
     while (order.length > 4) { var old = order.shift(); if (old !== sceneKey) dispose(scenes[old]); delete scenes[old]; }
-    if (pending.key === sceneKey) { use(sc); $("viewerMsg").textContent = sc.meshes.length ? "" : "No muscle surface in this region."; }
+    if (pending.key === sceneKey) {
+      use(sc);
+      $("viewerMsg").textContent = sc.meshes.length ? "" : sc.kind === "mri" ? "No tissue found in these images." : "No muscle surface in this region.";
+    }
     pending = {};
   }
 
@@ -157,13 +169,13 @@ var V3 = (function () {
       gl.enableVertexAttribArray(progMesh.aNrm); gl.vertexAttribPointer(progMesh.aNrm, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs[2]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
       gl.bindVertexArray(null);
-      var cs = m.label ? codeOfLabel(m.label) : ["BODY", ""];
+      var cs = m.label > 0 ? codeOfLabel(m.label) : m.label < 0 ? [TISSUE[m.label][0], ""] : ["BODY", ""];
       return { label: m.label, code: cs[0], side: cs[1], vao: vao, bufs: bufs, count: m.idx.length, centroid: m.centroid,
         min: m.min, max: m.max, voxels: m.voxels || 0, off: [0, 0, 0] };
     }
     var meshes = r.meshes.map(mk), body = r.body ? mk(r.body) : null;
     var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-    (meshes.length ? meshes : body ? [body] : []).forEach(function (m) {
+    (body ? [body] : meshes).forEach(function (m) {
       for (var j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], m.min[j]); hi[j] = Math.max(hi[j], m.max[j]); }
     });
     if (!isFinite(lo[0])) { lo = [r.extent.x0, Math.min.apply(null, r.planes), r.extent.z0]; hi = [r.extent.x1, Math.max.apply(null, r.planes), r.extent.z1]; }
@@ -176,8 +188,8 @@ var V3 = (function () {
       s.n += m.voxels;
     });
     Object.keys(sides).forEach(function (k) { sides[k].c = sides[k].c.map(function (v) { return v / (sides[k].n || 1); }); });
-    return { meshes: meshes, body: body, planes: r.planes, extent: r.extent, center: center, radius: radius, sides: sides,
-      grid: r.grid, tex: {} };
+    return { kind: r.mode, cut: r.cut, meshes: meshes, body: body, planes: r.planes, extent: r.extent, center: center,
+      radius: radius, sides: sides, grid: r.grid, tex: {} };
   }
 
   function dispose(sc) {
@@ -191,6 +203,7 @@ var V3 = (function () {
   function use(sc) {
     var fresh = !scene || scene.center.join() !== sc.center.join();
     scene = sc;
+    $("tools3d").classList.toggle("mri", sc.kind === "mri");
     O.pinned = null; O.hover = null; $("pin3d").hidden = true;
     renderLayers();
     if (fresh) resetCam();
@@ -206,6 +219,7 @@ var V3 = (function () {
   }
   function colorOf(m, rows) {
     if (m.label === 0) return [0.78, 0.80, 0.84];
+    if (m.label < 0) return TISSUE[m.label][3];
     if (O.color === "muscle") return PALETTE[m.code] || [0.6, 0.6, 0.6];
     var r = rows[m.code + m.side], rgb = r && r.assessable && r.grade != null ? GRADE_RGB[r.grade] : NA_RGB;
     return [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
@@ -221,6 +235,7 @@ var V3 = (function () {
       "<label class='l3-x'><input type='checkbox' data-layer='body'" + (O.body ? " checked" : "") + (scene.body ? "" : " disabled") + "> Body outline</label>" +
       "<label class='l3-x'><input type='checkbox' data-layer='plane'" + (O.plane ? " checked" : "") + "> MRI slice</label>" +
       "<label class='l3-x'><input type='checkbox' data-layer='cut'" + (O.cut ? " checked" : "") + "> Cut above slice</label>";
+    if (scene.kind === "mri") return renderTissues(box, html);
     GROUPS.forEach(function (g, gi) {
       var codes = g[1].filter(function (c) { return present[c]; });
       if (!codes.length) return;
@@ -262,7 +277,44 @@ var V3 = (function () {
       row.ondblclick = function (e) { e.preventDefault(); pin(row.getAttribute("data-code")); };
     });
   }
-  function sigOf() { var c = current(); return O.color + S.source + (c ? c.key : "") + O.pinned; }
+  function renderTissues(box, html) {
+    html += "<div class='l3-group'><div class='l3-gh'>Tissues · from the MRI intensities</div>";
+    scene.meshes.forEach(function (m) {
+      var t = O.tissue[m.code], d = TISSUE[m.label];
+      html += "<div class='l3-t' title='" + esc(d[2]) + "'><label><input type='checkbox' data-tissue='" + m.code + "'" + (t.on ? " checked" : "") + ">" +
+        "<i class='sw3' style='background:" + css(d[3]) + "'></i><b>" + d[1] + "</b></label>" +
+        "<input type='range' min='0.1' max='1' step='0.05' value='" + t.a + "' data-alpha='" + m.code + "' title='Opacity'></div>";
+    });
+    var cut = scene.cut;
+    if (cut) {
+      html += "<div class='l3-cut'><div>Fat / muscle cut-off <b>" + cut.fat + "</b>" + (O.fatCut == null ? " <span>(auto)</span>" : " · <a href='#' data-act='auto'>auto " + cut.autoFat + "</a>") +
+        "</div><input type='range' min='" + (cut.low + 2) + "' max='250' step='1' value='" + cut.fat + "' id='fatCut3d'>" +
+        "<small>Brighter than the cut-off = fat. Move it and release to rebuild.</small></div>";
+    }
+    html += "</div>";
+    box.innerHTML = html;
+    lastSig = sigOf();
+    box.querySelectorAll("input[data-layer]").forEach(function (inp) { inp.onchange = function () { O[inp.getAttribute("data-layer")] = inp.checked; invalidate(); }; });
+    box.querySelectorAll("input[data-tissue]").forEach(function (inp) { inp.onchange = function () { O.tissue[inp.getAttribute("data-tissue")].on = inp.checked; invalidate(); }; });
+    box.querySelectorAll("input[data-alpha]").forEach(function (inp) { inp.oninput = function () { O.tissue[inp.getAttribute("data-alpha")].a = +inp.value; invalidate(); }; });
+    box.querySelectorAll("a[data-act]").forEach(function (a) {
+      a.onclick = function (e) {
+        e.preventDefault();
+        var all = a.getAttribute("data-act");
+        if (all === "auto") { O.fatCut = null; sync(); return; }
+        Object.keys(O.tissue).forEach(function (k) { O.tissue[k].on = all === "all"; });
+        renderLayers(); invalidate();
+      };
+    });
+    var fc = $("fatCut3d");
+    if (fc) {
+      fc.oninput = function () { fc.previousElementSibling.querySelector("b").textContent = fc.value; };
+      fc.onchange = function () { O.fatCut = +fc.value; sync(); };
+    }
+    box.querySelector(".l3-toggle").onclick = function () { box.classList.toggle("collapsed"); renderLayers(); invalidate(); };
+  }
+
+  function sigOf() { var c = current(); return O.color + S.source + (c ? c.key : "") + O.pinned + O.mode; }
 
   function pin(code) {
     O.pinned = O.pinned === code ? null : code;
@@ -278,6 +330,13 @@ var V3 = (function () {
 
   function wire() {
     var t = $("tools3d");
+    $("mode3d").querySelectorAll("[data-mode]").forEach(function (b) {
+      b.onclick = function () {
+        O.mode = b.getAttribute("data-mode"); seg("mode3d", "mode", O.mode);
+        if (O.pinned) pin(null);
+        sync();
+      };
+    });
     t.querySelectorAll("[data-color]").forEach(function (b) {
       b.onclick = function () { O.color = b.getAttribute("data-color"); seg("color3d", "color", O.color); renderLayers(); invalidate(); };
     });
@@ -314,7 +373,7 @@ var V3 = (function () {
     });
     cv.addEventListener("pointerup", function (e) {
       cv.classList.remove("grabbing");
-      if (drag && !drag.moved && e.button === 0) { var m = pickAt(e); pin(m ? m.code : null); }
+      if (drag && !drag.moved && e.button === 0) { var m = pickAt(e); pin(m && m.label > 0 ? m.code : null); }
       drag = null;
     });
     cv.addEventListener("pointerleave", function () {
@@ -359,6 +418,7 @@ var V3 = (function () {
     if (!scene) return;
     var e = O.explode, ctr = scene.center;
     scene.meshes.forEach(function (m) {
+      if (m.label < 0) { m.off = [-ctr[0], -ctr[1], -ctr[2]]; return; }
       var sd = (scene.sides[m.side] || { c: ctr }).c;
       m.off = [(m.centroid[0] - sd[0]) * 1.3 * e + (sd[0] - ctr[0]) * 0.6 * e - ctr[0], -ctr[1],
         (m.centroid[2] - sd[2]) * 1.3 * e - ctr[2]];
@@ -367,6 +427,7 @@ var V3 = (function () {
   }
 
   function visible(m) {
+    if (m.label < 0) return O.tissue[m.code].on;
     if (O.hidden[m.code]) return false;
     if (O.side !== "both" && m.side !== O.side) return false;
     return true;
@@ -425,7 +486,7 @@ var V3 = (function () {
     var opaque = [], trans = [];
     scene.meshes.forEach(function (m, i) {
       if (!visible(m)) return;
-      var dim = !!hl && hl.indexOf(m.code) < 0, a = dim ? 0.14 : O.opacity;
+      var dim = m.label > 0 && !!hl && hl.indexOf(m.code) < 0, a = m.label < 0 ? O.tissue[m.code].a : dim ? 0.14 : O.opacity;
       var item = { m: m, id: i + 1, a: a, c: colorOf(m, rows), glow: O.hover === m ? 1 : 0 };
       if (idPass || a >= 0.999) opaque.push(item); else trans.push(item);
     });
@@ -445,7 +506,11 @@ var V3 = (function () {
     trans.sort(function (a, b) { return a.d - b.d; }); // body first (it encloses everything), then far to near
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.enable(gl.CULL_FACE);
-    trans.forEach(function (it) { gl.cullFace(gl.FRONT); one(it); gl.cullFace(gl.BACK); one(it); });
+    if (scene.kind === "mri") { // nested shells: back faces outside-in, then front faces inside-out
+      trans.sort(function (a, b) { return RANK[a.m.code] - RANK[b.m.code]; });
+      gl.cullFace(gl.FRONT); trans.forEach(one);
+      gl.cullFace(gl.BACK); trans.slice().reverse().forEach(one);
+    } else trans.forEach(function (it) { gl.cullFace(gl.FRONT); one(it); gl.cullFace(gl.BACK); one(it); });
     gl.disable(gl.CULL_FACE);
 
     if (O.plane && pi >= 0) drawPlane(pi, cutY);
@@ -526,6 +591,16 @@ var V3 = (function () {
       if (!m) {
         tip.hidden = true;
         if (O.hover) { O.hover = null; if (S.hoverHl) { S.hoverHl = false; highlight(null); } else invalidate(); }
+        return;
+      }
+      if (m.label < 0) { // MRI tissue layer: no muscle, nothing to highlight elsewhere
+        var d = TISSUE[m.label];
+        tip.innerHTML = "<b>" + d[1] + "</b><span>" + esc(d[2]) + "</span><br><span class='muted'>from the image intensities, not the segmentation</span>";
+        var vb0 = $("viewer").getBoundingClientRect();
+        tip.style.left = Math.min(e.clientX - vb0.left + 14, vb0.width - 190) + "px";
+        tip.style.top = (e.clientY - vb0.top + 14) + "px";
+        tip.hidden = false;
+        if (O.hover !== m) { O.hover = m; invalidate(); }
         return;
       }
       var r = rowMap(current())[m.code + m.side];

@@ -7,6 +7,11 @@
    linearly interpolated between slices (z is usually much coarser than x/y), blurred along z, and
    meshed with surface nets at iso 0.5. Normals come from the field gradient (always outward).
 
+   mode "mri" ignores the masks: tissues straight from the MRI intensities inside the body outline (T1):
+   fat = brighter than the Otsu cut of the body pixels (fat vs muscle; includes marrow); low signal =
+   darker than half the median of the pixels below that cut (bone cortex, tendons, fascia, air);
+   muscle = in between. The fat/muscle cut can be given (fatCut, 0-255 of the shown window).
+
    World frame (mm): X = image column (patient right -> left), Y = slice position z (up),
    Z = -image row (anterior towards +Z). Seen from +Z it is an anterior view, patient right on the left. */
 "use strict";
@@ -69,7 +74,9 @@ function build(m) {
     }
   }
 
-  var meshes = [], transfer = [];
+  var meshes = [], transfer = [], bodyMasks = null, cut = null;
+  if (m.grays && m.grays.length === N) bodyMasks = bodyOutline(m.grays, w, h, f, gw, gh);
+  if (m.mode === "mri") { box = {}; if (bodyMasks) cut = tissues(m, geo, w, h, bodyMasks, meshes, transfer); }
   Object.keys(box).forEach(function (key) {
     var L = +key, bb = box[L];
     if (bb.n < 20) return; // specks
@@ -89,8 +96,7 @@ function build(m) {
   });
 
   var body = null;
-  if (m.grays && m.grays.length === N) {
-    var bodyMasks = bodyOutline(m.grays, w, h, f, gw, gh);
+  if (bodyMasks) {
     body = meshRegion(geo, { gx0: 0, gx1: gw - 1, gy0: 0, gy1: gh - 1, s0: 0, s1: N - 1 }, function (s, A, bw, x0, y0, x1, y1) {
       var bm = bodyMasks[s];
       for (var yy = y0; yy <= y1; yy++) for (var xx = x0; xx <= x1; xx++) A[(yy - y0) * bw + (xx - x0)] = bm[yy * gw + xx];
@@ -101,12 +107,71 @@ function build(m) {
   var planes = [];
   for (s = 0; s < N; s++) planes.push(zAt(s));
   var ext = { x0: -0.5 * sc, x1: (w - 0.5) * sc, z0: -(h - 0.5) * sr, z1: 0.5 * sr };
-  return { id: m.id, meshes: meshes, body: body, planes: planes, extent: ext, grid: { f: f, u: u, dz: dz }, _transfer: transfer };
+  return { id: m.id, mode: m.mode || "seg", meshes: meshes, body: body, planes: planes, extent: ext, cut: cut,
+    grid: { f: f, u: u, dz: dz }, _transfer: transfer };
+}
+
+/* Tissue layers from the image alone (labels -1 fat, -2 muscle, -3 low signal). */
+function tissues(m, geo, w, h, bodyMasks, meshes, transfer) {
+  var f = geo.f, gw = geo.gw, gh = geo.gh, N = geo.N, hist = new Float64Array(256), s, x, y;
+  for (s = 0; s < N; s++) {
+    var g = m.grays[s], bm = bodyMasks[s];
+    for (y = 0; y < h; y++) {
+      var rb = (y / f | 0) * gw;
+      for (x = 0; x < w; x++) if (bm[rb + (x / f | 0)]) hist[g[y * w + x]]++;
+    }
+  }
+  var auto = tissueCuts(hist), t1 = auto[0], t2 = m.fatCut != null ? m.fatCut : auto[1];
+  if (t1 >= t2) t1 = Math.max(0, t2 - 1);
+  // the skin edge is dark by partial volume: the low-signal layer stays 2 blocks inside the body
+  var inner = bodyMasks.map(function (b) { return erode(b, gw, gh, 2); });
+  var layers = [[-1, function (v) { return v > t2; }, bodyMasks], [-2, function (v) { return v > t1 && v <= t2; }, bodyMasks],
+    [-3, function (v) { return v <= t1; }, inner]];
+  layers.forEach(function (L) {
+    var test = L[1], within = L[2];
+    var mesh = meshRegion(geo, { gx0: 0, gx1: gw - 1, gy0: 0, gy1: gh - 1, s0: 0, s1: N - 1 }, function (s, A, bw, x0, y0, x1, y1) {
+      var g = m.grays[s], bm = within[s], inv = 1 / (f * f);
+      for (var yy = 0; yy < h; yy++) {
+        var by = yy / f | 0;
+        if (by < y0 || by > y1) continue;
+        for (var xx = 0; xx < w; xx++) {
+          var bx = xx / f | 0;
+          if (bx < x0 || bx > x1 || !bm[by * gw + bx]) continue;
+          if (test(g[yy * w + xx])) A[(by - y0) * bw + (bx - x0)] += inv;
+        }
+      }
+    }, 2);
+    if (!mesh) return;
+    mesh.label = L[0];
+    meshes.push(mesh); transfer.push(mesh.pos.buffer, mesh.nrm.buffer, mesh.idx.buffer);
+  });
+  return { low: t1, fat: t2, autoFat: auto[1], autoLow: auto[0] };
+}
+
+function erode(b, w, h, r) {
+  var cur = b;
+  for (var it = 0; it < r; it++) {
+    var o = new Float32Array(cur.length);
+    for (var y = 1; y < h - 1; y++) for (var x = 1; x < w - 1; x++) {
+      var i = y * w + x;
+      o[i] = cur[i] && cur[i - 1] && cur[i + 1] && cur[i - w] && cur[i + w] ? 1 : 0;
+    }
+    cur = o;
+  }
+  return cur;
+}
+
+/* [low, fat] cuts: fat = Otsu of the body histogram; low = half the median of the pixels below it. */
+function tissueCuts(hist) {
+  var fat = otsu(hist), n = 0, acc = 0, i;
+  for (i = 0; i < fat; i++) n += hist[i];
+  for (i = 0; i < fat; i++) { acc += hist[i]; if (acc >= n / 2) break; }
+  return [Math.max(1, Math.round(i / 2)), fat];
 }
 
 /* Mesh of one region: fill(s, A, bw, x0, y0, x1, y1) writes the inside fraction (0..1) of slice s on
    the block grid [x0..x1] x [y0..y1] into A (row-major, width bw). */
-function meshRegion(geo, r, fill) {
+function meshRegion(geo, r, fill, passes) {
   var P = 2, f = geo.f, u = geo.u, N = geo.N;
   var x0 = Math.max(0, r.gx0 - P), x1 = Math.min(geo.gw - 1, r.gx1 + P);
   var y0 = Math.max(0, r.gy0 - P), y1 = Math.min(geo.gh - 1, r.gy1 + P);
@@ -120,7 +185,8 @@ function meshRegion(geo, r, fill) {
   for (var s = s0; s <= s1; s++) {
     var a = new Float32Array(bw * bh);
     fill(s, a, bw, x0, y0, x1, y1);
-    A.push(blur2(a, bw, bh));
+    for (var p = 0; p < (passes || 1); p++) a = blur2(a, bw, bh);
+    A.push(a);
   }
   // 3D field: linear interpolation between slices (zero outside s0..s1), then blur along z
   var F = new Float32Array(nx * ny * nz), plane = nx * ny;

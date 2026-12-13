@@ -263,3 +263,13 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 .layers3d.collapsed { bottom: auto !important; width: auto; }
 .layers3d.collapsed > :not(.l3-head) { display: none; }
 .layers3d.collapsed .l3-head { margin: 0; gap: 10px; }
+
+.tools3d.mri .segonly { display: none; }
+.l3-t { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.l3-t input[type=range] { width: 64px; accent-color: var(--ink); }
+.l3-t b { min-width: 0; }
+.l3-cut { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); white-space: normal; }
+.l3-cut b { color: var(--ink); }
+.l3-cut a { color: var(--ink-2); }
+.l3-cut input { width: 100%; accent-color: var(--ink); }
+.l3-cut small { font-size: 11px; line-height: 1.3; }
